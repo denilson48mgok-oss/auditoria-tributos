@@ -381,7 +381,7 @@ export function TabelaAuditoria({
             value={buscaTexto}
             onChange={(e) => setBuscaTexto(e.target.value)}
             placeholder="Buscar por item, descrição, NCM/NBS ou alerta..."
-            className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 pl-9 pr-3 text-xs text-zinc-950 placeholder:text-zinc-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+            className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 pl-9 pr-3 text-xs text-zinc-950 placeholder:text-zinc-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
           />
         </div>
 
@@ -389,11 +389,11 @@ export function TabelaAuditoria({
           <button
             type="button"
             onClick={ordenarPorDivergencia}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-300 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-300 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
           >
             <ArrowUpDown className="h-3.5 w-3.5 text-zinc-400" />
             <span>Ordenar divergência</span>
-            <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+            <span className="font-mono text-[11px] text-blue-600 dark:text-blue-400">
               {sorting.find((s) => s.id === "variacao")
                 ? sorting.find((s) => s.id === "variacao")?.desc
                   ? "↓"
@@ -486,7 +486,7 @@ export function TabelaAuditoria({
                     }}
                     className={`cursor-pointer transition-colors duration-150 ${
                       selecionado
-                        ? "bg-emerald-500/[0.08]"
+                        ? "bg-blue-500/[0.09]"
                         : focado
                           ? "bg-zinc-900/[0.04] dark:bg-white/[0.04]"
                           : "hover:bg-zinc-900/[0.03] dark:hover:bg-white/[0.03]"
@@ -518,7 +518,7 @@ export function TabelaAuditoria({
           <select
             value={table.getState().pagination.pageSize}
             onChange={(e) => table.setPageSize(Number(e.target.value))}
-            className="rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2 py-1 font-mono text-xs tabular-nums text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+            className="rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2 py-1 font-mono text-xs tabular-nums text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
           >
             {[12, 25, 50, 100].map((size) => (
               <option key={size} value={size}>

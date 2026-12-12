@@ -34,7 +34,7 @@ export default function RootLayout({
       className={`dark ${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[var(--obs-canvas)] font-sans text-[var(--obs-text-primary)] antialiased selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
+      <body className="min-h-screen bg-[var(--obs-canvas)] font-sans text-[var(--obs-text-primary)] antialiased selection:bg-blue-500/25 selection:text-blue-700 dark:selection:text-blue-200">
         {children}
       </body>
     </html>

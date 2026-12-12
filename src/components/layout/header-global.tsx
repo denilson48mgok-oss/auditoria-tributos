@@ -26,6 +26,7 @@ function formatarDataCurta(iso?: string): string {
 
 export function HeaderGlobal() {
   const {
+    voltarTelaEntrada,
     abaAtiva,
     setAbaAtiva,
     tema,
@@ -78,17 +79,17 @@ export function HeaderGlobal() {
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-zinc-900/[0.08] bg-[#FAFAFA]/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#09090B]/80">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        {/* Esquerda: Monograma + Nome + Pill Ano-Base */}
+        {/* Esquerda: Monograma + Nome (retorna à Tela de Entrada) + Pill Ano-Base */}
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setAbaAtiva("inicio")}
-            className="group flex items-center gap-2.5 rounded-lg py-1 pr-1 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
-            title="Voltar ao Cockpit Inicial"
+            onClick={voltarTelaEntrada}
+            className="group flex items-center gap-2.5 rounded-lg py-1 pr-1 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
+            title="Retornar à Tela de Entrada (Portal)"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-900/[0.10] bg-zinc-900/[0.04] transition-colors duration-150 group-hover:border-emerald-500/40 dark:border-white/[0.10] dark:bg-white/[0.05]">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-900/[0.10] bg-zinc-900/[0.04] transition-colors duration-150 group-hover:border-blue-500/40 dark:border-white/[0.10] dark:bg-white/[0.05]">
               <svg
-                className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -107,7 +108,7 @@ export function HeaderGlobal() {
                 />
               </svg>
             </div>
-            <span className="hidden text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:inline">
+            <span className="hidden text-sm font-semibold tracking-tight text-zinc-900 transition-colors duration-150 group-hover:text-blue-600 dark:text-zinc-100 dark:group-hover:text-blue-400 sm:inline">
               Auditor 2027
             </span>
           </button>
@@ -119,7 +120,7 @@ export function HeaderGlobal() {
               onClick={() => setPopoverAnoAberto((v) => !v)}
               aria-expanded={popoverAnoAberto}
               aria-label="Selecionar ano-base fiscal"
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2.5 font-mono text-xs font-medium tabular-nums text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.18] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/[0.16] dark:hover:text-zinc-50"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2.5 font-mono text-xs font-medium tabular-nums text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.18] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/[0.16] dark:hover:text-zinc-50"
             >
               <span>{configSessao.anoFiscal}</span>
               <ChevronDown className="h-3 w-3 text-zinc-500" />
@@ -147,13 +148,13 @@ export function HeaderGlobal() {
                         }}
                         className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 font-mono text-xs tabular-nums transition-colors duration-150 ${
                           ativo
-                            ? "bg-emerald-500/12 font-medium text-emerald-700 dark:text-emerald-400"
+                            ? "bg-blue-500/12 font-medium text-blue-700 dark:text-blue-400"
                             : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#18181B]"
                         }`}
                       >
                         <span>{ano}</span>
                         {ativo && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                         )}
                       </button>
                     );
@@ -179,7 +180,7 @@ export function HeaderGlobal() {
                 type="button"
                 onClick={() => setAbaAtiva(guia.id)}
                 title={`${guia.rotulo} (${guia.atalho})`}
-                className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+                className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
                   ativa
                     ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.10] dark:text-zinc-50"
                     : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
@@ -187,7 +188,7 @@ export function HeaderGlobal() {
               >
                 <span>{guia.rotulo}</span>
                 {mostrarContador && (
-                  <span className="font-mono text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono text-[11px] tabular-nums text-blue-600 dark:text-blue-400">
                     · {itensAuditados.length}
                   </span>
                 )}
@@ -196,9 +197,8 @@ export function HeaderGlobal() {
           })}
         </nav>
 
-        {/* Direita: Base RFB + Ctrl K + Toggle Tema */}
+        {/* Direita: Base RFB (verde semântico online) + Ctrl K + Toggle Tema */}
         <div className="flex items-center gap-2">
-          {/* Indicador Base RFB */}
           <div ref={rfbRef} className="relative hidden md:block">
             {statusCarregando ? (
               <div className="h-7 w-24 animate-pulse rounded-full border border-zinc-900/[0.08] bg-zinc-900/[0.04] dark:border-white/[0.08] dark:bg-white/[0.04]" />
@@ -212,7 +212,7 @@ export function HeaderGlobal() {
                     ? `Base RFB ${metadata.versaoBanco} · ${metadata.commitSha1.slice(0, 7)} · ${formatarDataCurta(metadata.compiladoEm)}`
                     : erroStatus ?? "Base RFB local"
                 }
-                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2.5 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/[0.16]"
+                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2.5 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/[0.16]"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -271,7 +271,7 @@ export function HeaderGlobal() {
             type="button"
             onClick={() => setCommandMenuAberto(true)}
             aria-label="Abrir menu de comandos (Ctrl+K)"
-            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2 text-xs text-zinc-600 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
+            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2 text-xs text-zinc-600 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
           >
             <kbd className="font-mono text-[11px] font-medium">Ctrl K</kbd>
           </button>
@@ -290,7 +290,7 @@ export function HeaderGlobal() {
                 ? "Alternar para modo claro"
                 : "Alternar para Obsidian Dark"
             }
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-900/[0.08] bg-zinc-900/[0.03] text-zinc-600 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-900/[0.08] bg-zinc-900/[0.03] text-zinc-600 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
           >
             {tema === "dark" ? (
               <Sun className="h-3.5 w-3.5" />

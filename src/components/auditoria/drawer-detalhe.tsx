@@ -231,7 +231,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                 {badge.rotulo}
               </span>
               {processandoLote && (
-                <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                <span className="font-mono text-[11px] text-blue-600 dark:text-blue-400">
                   Recalculando...
                 </span>
               )}
@@ -248,7 +248,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
             type="button"
             onClick={onClose}
             aria-label="Fechar painel de detalhes"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-900/[0.08] text-zinc-500 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-900/[0.08] text-zinc-500 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -259,8 +259,8 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
           {/* Seletores de Exceção e NCM no Topo */}
           <div className="space-y-3">
             {exigeRevisaoManualNcm && opcoesNcm.length > 0 && (
-              <div className="space-y-2 rounded-xl border border-sky-500/25 bg-sky-500/[0.07] p-3.5">
-                <label className="block font-medium text-sky-800 dark:text-sky-300">
+              <div className="space-y-2 rounded-xl border border-violet-500/25 bg-violet-500/[0.07] p-3.5">
+                <label className="block font-medium text-violet-800 dark:text-violet-300">
                   Classificação Tributária (cClassTrib) — Múltiplas Regras na
                   Receita
                 </label>
@@ -274,7 +274,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                     handleSelecionarClassificacao(e.target.value)
                   }
                   disabled={processandoLote}
-                  className="h-9 w-full rounded-lg border border-sky-500/30 bg-white px-2.5 text-xs text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:bg-[#18181B] dark:text-zinc-100"
+                  className="h-9 w-full rounded-lg border border-violet-500/30 bg-white px-2.5 text-xs text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:bg-[#18181B] dark:text-zinc-100"
                 >
                   <option value="">
                     — Selecione o enquadramento cClassTrib aplicável —
@@ -359,13 +359,13 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                         value={termoBusca}
                         onChange={(e) => setTermoBusca(e.target.value)}
                         placeholder="Buscar código ou descrição..."
-                        className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-white pl-7 pr-2.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113]"
+                        className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-white pl-7 pr-2.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#111113]"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={buscandoCatalogo}
-                      className="h-8 rounded-lg bg-emerald-500 px-3 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50"
+                      className="h-8 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50"
                     >
                       {buscandoCatalogo ? "Buscando..." : "Buscar"}
                     </button>
@@ -387,7 +387,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                           className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left transition-colors duration-150 hover:bg-zinc-50 dark:hover:bg-[#18181B]"
                         >
                           <div>
-                            <span className="font-mono font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                            <span className="font-mono font-medium tabular-nums text-blue-600 dark:text-blue-400">
                               {formatarCodigoCatalogo(reg.codigo, reg.tipo)}
                             </span>
                             <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
@@ -428,7 +428,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                 <span
                   className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 ${
                     item.input.recolheCbsIbsPorFora
-                      ? "bg-emerald-500"
+                      ? "bg-blue-600"
                       : "bg-zinc-300 dark:bg-zinc-700"
                   }`}
                 >
@@ -505,7 +505,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                   value={aliquotaIcmsIssLocal}
                   onChange={(e) => setAliquotaIcmsIssLocal(e.target.value)}
                   placeholder="Vazio usa padrão da sessão"
-                  className="mt-1 h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 font-mono text-xs tabular-nums focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B]"
+                  className="mt-1 h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 font-mono text-xs tabular-nums focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B]"
                 />
               </label>
               <button
@@ -519,8 +519,8 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
           </div>
 
           {/* Ação Sugerida */}
-          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.07] p-3.5 text-zinc-800 dark:text-zinc-200">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          <div className="rounded-xl border border-blue-500/25 bg-blue-500/[0.07] p-3.5 text-zinc-800 dark:text-zinc-200">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-blue-700 dark:text-blue-400">
               Ação Sugerida
             </p>
             <p className="mt-1 leading-relaxed">{item.acaoSugerida}</p>
@@ -550,7 +550,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                   key={bloco.titulo}
                   className={`rounded-xl border p-3.5 transition-colors duration-150 ${
                     bloco.ativo
-                      ? "border-emerald-500/35 bg-emerald-500/[0.06]"
+                      ? "border-blue-500/40 bg-blue-500/[0.07]"
                       : "border-zinc-900/[0.08] bg-zinc-50 dark:border-white/[0.08] dark:bg-[#18181B]/60"
                   }`}
                 >
@@ -559,7 +559,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                       {bloco.titulo}
                     </span>
                     {bloco.ativo && (
-                      <span className="rounded-full border border-emerald-500/25 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+                      <span className="rounded-full border border-blue-500/30 bg-blue-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-blue-700 dark:text-blue-300">
                         Ativo
                       </span>
                     )}
@@ -594,7 +594,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                       <dt className="font-medium text-zinc-900 dark:text-zinc-100">
                         Total Auditado
                       </dt>
-                      <dd className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      <dd className="font-semibold text-blue-700 dark:text-blue-400">
                         {formatarMoedaBRL(bloco.cenario.precoTotalAuditado)}
                       </dd>
                     </div>
@@ -646,7 +646,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                     <td className="px-3 py-1.5 text-right text-zinc-500">
                       {formatarMoedaBRL(gov.vCbsSemRedutor)}
                     </td>
-                    <td className="px-3 py-1.5 text-right text-emerald-700 dark:text-emerald-400">
+                    <td className="px-3 py-1.5 text-right text-blue-700 dark:text-blue-400">
                       {formatarPct(gov.aliqCbsEfetivaPct, 4)}
                     </td>
                     <td className="px-3 py-1.5 text-right font-medium text-zinc-900 dark:text-zinc-100">
@@ -663,7 +663,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                     <td className="px-3 py-1.5 text-right text-zinc-500">
                       {formatarMoedaBRL(gov.vIbsUfSemRedutor)}
                     </td>
-                    <td className="px-3 py-1.5 text-right text-emerald-700 dark:text-emerald-400">
+                    <td className="px-3 py-1.5 text-right text-blue-700 dark:text-blue-400">
                       {formatarPct(gov.aliqIbsUfEfetivaPct, 4)}
                     </td>
                     <td className="px-3 py-1.5 text-right font-medium text-zinc-900 dark:text-zinc-100">
@@ -680,7 +680,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                     <td className="px-3 py-1.5 text-right text-zinc-500">
                       {formatarMoedaBRL(gov.vIbsMunSemRedutor)}
                     </td>
-                    <td className="px-3 py-1.5 text-right text-emerald-700 dark:text-emerald-400">
+                    <td className="px-3 py-1.5 text-right text-blue-700 dark:text-blue-400">
                       {formatarPct(gov.aliqIbsMunEfetivaPct, 4)}
                     </td>
                     <td className="px-3 py-1.5 text-right font-medium text-zinc-900 dark:text-zinc-100">
@@ -728,7 +728,7 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                 </div>
                 <div>
                   <span className="text-zinc-500">Projetado 2027</span>
-                  <div className="font-semibold text-emerald-700 dark:text-emerald-400">
+                  <div className="font-semibold text-blue-700 dark:text-blue-400">
                     {formatarMoedaBRL(
                       item.projecao2026_2027.preco2027ProjetadoComRedutor
                     )}
@@ -757,10 +757,10 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                 type="button"
                 onClick={() => void handleCopiarParecer()}
                 title="Copiar memória de cálculo (Ctrl+Shift+C)"
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
                   copiado
                     ? "border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                    : "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
+                    : "bg-blue-600 text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] hover:bg-blue-500"
                 }`}
               >
                 {copiado ? (

@@ -40,7 +40,7 @@ export const BADGES_FISCAIS: Record<CodigoAlerta, BadgeConfig> = {
     rotulo: "REVISAO_MANUAL_NCM",
     rotuloCurto: "Revisão NCM",
     classe:
-      "bg-sky-500/10 text-sky-700 border-sky-500/25 dark:text-sky-400",
+      "bg-violet-500/10 text-violet-700 border-violet-500/25 dark:text-violet-300",
   },
   DIVERGENCIA_VALOR: {
     rotulo: "DIVERGENCIA_VALOR",

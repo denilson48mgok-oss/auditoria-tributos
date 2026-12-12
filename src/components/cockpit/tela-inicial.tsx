@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import {
   formatarMoedaBRL,
-  formatarPct,
   useAuditor,
 } from "@/components/providers/auditor-context";
 import {
@@ -49,7 +48,6 @@ const CHIPS_RADAR: Array<{
 function parseValorMonetario(raw: string): string {
   const limpo = raw.replace(/[^\d.,]/g, "").trim();
   if (!limpo) return "0";
-  // Se contém vírgula, assume formato PT-BR (10.000,00 -> 10000.00)
   if (limpo.includes(",")) {
     const semMilhar = limpo.replace(/\./g, "").replace(",", ".");
     try {
@@ -251,7 +249,7 @@ export function TelaInicial() {
 
   return (
     <div className="relative overflow-hidden">
-      {/* Atmosfera Obsidian: Glow radial sutil + dot-grid */}
+      {/* Atmosfera Obsidian: Glow radial azul cobalto sutil + dot-grid */}
       <div
         aria-hidden="true"
         className="obs-cockpit-glow pointer-events-none absolute inset-0"
@@ -287,7 +285,7 @@ export function TelaInicial() {
               <span className="text-zinc-500">→</span>
               <span>Redutor Gov. -{equacaoViva.redutorStr}%</span>
               <span className="text-zinc-500">=</span>
-              <span className="inline-flex items-center rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+              <span className="inline-flex items-center rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-blue-700 dark:text-blue-300">
                 {equacaoViva.efetivoStr}% efetivo
               </span>
             </div>
@@ -304,13 +302,13 @@ export function TelaInicial() {
                 aria-checked={configSessao.ivaNaBaseIcmsIss}
                 aria-label="Alternar IVA na base ICMS/ISS"
                 onClick={handleToggleIvaNaBase}
-                className="inline-flex items-center gap-2 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-800 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:border-white/[0.16]"
+                className="inline-flex items-center gap-2 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-800 transition-colors duration-150 hover:border-blue-500/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:border-blue-500/40"
               >
                 <span>IVA na base ICMS/ISS</span>
                 <span
                   className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors duration-150 ${
                     configSessao.ivaNaBaseIcmsIss
-                      ? "bg-emerald-500"
+                      ? "bg-blue-600"
                       : "bg-zinc-300 dark:bg-zinc-700"
                   }`}
                 >
@@ -337,8 +335,8 @@ export function TelaInicial() {
           onDrop={handleDrop}
           className={`relative rounded-2xl border px-6 py-7 text-center obs-hairline transition-all duration-150 sm:px-8 sm:py-8 ${
             arrastando
-              ? "scale-[1.005] border-solid border-emerald-400 bg-emerald-500/[0.06]"
-              : "border-dashed border-zinc-900/[0.16] bg-white hover:border-emerald-500/45 dark:border-white/[0.15] dark:bg-[#111113] dark:hover:border-emerald-500/45"
+              ? "scale-[1.005] border-solid border-blue-400 bg-blue-500/[0.06]"
+              : "border-dashed border-zinc-900/[0.16] bg-white hover:border-blue-500/40 dark:border-white/[0.15] dark:bg-[#111113] dark:hover:border-blue-500/40"
           }`}
         >
           <input
@@ -349,7 +347,7 @@ export function TelaInicial() {
             className="hidden"
           />
 
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400">
             {arrastando ? (
               <Upload className="h-5 w-5" />
             ) : (
@@ -377,7 +375,7 @@ export function TelaInicial() {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={carregandoParse}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald-500 px-4 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>Selecionar arquivo</span>
@@ -387,9 +385,9 @@ export function TelaInicial() {
               type="button"
               onClick={() => void carregarLoteTeste12()}
               disabled={processandoLote}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-900/[0.10] bg-zinc-50 px-4 text-xs font-medium text-zinc-800 transition-colors duration-150 hover:bg-zinc-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.10] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.09]"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-900/[0.10] bg-zinc-50 px-4 text-xs font-medium text-zinc-800 transition-colors duration-150 hover:border-blue-500/40 hover:bg-zinc-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.10] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:border-blue-500/40 dark:hover:bg-white/[0.09]"
             >
-              <Zap className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
               <span>
                 {processandoLote
                   ? "Auditando 12 cenários..."
@@ -403,7 +401,7 @@ export function TelaInicial() {
               type="button"
               onClick={() => void baixarPlanilhaModelo()}
               disabled={baixandoTemplate}
-              className="text-xs text-zinc-500 underline-offset-4 transition-colors duration-150 hover:text-zinc-800 hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:hover:text-zinc-300"
+              className="text-xs text-zinc-500 underline-offset-4 transition-colors duration-150 hover:text-blue-600 hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:hover:text-blue-400"
             >
               {baixandoTemplate
                 ? "Gerando planilha modelo..."
@@ -424,7 +422,7 @@ export function TelaInicial() {
           <div className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-900/[0.08] bg-white p-5 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Zap className="h-3.5 w-3.5 text-emerald-500" />
+                <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                 <h3 className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   Teste Relâmpago
                 </h3>
@@ -438,7 +436,7 @@ export function TelaInicial() {
                     descricao: "Item do Teste Relâmpago",
                   })
                 }
-                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition-colors duration-150 hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:text-zinc-400 dark:hover:text-emerald-400"
+                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition-colors duration-150 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:text-zinc-400 dark:hover:text-blue-400"
               >
                 <span>Simulador completo</span>
                 <ArrowRight className="h-3 w-3" />
@@ -457,7 +455,7 @@ export function TelaInicial() {
                   aria-label="Valor líquido para teste relâmpago"
                   value={valorInput}
                   onChange={(e) => setValorInput(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 py-2 pl-9 pr-3 font-mono text-base font-medium tabular-nums text-zinc-950 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
+                  className="w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 py-2 pl-9 pr-3 font-mono text-base font-medium tabular-nums text-zinc-950 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
                 />
               </div>
 
@@ -467,7 +465,7 @@ export function TelaInicial() {
                   onClick={() => setTipoTeste("BEM")}
                   className={`rounded-md px-2.5 py-1.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ${
                     tipoTeste === "BEM"
-                      ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.10] dark:text-zinc-50"
+                      ? "bg-blue-600/15 text-blue-700 shadow-xs dark:bg-blue-500/15 dark:text-blue-300"
                       : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                   }`}
                 >
@@ -478,7 +476,7 @@ export function TelaInicial() {
                   onClick={() => setTipoTeste("SERVICO")}
                   className={`rounded-md px-2.5 py-1.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ${
                     tipoTeste === "SERVICO"
-                      ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.10] dark:text-zinc-50"
+                      ? "bg-blue-600/15 text-blue-700 shadow-xs dark:bg-blue-500/15 dark:text-blue-300"
                       : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                   }`}
                 >
@@ -507,6 +505,7 @@ export function TelaInicial() {
               </div>
             </div>
 
+            {/* Economia financeira positiva: preservada em verde semântico */}
             <div className="flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/[0.08] px-3 py-1.5 font-mono text-xs tabular-nums text-emerald-700 dark:text-emerald-400">
               <span>Economia do redutor ({simulacaoRelampago.redutorLabel}%)</span>
               <span className="font-semibold">
@@ -519,7 +518,7 @@ export function TelaInicial() {
           <div className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-900/[0.08] bg-white p-5 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Database className="h-3.5 w-3.5 text-zinc-400" />
+                <Database className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
                 <h3 className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   Radar NCM / NBS
                 </h3>
@@ -538,13 +537,13 @@ export function TelaInicial() {
                 onChange={(e) => setBuscaRadar(e.target.value)}
                 placeholder="Buscar NCM ou produto... (ex: 1006, diesel, luva)"
                 aria-label="Buscar NCM ou produto no SQLite da Receita"
-                className="w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 py-2 pl-9 pr-14 text-sm text-zinc-950 placeholder:text-zinc-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                className="w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 py-2 pl-9 pr-14 text-sm text-zinc-950 placeholder:text-zinc-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               />
               {buscaRadar ? (
                 <button
                   type="button"
                   onClick={() => setBuscaRadar("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400"
                 >
                   Limpar
                 </button>
@@ -567,9 +566,9 @@ export function TelaInicial() {
                       key={chip.codigo}
                       type="button"
                       onClick={() => setBuscaRadar(chip.codigo)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-900/[0.08] bg-zinc-50 px-2.5 py-1 text-xs text-zinc-700 transition-colors duration-150 hover:border-emerald-500/40 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-300 dark:hover:border-emerald-500/40 dark:hover:text-zinc-100"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-900/[0.08] bg-zinc-50 px-2.5 py-1 text-xs text-zinc-700 transition-colors duration-150 hover:border-blue-500/40 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-300 dark:hover:border-blue-500/40 dark:hover:text-zinc-100"
                     >
-                      <span className="font-mono text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
+                      <span className="font-mono text-[11px] tabular-nums text-blue-600 dark:text-blue-400">
                         {chip.codigoFormatado}
                       </span>
                       <span className="text-zinc-400">·</span>
@@ -612,7 +611,7 @@ export function TelaInicial() {
                             descricao: item.descricao,
                           })
                         }
-                        className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:hover:bg-[#18181B]"
+                        className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:hover:bg-[#18181B]"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-zinc-900 dark:text-zinc-200">

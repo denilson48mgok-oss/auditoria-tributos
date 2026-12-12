@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Decimal from "decimal.js";
 import { RotateCcw, Search } from "lucide-react";
 import {
+  NOME_OPERADOR_PADRAO,
   formatarPct,
   useAuditor,
 } from "@/components/providers/auditor-context";
@@ -41,6 +42,8 @@ function parseDecimalSeguro(
 
 export function PainelParametros() {
   const {
+    nomeOperador,
+    setNomeOperador,
     configSistema,
     configSessao,
     atualizarConfigSessao,
@@ -53,6 +56,7 @@ export function PainelParametros() {
     return configSistema.cronograma[String(configSessao.anoFiscal)] ?? null;
   }, [configSessao.anoFiscal, configSistema]);
 
+  const [operadorLocal, setOperadorLocal] = useState(nomeOperador);
   const [toleranciaReais, setToleranciaReais] = useState(
     configSessao.toleranciaReais
   );
@@ -83,6 +87,10 @@ export function PainelParametros() {
   const [erroForm, setErroForm] = useState<string | null>(null);
   const [mensagemSucesso, setMensagemSucesso] = useState<string | null>(null);
   const [filtroUf, setFiltroUf] = useState("");
+
+  useEffect(() => {
+    setOperadorLocal(nomeOperador);
+  }, [nomeOperador]);
 
   useEffect(() => {
     setToleranciaReais(configSessao.toleranciaReais);
@@ -169,6 +177,7 @@ export function PainelParametros() {
       !new Decimal(ibsMunRes.valor).eq(paramAnoOficial.ibsMunReferenciaPct) ||
       !new Decimal(redutorRes.valor).eq(paramAnoOficial.redutorComprasGovPct);
 
+    setNomeOperador(operadorLocal);
     atualizarConfigSessao({
       toleranciaReais: tolRes.valor,
       icmsPct: icmsRes.valor,
@@ -184,12 +193,13 @@ export function PainelParametros() {
     });
 
     setMensagemSucesso(
-      "Overrides aplicados à sessão local (config/parametros_fiscais.json preservado)."
+      "Ajustes aplicados à sessão local (config/parametros_fiscais.json preservado)."
     );
   };
 
   const handleRestaurar = () => {
     setErroForm(null);
+    setNomeOperador(NOME_OPERADOR_PADRAO);
     restaurarConfigPadrao();
     setMensagemSucesso(
       "Padrões oficiais de config/parametros_fiscais.json restaurados."
@@ -238,16 +248,40 @@ export function PainelParametros() {
           type="button"
           onClick={handleRestaurar}
           disabled={!configSistema || statusCarregando}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-900/[0.10] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:bg-zinc-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.10] dark:bg-[#111113] dark:text-zinc-300 dark:hover:bg-[#18181B]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-900/[0.10] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-blue-500/40 hover:bg-zinc-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.10] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-blue-500/40 dark:hover:bg-[#18181B]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Restaurar padrão oficial</span>
         </button>
       </div>
 
-      {/* Formulário Linear: rótulo à esquerda, controle mono à direita */}
+      {/* Formulário Linear: rótulo à esquerda, controle à direita */}
       <form onSubmit={handleAplicarSessao} className="space-y-6">
         <div className="divide-y divide-zinc-900/[0.08] rounded-xl border border-zinc-900/[0.08] bg-white px-5 obs-hairline dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#111113]">
+          {/* Identificação do Operador / Unidade (Tela de Entrada) */}
+          <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+            <div>
+              <label
+                htmlFor="param-operador"
+                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
+              >
+                Operador / Unidade Administrativa
+              </label>
+              <p className="text-xs text-zinc-500">
+                Exibido no subtítulo da Tela de Entrada (Portal).
+              </p>
+            </div>
+            <input
+              id="param-operador"
+              type="text"
+              maxLength={64}
+              value={operadorLocal}
+              onChange={(e) => setOperadorLocal(e.target.value)}
+              placeholder={NOME_OPERADOR_PADRAO}
+              className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-xs text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100 sm:w-64"
+            />
+          </div>
+
           {/* Exercício e UF */}
           <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
             <div>
@@ -267,7 +301,7 @@ export function PainelParametros() {
                     anoFiscal: Number(e.target.value) as AnoFiscal,
                   })
                 }
-                className="h-9 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                className="h-9 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               >
                 {ANOS_ORDENADOS.map((ano) => (
                   <option key={ano} value={ano}>
@@ -290,7 +324,7 @@ export function PainelParametros() {
                       : configSessao.icmsPct,
                   });
                 }}
-                className="h-9 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                className="h-9 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               >
                 {(configSistema?.ufs ?? []).map((u) => (
                   <option key={u.uf} value={u.uf}>
@@ -320,7 +354,7 @@ export function PainelParametros() {
                   ivaNaBaseIcmsIss: !configSessao.ivaNaBaseIcmsIss,
                 })
               }
-              className="inline-flex h-9 items-center gap-2.5 self-start rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs text-zinc-800 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-200 sm:self-auto"
+              className="inline-flex h-9 items-center gap-2.5 self-start rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs text-zinc-800 transition-colors duration-150 hover:border-blue-500/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-200 sm:self-auto"
             >
               <span>
                 {configSessao.ivaNaBaseIcmsIss ? "Cenário B" : "Cenário A"}
@@ -328,7 +362,7 @@ export function PainelParametros() {
               <span
                 className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors duration-150 ${
                   configSessao.ivaNaBaseIcmsIss
-                    ? "bg-emerald-500"
+                    ? "bg-blue-600"
                     : "bg-zinc-300 dark:bg-zinc-700"
                 }`}
               >
@@ -368,7 +402,7 @@ export function PainelParametros() {
                 step="0.01"
                 value={toleranciaReais}
                 onChange={(e) => setToleranciaReais(e.target.value)}
-                className="w-28 accent-emerald-500"
+                className="w-28 accent-blue-600"
               />
               <input
                 id="param-tol"
@@ -376,7 +410,7 @@ export function PainelParametros() {
                 inputMode="decimal"
                 value={toleranciaReais}
                 onChange={(e) => setToleranciaReais(e.target.value)}
-                className="h-9 w-24 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                className="h-9 w-24 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               />
             </div>
           </div>
@@ -402,7 +436,7 @@ export function PainelParametros() {
                 aria-label="ICMS Interno (%)"
                 value={icmsPct}
                 onChange={(e) => setIcmsPct(e.target.value)}
-                className="h-9 w-24 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                className="h-9 w-24 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               />
               <input
                 id="param-iss"
@@ -411,7 +445,7 @@ export function PainelParametros() {
                 aria-label="ISS Municipal (%)"
                 value={issPct}
                 onChange={(e) => setIssPct(e.target.value)}
-                className="h-9 w-24 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                className="h-9 w-24 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               />
             </div>
           </div>
@@ -466,7 +500,7 @@ export function PainelParametros() {
                 inputMode="decimal"
                 value={campo.val}
                 onChange={(e) => campo.set(e.target.value)}
-                className="h-9 w-28 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                className="h-9 w-28 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               />
             </div>
           ))}
@@ -488,7 +522,7 @@ export function PainelParametros() {
           <button
             type="submit"
             disabled={statusCarregando}
-            className="h-9 rounded-lg bg-emerald-500 px-4 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
+            className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
           >
             Aplicar ajustes na sessão
           </button>
@@ -537,7 +571,7 @@ export function PainelParametros() {
                     onClick={() => atualizarConfigSessao({ anoFiscal: ano })}
                     className={`cursor-pointer transition-colors duration-150 ${
                       ativo
-                        ? "bg-emerald-500/[0.08]"
+                        ? "bg-blue-500/[0.09]"
                         : "hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
                     }`}
                   >
@@ -545,7 +579,7 @@ export function PainelParametros() {
                       <span className="inline-flex items-center gap-2">
                         {row.ano}
                         {ativo && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                         )}
                       </span>
                     </td>
@@ -598,7 +632,7 @@ export function PainelParametros() {
               onChange={(e) => setFiltroUf(e.target.value)}
               placeholder="Filtrar UF..."
               aria-label="Filtrar UF"
-              className="h-8 w-40 rounded-lg border border-zinc-900/[0.08] bg-white pl-8 pr-2.5 text-xs text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-100"
+              className="h-8 w-40 rounded-lg border border-zinc-900/[0.08] bg-white pl-8 pr-2.5 text-xs text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-100"
             />
           </div>
         </div>
@@ -628,7 +662,7 @@ export function PainelParametros() {
                     }
                     className={`cursor-pointer transition-colors duration-150 ${
                       ativa
-                        ? "bg-emerald-500/[0.08]"
+                        ? "bg-blue-500/[0.09]"
                         : "hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
                     }`}
                   >

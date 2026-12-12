@@ -84,7 +84,7 @@ export function DeParaModal({
                 {arquivo.name}
               </span>{" "}
               ·{" "}
-              <span className="font-mono font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+              <span className="font-mono font-semibold tabular-nums text-blue-600 dark:text-blue-400">
                 {dadosParse.totalLinhas}
               </span>{" "}
               linhas detectadas
@@ -94,7 +94,7 @@ export function DeParaModal({
             type="button"
             onClick={onFechar}
             aria-label="Fechar mapeamento"
-            className="rounded-lg border border-zinc-900/[0.08] px-2 py-1 text-xs text-zinc-500 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
+            className="rounded-lg border border-zinc-900/[0.08] px-2 py-1 text-xs text-zinc-500 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
           >
             Esc
           </button>
@@ -125,7 +125,7 @@ export function DeParaModal({
                       [campo.chave]: e.target.value || undefined,
                     }))
                   }
-                  className="h-9 rounded-lg border border-zinc-900/[0.10] bg-zinc-50 px-2.5 text-xs text-zinc-900 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                  className="h-9 rounded-lg border border-zinc-900/[0.10] bg-zinc-50 px-2.5 text-xs text-zinc-900 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
                 >
                   <option value="">— Não mapear —</option>
                   {dadosParse.colunas.map((col) => (
@@ -180,7 +180,7 @@ export function DeParaModal({
           <button
             type="button"
             onClick={onFechar}
-            className="h-9 rounded-lg border border-zinc-900/[0.10] px-4 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.10] dark:text-zinc-300 dark:hover:bg-[#18181B]"
+            className="h-9 rounded-lg border border-zinc-900/[0.10] px-4 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.10] dark:text-zinc-300 dark:hover:bg-[#18181B]"
           >
             Cancelar
           </button>
@@ -188,7 +188,7 @@ export function DeParaModal({
             type="button"
             onClick={onConfirmar}
             disabled={enviando}
-            className="h-9 rounded-lg bg-emerald-500 px-4 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
+            className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
           >
             {enviando ? "Auditando planilha..." : "Confirmar e Auditar Planilha"}
           </button>
@@ -352,10 +352,10 @@ export function UploadMapper() {
               inputRef.current?.click();
             }
           }}
-          className={`flex flex-1 cursor-pointer items-center gap-3.5 rounded-xl border border-dashed px-4 py-3.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+          className={`flex flex-1 cursor-pointer items-center gap-3.5 rounded-xl border border-dashed px-4 py-3.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
             arrastando
-              ? "border-solid border-emerald-400 bg-emerald-500/[0.06]"
-              : "border-zinc-900/[0.15] bg-zinc-50 hover:border-emerald-500/45 dark:border-white/[0.15] dark:bg-[#18181B]/60 dark:hover:border-emerald-500/45"
+              ? "border-solid border-blue-400 bg-blue-500/[0.06]"
+              : "border-zinc-900/[0.15] bg-zinc-50 hover:border-blue-500/40 dark:border-white/[0.15] dark:bg-[#18181B]/60 dark:hover:border-blue-500/40"
           }`}
         >
           <input
@@ -365,7 +365,7 @@ export function UploadMapper() {
             onChange={handleFileChange}
             className="hidden"
           />
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400">
             {arrastando ? (
               <Upload className="h-4 w-4" />
             ) : (
@@ -391,7 +391,7 @@ export function UploadMapper() {
             type="button"
             onClick={() => void baixarPlanilhaModelo()}
             disabled={baixandoTemplate}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.10] bg-zinc-50 px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:bg-zinc-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.10] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.09]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.10] bg-zinc-50 px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:bg-zinc-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.10] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.09]"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{baixandoTemplate ? "Baixando..." : "Planilha modelo"}</span>
@@ -401,7 +401,7 @@ export function UploadMapper() {
             type="button"
             onClick={() => void carregarLoteTeste12()}
             disabled={processandoLote}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
           >
             <Zap className="h-3.5 w-3.5" />
             <span>

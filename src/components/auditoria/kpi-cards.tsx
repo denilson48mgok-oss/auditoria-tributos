@@ -153,9 +153,9 @@ export function KpiCards({
         <button
           type="button"
           onClick={() => onFiltroAlertaChange("TODOS")}
-          className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+          className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
             filtroAlerta === "TODOS"
-              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+              ? "border-blue-500/40 bg-blue-500/12 text-blue-700 dark:text-blue-300"
               : "border-zinc-900/[0.08] bg-white text-zinc-600 hover:border-zinc-900/[0.16] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-400 dark:hover:border-white/[0.16]"
           }`}
         >
@@ -176,7 +176,7 @@ export function KpiCards({
               onClick={() =>
                 onFiltroAlertaChange(ativo ? "TODOS" : alerta.codigo)
               }
-              className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+              className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
                 ativo
                   ? badgeStyle.classe
                   : "border-zinc-900/[0.08] bg-white text-zinc-600 hover:border-zinc-900/[0.16] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-400 dark:hover:border-white/[0.16]"

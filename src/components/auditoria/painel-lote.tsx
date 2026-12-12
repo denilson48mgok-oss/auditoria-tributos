@@ -64,13 +64,13 @@ export function PainelLote() {
                 ivaNaBaseIcmsIss: !configSessao.ivaNaBaseIcmsIss,
               })
             }
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-900/[0.08] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-900/[0.08] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-blue-500/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-blue-500/40"
           >
             <span>IVA na base</span>
             <span
               className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors duration-150 ${
                 configSessao.ivaNaBaseIcmsIss
-                  ? "bg-emerald-500"
+                  ? "bg-blue-600"
                   : "bg-zinc-300 dark:bg-zinc-700"
               }`}
             >
@@ -90,9 +90,9 @@ export function PainelLote() {
                 type="button"
                 onClick={toggleCompararLadoALado}
                 aria-pressed={compararLadoALado}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
                   compararLadoALado
-                    ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                    ? "border-blue-500/40 bg-blue-500/12 text-blue-700 dark:text-blue-400"
                     : "border-zinc-900/[0.08] bg-white text-zinc-700 hover:border-zinc-900/[0.16] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
                 }`}
               >
@@ -103,7 +103,7 @@ export function PainelLote() {
               <button
                 type="button"
                 onClick={() => setMostrarUpload((v) => !v)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>{mostrarUpload ? "Ocultar upload" : "Nova planilha"}</span>
@@ -113,7 +113,7 @@ export function PainelLote() {
                 type="button"
                 onClick={() => void recalcularLote()}
                 disabled={processandoLote}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${processandoLote ? "animate-spin" : ""}`}
@@ -125,7 +125,7 @@ export function PainelLote() {
                 type="button"
                 onClick={() => void exportarRelatorioXlsx()}
                 disabled={exportandoExcel || processandoLote}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>
@@ -145,7 +145,7 @@ export function PainelLote() {
                 }}
                 aria-label="Limpar lote auditado"
                 title="Limpar lote"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-900/[0.08] bg-white text-zinc-500 transition-colors duration-150 hover:border-rose-500/30 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-400 dark:hover:text-rose-400"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-900/[0.08] bg-white text-zinc-500 transition-colors duration-150 hover:border-rose-500/30 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-400 dark:hover:text-rose-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

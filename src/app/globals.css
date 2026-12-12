@@ -41,7 +41,7 @@
 .obs-cockpit-glow {
   background: radial-gradient(
     ellipse 65% 40% at 50% -15%,
-    rgba(16, 185, 129, 0.09),
+    rgba(37, 99, 235, 0.1),
     transparent 70%
   );
 }
@@ -49,8 +49,40 @@
 .dark .obs-cockpit-glow {
   background: radial-gradient(
     ellipse 65% 40% at 50% -15%,
-    rgba(16, 185, 129, 0.11),
+    rgba(37, 99, 235, 0.14),
     transparent 70%
+  );
+}
+
+.obs-portal-glow {
+  background:
+    radial-gradient(
+      circle 260px at 50% 50%,
+      rgba(59, 130, 246, 0.12),
+      transparent 70%
+    ),
+    radial-gradient(
+      circle 520px at 50% 50%,
+      rgba(37, 99, 235, 0.18),
+      transparent 72%
+    );
+}
+
+.obs-portal-dot-grid {
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.045) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+  mask-image: radial-gradient(
+    ellipse 78% 72% at 50% 50%,
+    black 30%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 78% 72% at 50% 50%,
+    black 30%,
+    transparent 100%
   );
 }
 
@@ -96,12 +128,24 @@
 
 @keyframes obs-ticker-flash {
   0% {
-    border-color: rgba(16, 185, 129, 0.55);
-    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
+    border-color: rgba(59, 130, 246, 0.6);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.28);
   }
   100% {
     border-color: var(--obs-border);
     box-shadow: var(--obs-hairline);
+  }
+}
+
+@keyframes obs-aura-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.05);
   }
 }
 
@@ -115,4 +159,8 @@
 
 .animate-ticker-flash {
   animation: obs-ticker-flash 420ms ease-out;
+}
+
+.animate-aura-pulse {
+  animation: obs-aura-pulse 5.2s ease-in-out infinite;
 }

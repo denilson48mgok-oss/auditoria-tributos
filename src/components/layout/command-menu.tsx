@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
   Home,
   Moon,
+  Power,
   Search,
   Settings,
   SlidersHorizontal,
@@ -59,6 +60,8 @@ function isEditableElement(target: EventTarget | null): boolean {
 
 export function CommandMenu() {
   const {
+    operacaoIniciada,
+    voltarTelaEntrada,
     abaAtiva,
     setAbaAtiva,
     tema,
@@ -83,8 +86,10 @@ export function CommandMenu() {
 
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // Atalhos globais de pregoeiro + Ctrl+K
+  // Atalhos globais de pregoeiro + Ctrl+K (ativos somente com operação iniciada)
   useEffect(() => {
+    if (!operacaoIniciada) return;
+
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -136,9 +141,14 @@ export function CommandMenu() {
 
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [abaAtiva, commandMenuAberto, setAbaAtiva, setCommandMenuAberto]);
+  }, [
+    abaAtiva,
+    commandMenuAberto,
+    operacaoIniciada,
+    setAbaAtiva,
+    setCommandMenuAberto,
+  ]);
 
-  // Resetar ao abrir
   useEffect(() => {
     if (!commandMenuAberto) {
       setBusca("");
@@ -150,7 +160,6 @@ export function CommandMenu() {
     return () => clearTimeout(timer);
   }, [commandMenuAberto]);
 
-  // Busca NCM/NBS em tempo real dentro do Command Menu
   useEffect(() => {
     if (!commandMenuAberto) return;
     const q = busca.trim();
@@ -235,12 +244,22 @@ export function CommandMenu() {
         id: "nav-parametros",
         grupo: "Navegação",
         titulo: "Ir para Parâmetros",
-        subtitulo: "UF, alíquotas, tolerância e cronograma 2027–2033",
+        subtitulo: "Operador, UF, alíquotas, tolerância e cronograma 2027–2033",
         atalho: "Alt+4",
         icon: <Settings className="h-3.5 w-3.5" />,
         onSelect: () => {
           setAbaAtiva("parametros");
           setCommandMenuAberto(false);
+        },
+      },
+      {
+        id: "nav-portal",
+        grupo: "Navegação",
+        titulo: "Retornar à Tela de Entrada (Portal)",
+        subtitulo: "Exibe o portal de abertura Iniciar Operação",
+        icon: <Power className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />,
+        onSelect: () => {
+          voltarTelaEntrada();
         },
       },
       {
@@ -250,7 +269,9 @@ export function CommandMenu() {
           ? "Desativar IVA na base ICMS/ISS (Cenário A)"
           : "Ativar IVA na base ICMS/ISS (Cenário B)",
         subtitulo: "Alterna tese tributária e recalcula sessão",
-        icon: <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-500" />,
+        icon: (
+          <SlidersHorizontal className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
+        ),
         onSelect: () => {
           atualizarConfigSessao({
             ivaNaBaseIcmsIss: !configSessao.ivaNaBaseIcmsIss,
@@ -263,7 +284,7 @@ export function CommandMenu() {
         grupo: "Ações Fiscais",
         titulo: "Carregar lote de teste (12 cenários)",
         subtitulo: "Audita 12 cenários-armadilha e abre a guia Auditoria",
-        icon: <Zap className="h-3.5 w-3.5 text-emerald-500" />,
+        icon: <Zap className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />,
         onSelect: () => {
           setCommandMenuAberto(false);
           void carregarLoteTeste12();
@@ -302,12 +323,14 @@ export function CommandMenu() {
     ];
 
     if (itensAuditados.length > 0) {
-      listaBase.splice(6, 0, {
+      listaBase.splice(7, 0, {
         id: "acao-exportar",
         grupo: "Ações Fiscais",
         titulo: "Exportar relatório auditado (.xlsx)",
         subtitulo: `${itensAuditados.length} itens em 3 abas analíticas`,
-        icon: <Download className="h-3.5 w-3.5 text-emerald-500" />,
+        icon: (
+          <Download className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
+        ),
         onSelect: () => {
           setCommandMenuAberto(false);
           void exportarRelatorioXlsx();
@@ -349,7 +372,7 @@ export function CommandMenu() {
         titulo: `${formatarCodigoCatalogo(cat.codigo, cat.tipo)} · ${cat.descricao}`,
         subtitulo: `${cat.tipo === "BEM" ? "NCM" : "NBS"} — Abrir no Simulador`,
         badge,
-        icon: <Database className="h-3.5 w-3.5 text-zinc-400" />,
+        icon: <Database className="h-3.5 w-3.5 text-blue-400" />,
         onSelect: () => {
           setCommandMenuAberto(false);
           abrirNoSimulador({
@@ -377,13 +400,14 @@ export function CommandMenu() {
     setCommandMenuAberto,
     tema,
     toggleTema,
+    voltarTelaEntrada,
   ]);
 
   useEffect(() => {
     setIndiceAtivo(0);
   }, [comandos.length, busca]);
 
-  if (!commandMenuAberto) return null;
+  if (!commandMenuAberto || !operacaoIniciada) return null;
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
@@ -428,7 +452,7 @@ export function CommandMenu() {
       <div className="animate-dialog-in relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-zinc-900/[0.12] bg-white obs-hairline dark:border-white/[0.10] dark:bg-[#111113]">
         {/* Campo de busca */}
         <div className="flex items-center gap-2.5 border-b border-zinc-900/[0.08] px-4 py-3 dark:border-white/[0.08]">
-          <Search className="h-4 w-4 shrink-0 text-zinc-400" />
+          <Search className="h-4 w-4 shrink-0 text-blue-500 dark:text-blue-400" />
           <input
             ref={inputRef}
             type="text"
@@ -439,7 +463,7 @@ export function CommandMenu() {
             className="w-full bg-transparent text-sm text-zinc-950 placeholder:text-zinc-500 focus:outline-none dark:text-zinc-50"
           />
           {buscandoCatalogo && (
-            <span className="shrink-0 font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+            <span className="shrink-0 font-mono text-[11px] text-blue-600 dark:text-blue-400">
               SQLite...
             </span>
           )}
@@ -473,7 +497,7 @@ export function CommandMenu() {
                       onClick={cmd.onSelect}
                       className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-150 ${
                         ativo
-                          ? "bg-zinc-100 text-zinc-950 dark:bg-[#18181B] dark:text-zinc-50"
+                          ? "bg-blue-500/10 text-zinc-950 dark:bg-[#18181B] dark:text-zinc-50"
                           : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-[#18181B]/60"
                       }`}
                     >

@@ -43,6 +43,12 @@ interface LoteApiResponse {
 }
 
 interface AuditorContextValue {
+  operacaoIniciada: boolean;
+  portalHidratado: boolean;
+  iniciarOperacao: () => void;
+  voltarTelaEntrada: () => void;
+  nomeOperador: string;
+  setNomeOperador: (nome: string) => void;
   abaAtiva: AbaNavegacao;
   setAbaAtiva: (aba: AbaNavegacao) => void;
   tema: TemaInterface;
@@ -88,6 +94,10 @@ interface AuditorContextValue {
 
 const STORAGE_KEY_SESSAO = "auditor_obsidian_sessao_v1";
 const STORAGE_KEY_TEMA = "auditor_obsidian_tema_v1";
+const STORAGE_KEY_OPERADOR = "auditor_obsidian_operador_v1";
+const SESSION_KEY_PORTAL = "auditor_operacao_iniciada_v1";
+
+export const NOME_OPERADOR_PADRAO = "Setor de Licitações e Contratos";
 
 const CONFIG_SESSAO_INICIAL: ConfigSessaoAuditoria = {
   anoFiscal: 2027,
@@ -159,6 +169,10 @@ export function formatarPct(
 }
 
 export function AuditorProvider({ children }: { children: ReactNode }) {
+  const [operacaoIniciada, setOperacaoIniciada] = useState<boolean>(false);
+  const [portalHidratado, setPortalHidratado] = useState<boolean>(false);
+  const [nomeOperador, setNomeOperadorState] =
+    useState<string>(NOME_OPERADOR_PADRAO);
   const [abaAtiva, setAbaAtivaState] = useState<AbaNavegacao>("inicio");
   const [tema, setTemaState] = useState<TemaInterface>("dark");
   const [compararLadoALado, setCompararLadoALado] = useState<boolean>(false);
@@ -218,7 +232,46 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
     });
   }, [aplicarTemaNoDocumento]);
 
+  const setNomeOperador = useCallback((novoNome: string) => {
+    const limpo = novoNome.trim() || NOME_OPERADOR_PADRAO;
+    setNomeOperadorState(limpo);
+    try {
+      window.localStorage.setItem(STORAGE_KEY_OPERADOR, limpo);
+    } catch {
+      // ignora erro de armazenamento local
+    }
+  }, []);
+
+  const iniciarOperacao = useCallback(() => {
+    setOperacaoIniciada(true);
+    setAbaAtivaState("inicio");
+    sincronizarUrlComAba("inicio", true);
+    try {
+      window.sessionStorage.setItem(SESSION_KEY_PORTAL, "1");
+    } catch {
+      // ignora erro de armazenamento de sessão
+    }
+  }, []);
+
+  const voltarTelaEntrada = useCallback(() => {
+    setCommandMenuAberto(false);
+    setOperacaoIniciada(false);
+    setAbaAtivaState("inicio");
+    sincronizarUrlComAba("inicio", true);
+    try {
+      window.sessionStorage.removeItem(SESSION_KEY_PORTAL);
+    } catch {
+      // ignora erro de armazenamento de sessão
+    }
+  }, []);
+
   const setAbaAtiva = useCallback((aba: AbaNavegacao) => {
+    setOperacaoIniciada(true);
+    try {
+      window.sessionStorage.setItem(SESSION_KEY_PORTAL, "1");
+    } catch {
+      // ignora erro de armazenamento de sessão
+    }
     setAbaAtivaState(aba);
     sincronizarUrlComAba(aba);
   }, []);
@@ -229,8 +282,33 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const abaInicial = parseAbaFromLocation();
+    const temTabExplicita =
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).has("tab");
+
     setAbaAtivaState(abaInicial);
     sincronizarUrlComAba(abaInicial, true);
+
+    try {
+      const portalAtivo =
+        window.sessionStorage.getItem(SESSION_KEY_PORTAL) === "1" ||
+        temTabExplicita;
+      if (portalAtivo) {
+        window.sessionStorage.setItem(SESSION_KEY_PORTAL, "1");
+      }
+      setOperacaoIniciada(portalAtivo);
+    } catch {
+      setOperacaoIniciada(temTabExplicita);
+    }
+
+    try {
+      const operadorSalvo = window.localStorage.getItem(STORAGE_KEY_OPERADOR);
+      if (operadorSalvo && operadorSalvo.trim()) {
+        setNomeOperadorState(operadorSalvo.trim());
+      }
+    } catch {
+      // mantém default
+    }
 
     try {
       const temaSalvo = window.localStorage.getItem(STORAGE_KEY_TEMA);
@@ -241,6 +319,8 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
     } catch {
       aplicarTemaNoDocumento("dark");
     }
+
+    setPortalHidratado(true);
 
     const handlePopState = () => {
       setAbaAtivaState(parseAbaFromLocation());
@@ -276,12 +356,15 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
         try {
           const salvoRaw = window.localStorage.getItem(STORAGE_KEY_SESSAO);
           if (salvoRaw) {
-            const salvo = JSON.parse(salvoRaw) as Partial<ConfigSessaoAuditoria>;
+            const salvo = JSON.parse(
+              salvoRaw
+            ) as Partial<ConfigSessaoAuditoria>;
             setConfigSessao({
               ...baseConfig,
               ...salvo,
               anoFiscal:
-                salvo.anoFiscal && data.config.cronograma[String(salvo.anoFiscal)]
+                salvo.anoFiscal &&
+                data.config.cronograma[String(salvo.anoFiscal)]
                   ? salvo.anoFiscal
                   : baseConfig.anoFiscal,
             });
@@ -503,9 +586,7 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
       URL.revokeObjectURL(url);
     } catch (err) {
       setErroLote(
-        err instanceof Error
-          ? err.message
-          : "Erro ao baixar planilha modelo."
+        err instanceof Error ? err.message : "Erro ao baixar planilha modelo."
       );
     } finally {
       setBaixandoTemplate(false);
@@ -533,6 +614,12 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
   return (
     <AuditorContext.Provider
       value={{
+        operacaoIniciada,
+        portalHidratado,
+        iniciarOperacao,
+        voltarTelaEntrada,
+        nomeOperador,
+        setNomeOperador,
         abaAtiva,
         setAbaAtiva,
         tema,

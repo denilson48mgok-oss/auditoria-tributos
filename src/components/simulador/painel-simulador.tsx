@@ -446,7 +446,7 @@ export function PainelSimulador() {
           <div className="mb-4 flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-emerald-500" />
+                <Zap className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 <h2 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
                   Simulador Unitário
                 </h2>
@@ -459,7 +459,7 @@ export function PainelSimulador() {
               type="button"
               onClick={() => void executarSimulacao(inputSimulador)}
               disabled={simulando}
-              className="h-8 shrink-0 rounded-lg bg-emerald-500 px-3 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
+              className="h-8 shrink-0 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
             >
               {simulando ? "Calculando..." : "Recalcular"}
             </button>
@@ -483,9 +483,9 @@ export function PainelSimulador() {
                     key={t}
                     type="button"
                     onClick={() => handleTrocarTipo(t)}
-                    className={`h-9 rounded-lg border px-3 font-mono text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+                    className={`h-9 rounded-lg border px-3 font-mono text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
                       tipoOperacao === t
-                        ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                        ? "border-blue-500/40 bg-blue-500/12 text-blue-700 dark:text-blue-400"
                         : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 hover:text-zinc-950 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:text-zinc-100"
                     }`}
                   >
@@ -505,7 +505,7 @@ export function PainelSimulador() {
                   Código {tipoOperacao === "BEM" ? "NCM" : "NBS"} (SQLite RFB)
                 </span>
                 {buscandoCatalogo && (
-                  <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono text-[11px] text-blue-600 dark:text-blue-400">
                     Consultando...
                   </span>
                 )}
@@ -530,7 +530,7 @@ export function PainelSimulador() {
                       ? "Ex: 84713019 ou termo..."
                       : "Ex: 115011000 ou termo..."
                   }
-                  className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 pl-9 pr-3 font-mono text-sm tabular-nums text-zinc-950 placeholder:font-sans placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                  className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 pl-9 pr-3 font-mono text-sm tabular-nums text-zinc-950 placeholder:font-sans placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
                 />
               </div>
 
@@ -546,7 +546,7 @@ export function PainelSimulador() {
                         }}
                         className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors duration-150 hover:bg-zinc-100 dark:hover:bg-[#18181B]"
                       >
-                        <span className="shrink-0 font-mono font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                        <span className="shrink-0 font-mono font-medium tabular-nums text-blue-600 dark:text-blue-400">
                           {formatarCodigoCatalogo(sug.codigo, sug.tipo)}
                         </span>
                         <span className="line-clamp-2 text-zinc-700 dark:text-zinc-300">
@@ -561,12 +561,12 @@ export function PainelSimulador() {
 
             {/* Seletor cClassTrib */}
             {opcoesClassificacao.length > 0 && (
-              <div className="rounded-xl border border-sky-500/25 bg-sky-500/[0.06] p-3">
+              <div className="rounded-xl border border-violet-500/25 bg-violet-500/[0.06] p-3">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-sky-800 dark:text-sky-300">
+                  <span className="text-xs font-medium text-violet-800 dark:text-violet-300">
                     Classificação cClassTrib
                   </span>
-                  <span className="rounded-full border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-700 dark:text-sky-400">
+                  <span className="rounded-full border border-violet-500/25 bg-violet-500/10 px-2 py-0.5 font-mono text-[10px] text-violet-700 dark:text-violet-300">
                     {consultaReceita?.estado === "MULTIPLAS_REGRAS"
                       ? `${opcoesClassificacao.length} regras`
                       : consultaReceita?.estado ?? "REGRA"}
@@ -578,7 +578,7 @@ export function PainelSimulador() {
                     aria-label="Selecionar cClassTrib"
                     value={String(cClassAtivoId)}
                     onChange={(e) => handleTrocarCClassTrib(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-sky-500/25 bg-white px-2.5 text-xs text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:bg-[#18181B] dark:text-zinc-100"
+                    className="h-9 w-full rounded-lg border border-violet-500/25 bg-white px-2.5 text-xs text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:bg-[#18181B] dark:text-zinc-100"
                   >
                     {opcoesClassificacao.map((op) => (
                       <option key={op.cltrId} value={String(op.cltrId)}>
@@ -590,7 +590,7 @@ export function PainelSimulador() {
                   </select>
                 ) : (
                   <p className="font-mono text-[11px] tabular-nums text-zinc-700 dark:text-zinc-300">
-                    <span className="font-semibold text-sky-700 dark:text-sky-400">
+                    <span className="font-semibold text-violet-700 dark:text-violet-300">
                       {opcoesClassificacao[0].cClassTrib}
                     </span>{" "}
                     (CST {opcoesClassificacao[0].cst}) · Redução{" "}
@@ -618,7 +618,7 @@ export function PainelSimulador() {
                   type="text"
                   value={descricao}
                   onChange={(e) => setDescricao(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-xs text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                  className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-xs text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
                 />
               </div>
               <div>
@@ -634,7 +634,7 @@ export function PainelSimulador() {
                   inputMode="decimal"
                   value={quantidade}
                   onChange={(e) => setQuantidade(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                  className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -650,7 +650,7 @@ export function PainelSimulador() {
                   onClick={() => setModoEntrada("VALOR_LIQUIDO")}
                   className={`h-8 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
                     modoEntrada === "VALOR_LIQUIDO"
-                      ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                      ? "border-blue-500/40 bg-blue-500/12 text-blue-700 dark:text-blue-400"
                       : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400"
                   }`}
                 >
@@ -661,7 +661,7 @@ export function PainelSimulador() {
                   onClick={() => setModoEntrada("PRECO_FINAL")}
                   className={`h-8 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
                     modoEntrada === "PRECO_FINAL"
-                      ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                      ? "border-blue-500/40 bg-blue-500/12 text-blue-700 dark:text-blue-400"
                       : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400"
                   }`}
                 >
@@ -678,7 +678,7 @@ export function PainelSimulador() {
                   value={valorLiquidoBase}
                   onChange={(e) => setValorLiquidoBase(e.target.value)}
                   placeholder="10000.00"
-                  className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
+                  className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
                 />
               ) : (
                 <input
@@ -689,7 +689,7 @@ export function PainelSimulador() {
                   value={precoFinalProposto}
                   onChange={(e) => setPrecoFinalProposto(e.target.value)}
                   placeholder="12500.00"
-                  className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
+                  className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
                 />
               )}
             </div>
@@ -754,7 +754,7 @@ export function PainelSimulador() {
                     value={campo.val}
                     onChange={(e) => campo.set(e.target.value)}
                     placeholder={campo.ph}
-                    className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 font-mono text-xs tabular-nums text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                    className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 font-mono text-xs tabular-nums text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
                   />
                 </div>
               ))}
@@ -778,7 +778,7 @@ export function PainelSimulador() {
                   onClick={() => setRecolheCbsIbsPorFora((v) => !v)}
                   className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 ${
                     recolheCbsIbsPorFora
-                      ? "bg-emerald-500"
+                      ? "bg-blue-600"
                       : "bg-zinc-300 dark:bg-zinc-700"
                   }`}
                 >
@@ -906,7 +906,7 @@ export function PainelSimulador() {
                   <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                     Preço Total Auditado
                   </span>
-                  <p className="font-mono text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                  <p className="font-mono text-2xl font-semibold tabular-nums text-blue-600 dark:text-blue-400">
                     {formatarMoedaBRL(resultado.cenarioAtivo.precoTotalAuditado)}
                   </p>
                   <span className="font-mono text-xs tabular-nums text-zinc-500">
@@ -972,12 +972,12 @@ export function PainelSimulador() {
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] p-3.5">
+                <div className="rounded-lg border border-blue-500/30 bg-blue-500/[0.07] p-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">
+                    <span className="text-xs font-medium text-blue-800 dark:text-blue-300">
                       Com Redutor Gov.
                     </span>
-                    <span className="font-mono text-xs font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
+                    <span className="font-mono text-xs font-medium tabular-nums text-blue-700 dark:text-blue-400">
                       {formatarPct(comparativoRedutor.aliqComRedutor)}
                     </span>
                   </div>
@@ -1062,7 +1062,7 @@ export function PainelSimulador() {
                     key={c.titulo}
                     className={`rounded-lg border p-3.5 transition-colors duration-150 ${
                       c.ativo
-                        ? "border-emerald-500/35 bg-emerald-500/[0.06]"
+                        ? "border-blue-500/40 bg-blue-500/[0.07]"
                         : "border-zinc-900/[0.08] bg-zinc-50 dark:border-white/[0.08] dark:bg-[#18181B]"
                     }`}
                   >
@@ -1071,7 +1071,7 @@ export function PainelSimulador() {
                         {c.titulo}
                       </span>
                       {c.ativo && (
-                        <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+                        <span className="rounded-full border border-blue-500/30 bg-blue-500/12 px-2 py-0.5 font-mono text-[10px] font-medium text-blue-700 dark:text-blue-300">
                           ATIVO
                         </span>
                       )}
@@ -1113,7 +1113,7 @@ export function PainelSimulador() {
                   </div>
                   <div>
                     <span className="text-zinc-500">Projetado 2027</span>
-                    <p className="font-semibold text-emerald-700 dark:text-emerald-400">
+                    <p className="font-semibold text-blue-700 dark:text-blue-400">
                       {formatarMoedaBRL(
                         resultado.projecao2026_2027.preco2027ProjetadoComRedutor
                       )}
@@ -1141,10 +1141,10 @@ export function PainelSimulador() {
                 <button
                   type="button"
                   onClick={() => void handleCopiarFundamentacao()}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
                     copiadoSei
                       ? "border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                      : "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
+                      : "bg-blue-600 text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] hover:bg-blue-500"
                   }`}
                 >
                   {copiadoSei ? (
@@ -1172,7 +1172,7 @@ export function PainelSimulador() {
                 </ol>
 
                 <details className="border-t border-zinc-900/[0.08] pt-2.5 dark:border-white/[0.08]">
-                  <summary className="cursor-pointer font-sans text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+                  <summary className="cursor-pointer font-sans text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">
                     Visualizar texto formal completo (SEI / ETP)
                   </summary>
                   <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap leading-relaxed text-zinc-600 dark:text-zinc-400">
