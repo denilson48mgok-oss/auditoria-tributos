@@ -1,0 +1,44 @@
+# Dependencies & Package Managers
+/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Next.js & TypeScript Build
+/.next/
+/out/
+/build/
+/dist/
+next-env.d.ts
+*.tsbuildinfo
+.turbo/
+
+# Environment Variables
+.env
+.env*.local
+
+# Local SQLite Binaries & Temporary Clone (keep metadata.json)
+data/receita/*.db
+data/receita/*.db-wal
+data/receita/*.db-shm
+data/receita/*.db-journal
+data/receita/.tmp-repo/
+data/app/*.db*
+
+# Test Reports & Coverage
+/coverage/
+/test-results/
+/playwright-report/
+/.vitest/
+
+# Windows, Office & Editor Temp Files
+~$*.xlsx
+~$*.xls
+~$*.docx
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local Agent Plugins
+/.agents/

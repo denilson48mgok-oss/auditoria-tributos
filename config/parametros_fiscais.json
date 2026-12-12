@@ -1,0 +1,103 @@
+{
+  "anoPadrao": 2027,
+  "ufPadrao": "SP",
+  "icmsPadraoPct": "18.00",
+  "issPadraoPct": "5.00",
+  "toleranciaPadraoReais": "0.01",
+  "toleranciaMaxCompraGovReais": "0.04",
+  "ivaNaBaseIcmsIssPadrao": false,
+  "ufs": [
+    { "uf": "AC", "nome": "Acre", "icmsInternoPct": "19.00" },
+    { "uf": "AL", "nome": "Alagoas", "icmsInternoPct": "19.00" },
+    { "uf": "AM", "nome": "Amazonas", "icmsInternoPct": "20.00" },
+    { "uf": "AP", "nome": "Amapá", "icmsInternoPct": "18.00" },
+    { "uf": "BA", "nome": "Bahia", "icmsInternoPct": "20.50" },
+    { "uf": "CE", "nome": "Ceará", "icmsInternoPct": "20.00" },
+    { "uf": "DF", "nome": "Distrito Federal", "icmsInternoPct": "20.00" },
+    { "uf": "ES", "nome": "Espírito Santo", "icmsInternoPct": "17.00" },
+    { "uf": "GO", "nome": "Goiás", "icmsInternoPct": "19.00" },
+    { "uf": "MA", "nome": "Maranhão", "icmsInternoPct": "22.00" },
+    { "uf": "MG", "nome": "Minas Gerais", "icmsInternoPct": "18.00" },
+    { "uf": "MS", "nome": "Mato Grosso do Sul", "icmsInternoPct": "17.00" },
+    { "uf": "MT", "nome": "Mato Grosso", "icmsInternoPct": "17.00" },
+    { "uf": "PA", "nome": "Pará", "icmsInternoPct": "19.00" },
+    { "uf": "PB", "nome": "Paraíba", "icmsInternoPct": "20.00" },
+    { "uf": "PE", "nome": "Pernambuco", "icmsInternoPct": "20.50" },
+    { "uf": "PI", "nome": "Piauí", "icmsInternoPct": "21.00" },
+    { "uf": "PR", "nome": "Paraná", "icmsInternoPct": "19.50" },
+    { "uf": "RJ", "nome": "Rio de Janeiro", "icmsInternoPct": "20.00" },
+    { "uf": "RN", "nome": "Rio Grande do Norte", "icmsInternoPct": "18.00" },
+    { "uf": "RO", "nome": "Rondônia", "icmsInternoPct": "19.50" },
+    { "uf": "RR", "nome": "Roraima", "icmsInternoPct": "20.00" },
+    { "uf": "RS", "nome": "Rio Grande do Sul", "icmsInternoPct": "17.00" },
+    { "uf": "SC", "nome": "Santa Catarina", "icmsInternoPct": "17.00" },
+    { "uf": "SE", "nome": "Sergipe", "icmsInternoPct": "19.00" },
+    { "uf": "SP", "nome": "São Paulo", "icmsInternoPct": "18.00" },
+    { "uf": "TO", "nome": "Tocantins", "icmsInternoPct": "20.00" }
+  ],
+  "cronograma": {
+    "2027": {
+      "ano": 2027,
+      "cbsReferenciaPct": "10.4000",
+      "ibsUfReferenciaPct": "0.0500",
+      "ibsMunReferenciaPct": "0.0500",
+      "redutorComprasGovPct": "39.7000",
+      "fatorTransicaoIcmsIss": "1.0000",
+      "pisCofinsExtinto": true
+    },
+    "2028": {
+      "ano": 2028,
+      "cbsReferenciaPct": "10.4000",
+      "ibsUfReferenciaPct": "0.0500",
+      "ibsMunReferenciaPct": "0.0500",
+      "redutorComprasGovPct": "39.7000",
+      "fatorTransicaoIcmsIss": "1.0000",
+      "pisCofinsExtinto": true
+    },
+    "2029": {
+      "ano": 2029,
+      "cbsReferenciaPct": "10.4000",
+      "ibsUfReferenciaPct": "1.0500",
+      "ibsMunReferenciaPct": "0.6500",
+      "redutorComprasGovPct": "39.7000",
+      "fatorTransicaoIcmsIss": "0.9000",
+      "pisCofinsExtinto": true
+    },
+    "2030": {
+      "ano": 2030,
+      "cbsReferenciaPct": "10.4000",
+      "ibsUfReferenciaPct": "2.1000",
+      "ibsMunReferenciaPct": "1.3000",
+      "redutorComprasGovPct": "39.7000",
+      "fatorTransicaoIcmsIss": "0.8000",
+      "pisCofinsExtinto": true
+    },
+    "2031": {
+      "ano": 2031,
+      "cbsReferenciaPct": "10.4000",
+      "ibsUfReferenciaPct": "3.1500",
+      "ibsMunReferenciaPct": "1.9500",
+      "redutorComprasGovPct": "39.7000",
+      "fatorTransicaoIcmsIss": "0.7000",
+      "pisCofinsExtinto": true
+    },
+    "2032": {
+      "ano": 2032,
+      "cbsReferenciaPct": "10.4000",
+      "ibsUfReferenciaPct": "4.2000",
+      "ibsMunReferenciaPct": "2.6000",
+      "redutorComprasGovPct": "39.7000",
+      "fatorTransicaoIcmsIss": "0.6000",
+      "pisCofinsExtinto": true
+    },
+    "2033": {
+      "ano": 2033,
+      "cbsReferenciaPct": "10.4000",
+      "ibsUfReferenciaPct": "10.5000",
+      "ibsMunReferenciaPct": "6.5000",
+      "redutorComprasGovPct": "39.7000",
+      "fatorTransicaoIcmsIss": "0.0000",
+      "pisCofinsExtinto": true
+    }
+  }
+}
