@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Check, Copy, Search, X } from "lucide-react";
 import {
   formatarMoedaBRL,
   formatarPct,
   useAuditor,
 } from "@/components/providers/auditor-context";
-import { obterBadgeAlerta } from "@/components/auditoria/tabela-auditoria";
+import {
+  formatarCodigoCatalogo,
+  obterBadgeAlerta,
+} from "@/components/ui/fiscal-badge";
 import type {
   OpcaoClassificacaoFiscal,
   ResultadoAuditoriaItem,
@@ -50,7 +54,45 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
     setErroCatalogo(null);
     setMostrarBuscadorNcm(!item.input.codigoNcmNbs);
     setCopiado(false);
-  }, [item?.input.id, item?.input.codigoNcmNbs, item?.input.tipoOperacao, item?.input.aliquotaIcmsIssPct]);
+  }, [
+    item?.input.id,
+    item?.input.codigoNcmNbs,
+    item?.input.tipoOperacao,
+    item?.input.aliquotaIcmsIssPct,
+  ]);
+
+  const handleCopiarParecer = useCallback(async () => {
+    if (!item) return;
+    try {
+      await navigator.clipboard.writeText(item.memoriaCalculoTextoFormal);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2200);
+    } catch {
+      setCopiado(false);
+    }
+  }, [item]);
+
+  // Atalho Esc e Ctrl+Shift+C dentro do Drawer
+  useEffect(() => {
+    if (!item) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === "c"
+      ) {
+        e.preventDefault();
+        void handleCopiarParecer();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleCopiarParecer, item, onClose]);
 
   if (!item) return null;
 
@@ -167,47 +209,37 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
     });
   };
 
-  const handleCopiarParecer = async () => {
-    try {
-      await navigator.clipboard.writeText(item.memoriaCalculoTextoFormal);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2500);
-    } catch {
-      setCopiado(false);
-    }
-  };
-
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`Detalhes do Item ${item.input.numeroItem}`}
-      className="fixed inset-0 z-40 flex justify-end bg-slate-950/70 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-xs"
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <aside className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      <aside className="animate-drawer-in relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-zinc-900/[0.08] bg-white dark:border-white/[0.08] dark:bg-[#111113]">
         {/* Cabeçalho do Drawer */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-          <div className="min-w-0 space-y-1">
+        <div className="flex items-start justify-between gap-3 border-b border-zinc-900/[0.08] px-5 py-4 dark:border-white/[0.08]">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200 tabular-nums">
+              <span className="rounded-md border border-zinc-900/[0.08] bg-zinc-100 px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-zinc-800 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-200">
                 Item {item.input.numeroItem || "—"}
               </span>
               <span
-                className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.classe}`}
+                className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums ${badge.classe}`}
               >
                 {badge.rotulo}
               </span>
               {processandoLote && (
-                <span className="text-[11px] text-sky-500">
+                <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
                   Recalculando...
                 </span>
               )}
             </div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 sm:text-base">
+            <h2 className="text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-base">
               {item.input.descricao}
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
               {item.mensagemDiagnostico}
             </p>
           </div>
@@ -216,247 +248,252 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
             type="button"
             onClick={onClose}
             aria-label="Fechar painel de detalhes"
-            className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-900/[0.08] text-zinc-500 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
           >
-            ✕
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Conteúdo Rolável */}
         <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs">
-          {/* Ação Sugerida */}
-          <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-sky-900 dark:border-sky-800/70 dark:bg-sky-950/40 dark:text-sky-200">
-            <p className="font-semibold">Ação Sugerida:</p>
-            <p className="mt-0.5">{item.acaoSugerida}</p>
-          </div>
-
-          {/* Seletor cClassTrib (quando REVISAO_MANUAL_NCM / múltiplas opções) */}
-          {exigeRevisaoManualNcm && opcoesNcm.length > 0 && (
-            <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50/70 p-3.5 dark:border-amber-700/70 dark:bg-amber-950/30">
-              <label className="block font-semibold text-amber-900 dark:text-amber-200">
-                Classificação Tributária (cClassTrib) — Múltiplas Regras na
-                Receita
-              </label>
-              <select
-                value={
-                  item.input.opcaoClassificacao
-                    ? String(item.input.opcaoClassificacao.cltrId)
-                    : ""
-                }
-                onChange={(e) => handleSelecionarClassificacao(e.target.value)}
-                disabled={processandoLote}
-                className="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-amber-700 dark:bg-slate-950 dark:text-slate-100"
-              >
-                <option value="">
-                  — Selecione o enquadramento cClassTrib aplicável —
-                </option>
-                {opcoesNcm.map((op) => (
-                  <option key={op.cltrId} value={String(op.cltrId)}>
-                    {op.cClassTrib} (CST {op.cst}) — {op.descricao} [Red. CBS{" "}
-                    {op.reducaoCbsPct}% / IBS {op.reducaoIbsPct}%]
-                  </option>
-                ))}
-              </select>
-
-              {item.input.opcaoClassificacao && (
-                <div className="rounded border border-amber-200 bg-white/80 p-2.5 text-[11px] text-slate-700 dark:border-amber-800/60 dark:bg-slate-900/70 dark:text-slate-300">
-                  <p>
-                    <span className="font-semibold">Fundamento Legal:</span>{" "}
-                    {item.input.opcaoClassificacao.fundamentoLegal}
-                  </p>
-                  {item.input.opcaoClassificacao.anexo && (
-                    <p className="mt-0.5">
-                      <span className="font-semibold">Anexo:</span>{" "}
-                      {item.input.opcaoClassificacao.anexo}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* NCM/NBS + Buscador no Catálogo da Receita */}
-          <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
-                  Código NCM/NBS:
-                </span>{" "}
-                <span className="font-mono font-bold text-sky-600 dark:text-sky-400">
-                  {item.input.codigoNcmNbs || "Não informado"}
-                </span>{" "}
-                <span className="text-slate-500 dark:text-slate-400">
-                  ({item.input.tipoOperacao})
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMostrarBuscadorNcm((prev) => !prev)}
-                className="rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                {mostrarBuscadorNcm
-                  ? "Ocultar busca catálogo"
-                  : "Alterar / Buscar NCM-NBS"}
-              </button>
-            </div>
-
-            {mostrarBuscadorNcm && (
-              <div className="space-y-2 border-t border-slate-200 pt-2.5 dark:border-slate-800">
-                <form
-                  onSubmit={handleBuscarCatalogo}
-                  className="flex flex-wrap items-center gap-2"
+          {/* Seletores de Exceção e NCM no Topo */}
+          <div className="space-y-3">
+            {exigeRevisaoManualNcm && opcoesNcm.length > 0 && (
+              <div className="space-y-2 rounded-xl border border-sky-500/25 bg-sky-500/[0.07] p-3.5">
+                <label className="block font-medium text-sky-800 dark:text-sky-300">
+                  Classificação Tributária (cClassTrib) — Múltiplas Regras na
+                  Receita
+                </label>
+                <select
+                  value={
+                    item.input.opcaoClassificacao
+                      ? String(item.input.opcaoClassificacao.cltrId)
+                      : ""
+                  }
+                  onChange={(e) =>
+                    handleSelecionarClassificacao(e.target.value)
+                  }
+                  disabled={processandoLote}
+                  className="h-9 w-full rounded-lg border border-sky-500/30 bg-white px-2.5 text-xs text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:bg-[#18181B] dark:text-zinc-100"
                 >
-                  <select
-                    value={tipoBusca}
-                    onChange={(e) =>
-                      setTipoBusca(e.target.value as TipoOperacao)
-                    }
-                    className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
-                  >
-                    <option value="BEM">BEM (NCM)</option>
-                    <option value="SERVICO">SERVIÇO (NBS)</option>
-                  </select>
-                  <input
-                    type="text"
-                    value={termoBusca}
-                    onChange={(e) => setTermoBusca(e.target.value)}
-                    placeholder="Buscar código ou descrição no catálogo..."
-                    className="min-w-[180px] flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
-                  />
-                  <button
-                    type="submit"
-                    disabled={buscandoCatalogo}
-                    className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
-                  >
-                    {buscandoCatalogo ? "Buscando..." : "Buscar"}
-                  </button>
-                </form>
+                  <option value="">
+                    — Selecione o enquadramento cClassTrib aplicável —
+                  </option>
+                  {opcoesNcm.map((op) => (
+                    <option key={op.cltrId} value={String(op.cltrId)}>
+                      {op.cClassTrib} (CST {op.cst}) — {op.descricao} [Red. CBS{" "}
+                      {op.reducaoCbsPct}% / IBS {op.reducaoIbsPct}%]
+                    </option>
+                  ))}
+                </select>
 
-                {erroCatalogo && (
-                  <p className="text-[11px] text-red-600 dark:text-red-400">
-                    {erroCatalogo}
-                  </p>
-                )}
-
-                {resultadosCatalogo.length > 0 && (
-                  <div className="max-h-44 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
-                    {resultadosCatalogo.map((reg) => (
-                      <button
-                        key={`${reg.tipo}-${reg.codigo}`}
-                        type="button"
-                        onClick={() => handleAplicarCodigoCatalogo(reg)}
-                        className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left hover:bg-blue-50 dark:hover:bg-slate-800"
-                      >
-                        <div>
-                          <span className="font-mono font-bold text-sky-600 dark:text-sky-400">
-                            {reg.codigo}
-                          </span>
-                          <p className="text-[11px] text-slate-700 dark:text-slate-300">
-                            {reg.descricao}
-                          </p>
-                        </div>
-                        <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] dark:bg-slate-800">
-                          {reg.tipo}
-                        </span>
-                      </button>
-                    ))}
+                {item.input.opcaoClassificacao && (
+                  <div className="rounded-lg border border-zinc-900/[0.08] bg-white/80 p-2.5 text-[11px] text-zinc-700 dark:border-white/[0.08] dark:bg-[#09090B]/70 dark:text-zinc-300">
+                    <p>
+                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                        Fundamento Legal:
+                      </span>{" "}
+                      {item.input.opcaoClassificacao.fundamentoLegal}
+                    </p>
+                    {item.input.opcaoClassificacao.anexo && (
+                      <p className="mt-0.5">
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                          Anexo:
+                        </span>{" "}
+                        {item.input.opcaoClassificacao.anexo}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
             )}
-          </div>
 
-          {/* Controles Pontuais do Item */}
-          <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60 sm:grid-cols-2">
-            {/* Switch recolheCbsIbsPorFora */}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={item.input.recolheCbsIbsPorFora}
-              onClick={handleTogglePorFora}
-              disabled={processandoLote}
-              className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div>
-                <p className="font-semibold text-slate-800 dark:text-slate-200">
-                  Recolhe CBS/IBS por fora
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {item.input.recolheCbsIbsPorFora
-                    ? "Regime Regular / Simples Híbrido"
-                    : "Simples DAS / MEI (vedado redutor)"}
-                </p>
+            {/* NCM/NBS + Buscador no Catálogo */}
+            <div className="space-y-2.5 rounded-xl border border-zinc-900/[0.08] bg-zinc-50 p-3.5 dark:border-white/[0.08] dark:bg-[#18181B]/60">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-zinc-500">NCM/NBS:</span>{" "}
+                  <span className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                    {item.input.codigoNcmNbs
+                      ? formatarCodigoCatalogo(
+                          item.input.codigoNcmNbs,
+                          item.input.tipoOperacao
+                        )
+                      : "Não informado"}
+                  </span>{" "}
+                  <span className="font-mono text-[11px] text-zinc-500">
+                    ({item.input.tipoOperacao})
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMostrarBuscadorNcm((prev) => !prev)}
+                  className="rounded-lg border border-zinc-900/[0.10] bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors duration-150 hover:bg-zinc-100 dark:border-white/[0.10] dark:bg-[#111113] dark:text-zinc-300 dark:hover:bg-white/[0.06]"
+                >
+                  {mostrarBuscadorNcm
+                    ? "Ocultar catálogo"
+                    : "Alterar / Buscar NCM-NBS"}
+                </button>
               </div>
-              <span
-                className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-                  item.input.recolheCbsIbsPorFora
-                    ? "bg-blue-600"
-                    : "bg-slate-400 dark:bg-slate-700"
-                }`}
+
+              {mostrarBuscadorNcm && (
+                <div className="space-y-2 border-t border-zinc-900/[0.08] pt-2.5 dark:border-white/[0.08]">
+                  <form
+                    onSubmit={handleBuscarCatalogo}
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    <select
+                      value={tipoBusca}
+                      onChange={(e) =>
+                        setTipoBusca(e.target.value as TipoOperacao)
+                      }
+                      className="h-8 rounded-lg border border-zinc-900/[0.08] bg-white px-2 text-xs dark:border-white/[0.08] dark:bg-[#111113]"
+                    >
+                      <option value="BEM">BEM (NCM)</option>
+                      <option value="SERVICO">SERVIÇO (NBS)</option>
+                    </select>
+                    <div className="relative min-w-[180px] flex-1">
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-zinc-500" />
+                      <input
+                        type="text"
+                        value={termoBusca}
+                        onChange={(e) => setTermoBusca(e.target.value)}
+                        placeholder="Buscar código ou descrição..."
+                        className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-white pl-7 pr-2.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={buscandoCatalogo}
+                      className="h-8 rounded-lg bg-emerald-500 px-3 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50"
+                    >
+                      {buscandoCatalogo ? "Buscando..." : "Buscar"}
+                    </button>
+                  </form>
+
+                  {erroCatalogo && (
+                    <p className="text-[11px] text-rose-600 dark:text-rose-400">
+                      {erroCatalogo}
+                    </p>
+                  )}
+
+                  {resultadosCatalogo.length > 0 && (
+                    <div className="max-h-44 divide-y divide-zinc-900/[0.06] overflow-y-auto rounded-lg border border-zinc-900/[0.08] bg-white dark:divide-white/[0.06] dark:border-white/[0.08] dark:bg-[#111113]">
+                      {resultadosCatalogo.map((reg) => (
+                        <button
+                          key={`${reg.tipo}-${reg.codigo}`}
+                          type="button"
+                          onClick={() => handleAplicarCodigoCatalogo(reg)}
+                          className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left transition-colors duration-150 hover:bg-zinc-50 dark:hover:bg-[#18181B]"
+                        >
+                          <div>
+                            <span className="font-mono font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                              {formatarCodigoCatalogo(reg.codigo, reg.tipo)}
+                            </span>
+                            <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
+                              {reg.descricao}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full border border-zinc-900/[0.08] px-2 py-0.5 font-mono text-[10px] text-zinc-500 dark:border-white/[0.08]">
+                            {reg.tipo}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Controles Pontuais de Exceção */}
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={item.input.recolheCbsIbsPorFora}
+                onClick={handleTogglePorFora}
+                disabled={processandoLote}
+                className="flex items-center justify-between gap-2 rounded-xl border border-zinc-900/[0.08] bg-zinc-50 px-3 py-2.5 text-left transition-colors duration-150 hover:border-zinc-900/[0.16] dark:border-white/[0.08] dark:bg-[#18181B] dark:hover:border-white/[0.16]"
               >
+                <div>
+                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                    Recolhe CBS/IBS por fora
+                  </p>
+                  <p className="text-[11px] text-zinc-500">
+                    {item.input.recolheCbsIbsPorFora
+                      ? "Regular / Simples Híbrido"
+                      : "Simples DAS / MEI (vedado redutor)"}
+                  </p>
+                </div>
                 <span
-                  className={`h-4 w-4 rounded-full bg-white transition-transform ${
+                  className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 ${
                     item.input.recolheCbsIbsPorFora
-                      ? "translate-x-4"
-                      : "translate-x-0"
+                      ? "bg-emerald-500"
+                      : "bg-zinc-300 dark:bg-zinc-700"
                   }`}
-                />
-              </span>
-            </button>
+                >
+                  <span
+                    className={`h-4 w-4 rounded-full bg-white transition-transform duration-150 ${
+                      item.input.recolheCbsIbsPorFora
+                        ? "translate-x-4"
+                        : "translate-x-0"
+                    }`}
+                  />
+                </span>
+              </button>
 
-            {/* Switch dispensaPresencial */}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={item.input.dispensaPresencial}
-              onClick={handleToggleDispensa}
-              disabled={processandoLote}
-              className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div>
-                <p className="font-semibold text-slate-800 dark:text-slate-200">
-                  Dispensa Presencial
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {item.input.dispensaPresencial
-                    ? "Sem redução de compras gov."
-                    : "Aplica redutor compras gov. (se regular)"}
-                </p>
-              </div>
-              <span
-                className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-                  item.input.dispensaPresencial
-                    ? "bg-amber-600"
-                    : "bg-slate-400 dark:bg-slate-700"
-                }`}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={item.input.dispensaPresencial}
+                onClick={handleToggleDispensa}
+                disabled={processandoLote}
+                className="flex items-center justify-between gap-2 rounded-xl border border-zinc-900/[0.08] bg-zinc-50 px-3 py-2.5 text-left transition-colors duration-150 hover:border-zinc-900/[0.16] dark:border-white/[0.08] dark:bg-[#18181B] dark:hover:border-white/[0.16]"
               >
+                <div>
+                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                    Dispensa Presencial
+                  </p>
+                  <p className="text-[11px] text-zinc-500">
+                    {item.input.dispensaPresencial
+                      ? "Art. 472, I — Bloqueia redutor"
+                      : "Elegível ao redutor gov."}
+                  </p>
+                </div>
                 <span
-                  className={`h-4 w-4 rounded-full bg-white transition-transform ${
+                  className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 ${
                     item.input.dispensaPresencial
-                      ? "translate-x-4"
-                      : "translate-x-0"
+                      ? "bg-amber-500"
+                      : "bg-zinc-300 dark:bg-zinc-700"
                   }`}
-                />
-              </span>
-            </button>
+                >
+                  <span
+                    className={`h-4 w-4 rounded-full bg-white transition-transform duration-150 ${
+                      item.input.dispensaPresencial
+                        ? "translate-x-4"
+                        : "translate-x-0"
+                    }`}
+                  />
+                </span>
+              </button>
+            </div>
 
             {item.motivoBloqueioRedutor && (
-              <div className="sm:col-span-2 rounded border border-amber-300/70 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
+              <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300">
                 Redutor bloqueado: {item.motivoBloqueioRedutor}
               </div>
             )}
 
-            {/* Input pontual Alíquota ICMS/ISS */}
             <form
               onSubmit={handleAplicarAliquotaPontual}
-              className="sm:col-span-2 flex flex-wrap items-end gap-2 pt-1"
+              className="flex flex-wrap items-end gap-2"
             >
               <label className="flex-1">
-                <span className="block font-semibold text-slate-700 dark:text-slate-300">
+                <span className="block font-medium text-zinc-700 dark:text-zinc-300">
                   Alíquota Pontual{" "}
                   {item.input.tipoOperacao === "BEM" ? "ICMS" : "ISS"} (%)
-                  <span className="ml-1 font-normal text-slate-500">
-                    (padrão sessão:{" "}
+                  <span className="ml-1 font-mono text-[11px] font-normal tabular-nums text-zinc-500">
+                    (padrão{" "}
                     {item.input.tipoOperacao === "BEM"
                       ? configSessao.icmsPct
                       : configSessao.issPct}
@@ -467,97 +504,103 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
                   type="text"
                   value={aliquotaIcmsIssLocal}
                   onChange={(e) => setAliquotaIcmsIssLocal(e.target.value)}
-                  placeholder="Deixe vazio para usar padrão da UF/sessão"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+                  placeholder="Vazio usa padrão da sessão"
+                  className="mt-1 h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 font-mono text-xs tabular-nums focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B]"
                 />
               </label>
               <button
                 type="submit"
                 disabled={processandoLote}
-                className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+                className="h-8 rounded-lg border border-zinc-900/[0.10] bg-zinc-50 px-3 text-xs font-medium text-zinc-800 transition-colors duration-150 hover:bg-zinc-100 disabled:opacity-50 dark:border-white/[0.10] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
               >
                 Aplicar Alíquota
               </button>
             </form>
           </div>
 
-          {/* Comparativo Lado a Lado */}
+          {/* Ação Sugerida */}
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.07] p-3.5 text-zinc-800 dark:text-zinc-200">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              Ação Sugerida
+            </p>
+            <p className="mt-1 leading-relaxed">{item.acaoSugerida}</p>
+          </div>
+
+          {/* Comparativo Cenário A vs B */}
           <div>
-            <h3 className="mb-2 font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Comparativo de Cenários (Conservador vs. IVA na Base ICMS/ISS)
+            <h3 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+              Comparativo Cenário A vs. Cenário B
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
                 {
-                  titulo: "Cenário Conservador",
-                  subtitulo: "Sem IVA na base por dentro do ICMS/ISS",
+                  titulo: "Cenário A · Conservador",
+                  subtitulo: "Sem IVA na base por dentro",
                   cenario: cenarioConservador,
                   ativo: !item.cenarioAtivo.ivaNaBaseIcmsIss,
                 },
                 {
-                  titulo: "IVA na Base ICMS/ISS",
-                  subtitulo: "Com CBS/IBS na base do ICMS/ISS",
+                  titulo: "Cenário B · IVA na Base",
+                  subtitulo: "Com CBS/IBS na base ICMS/ISS",
                   cenario: cenarioIvaNaBase,
                   ativo: item.cenarioAtivo.ivaNaBaseIcmsIss,
                 },
               ].map((bloco) => (
                 <div
                   key={bloco.titulo}
-                  className={`rounded-lg border p-3 ${
+                  className={`rounded-xl border p-3.5 transition-colors duration-150 ${
                     bloco.ativo
-                      ? "border-blue-500 bg-blue-500/10"
-                      : "border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/50"
+                      ? "border-emerald-500/35 bg-emerald-500/[0.06]"
+                      : "border-zinc-900/[0.08] bg-zinc-50 dark:border-white/[0.08] dark:bg-[#18181B]/60"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="font-medium text-zinc-900 dark:text-zinc-100">
                       {bloco.titulo}
                     </span>
                     {bloco.ativo && (
-                      <span className="rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="rounded-full border border-emerald-500/25 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
                         Ativo
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-[11px] text-zinc-500">
                     {bloco.subtitulo}
                   </p>
-                  <dl className="mt-2.5 space-y-1 text-[11px] tabular-nums">
+                  <dl className="mt-2.5 space-y-1 font-mono text-[11px] tabular-nums">
                     <div className="flex justify-between">
-                      <dt className="text-slate-500 dark:text-slate-400">
-                        Base ICMS/ISS ({formatarPct(bloco.cenario.aliquotaIcmsIssAplicadaPct)}):
+                      <dt className="text-zinc-500">
+                        Base ICMS/ISS (
+                        {formatarPct(bloco.cenario.aliquotaIcmsIssAplicadaPct)}
+                        )
                       </dt>
-                      <dd className="font-medium">
+                      <dd className="text-zinc-800 dark:text-zinc-200">
                         {formatarMoedaBRL(bloco.cenario.baseCalculoIcmsIss)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500 dark:text-slate-400">
-                        Valor ICMS/ISS:
-                      </dt>
-                      <dd className="font-medium">
+                      <dt className="text-zinc-500">Valor ICMS/ISS</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200">
                         {formatarMoedaBRL(bloco.cenario.valorIcmsIss)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500 dark:text-slate-400">
-                        Base CBS/IBS:
-                      </dt>
-                      <dd className="font-medium">
+                      <dt className="text-zinc-500">Base CBS/IBS</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200">
                         {formatarMoedaBRL(bloco.cenario.baseCalculoCbsIbs)}
                       </dd>
                     </div>
-                    <div className="flex justify-between border-t border-slate-200 pt-1 dark:border-slate-800">
-                      <dt className="font-semibold">Total Auditado:</dt>
-                      <dd className="font-bold text-sky-600 dark:text-sky-400">
+                    <div className="flex justify-between border-t border-zinc-900/[0.08] pt-1.5 dark:border-white/[0.08]">
+                      <dt className="font-medium text-zinc-900 dark:text-zinc-100">
+                        Total Auditado
+                      </dt>
+                      <dd className="font-semibold text-emerald-700 dark:text-emerald-400">
                         {formatarMoedaBRL(bloco.cenario.precoTotalAuditado)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-slate-500 dark:text-slate-400">
-                        Diferença vs. Proposto:
-                      </dt>
-                      <dd className="font-semibold">
+                      <dt className="text-zinc-500">Diferença</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200">
                         {formatarMoedaBRL(bloco.cenario.diferencaTotalReais)} (
                         {formatarPct(bloco.cenario.diferencaPercentual)})
                       </dd>
@@ -570,86 +613,91 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
 
           {/* Demonstrativo gTribCompraGov */}
           <div>
-            <h3 className="mb-2 font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Demonstrativo gTribCompraGov (Com e Sem Redutor Gov.)
+            <h3 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+              Demonstrativo gTribCompraGov
             </h3>
-            <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-              <table className="min-w-full divide-y divide-slate-200 text-[11px] dark:divide-slate-800 tabular-nums">
-                <thead className="bg-slate-50 dark:bg-slate-950">
-                  <tr>
-                    <th className="px-3 py-2 text-left font-semibold">Tributo</th>
-                    <th className="px-3 py-2 text-right font-semibold">
-                      Alíq. s/ Redutor
+            <div className="overflow-x-auto rounded-xl border border-zinc-900/[0.08] dark:border-white/[0.08]">
+              <table className="min-w-full divide-y divide-zinc-900/[0.08] font-mono text-[11px] tabular-nums dark:divide-white/[0.08]">
+                <thead className="bg-zinc-50 dark:bg-[#09090B]">
+                  <tr className="text-zinc-500">
+                    <th className="px-3 py-2 text-left font-medium">Tributo</th>
+                    <th className="px-3 py-2 text-right font-medium">
+                      Alíq. Cheia
                     </th>
-                    <th className="px-3 py-2 text-right font-semibold">
-                      Valor s/ Redutor
+                    <th className="px-3 py-2 text-right font-medium">
+                      Valor Cheio
                     </th>
-                    <th className="px-3 py-2 text-right font-semibold">
+                    <th className="px-3 py-2 text-right font-medium">
                       Alíq. Efetiva
                     </th>
-                    <th className="px-3 py-2 text-right font-semibold">
+                    <th className="px-3 py-2 text-right font-medium">
                       Valor Efetivo
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-zinc-900/[0.06] dark:divide-white/[0.06]">
                   <tr>
-                    <td className="px-3 py-1.5 font-medium">CBS (União)</td>
-                    <td className="px-3 py-1.5 text-right">
-                      {formatarPct(gov.aliqCbsSemRedutorPct)}
+                    <td className="px-3 py-1.5 font-sans font-medium text-zinc-900 dark:text-zinc-100">
+                      CBS (União)
                     </td>
-                    <td className="px-3 py-1.5 text-right">
+                    <td className="px-3 py-1.5 text-right text-zinc-500">
+                      {formatarPct(gov.aliqCbsSemRedutorPct, 4)}
+                    </td>
+                    <td className="px-3 py-1.5 text-right text-zinc-500">
                       {formatarMoedaBRL(gov.vCbsSemRedutor)}
                     </td>
-                    <td className="px-3 py-1.5 text-right font-medium text-sky-600 dark:text-sky-400">
-                      {formatarPct(gov.aliqCbsEfetivaPct)}
+                    <td className="px-3 py-1.5 text-right text-emerald-700 dark:text-emerald-400">
+                      {formatarPct(gov.aliqCbsEfetivaPct, 4)}
                     </td>
-                    <td className="px-3 py-1.5 text-right font-semibold">
+                    <td className="px-3 py-1.5 text-right font-medium text-zinc-900 dark:text-zinc-100">
                       {formatarMoedaBRL(gov.vCbsEfetivo)}
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-1.5 font-medium">IBS Estadual</td>
-                    <td className="px-3 py-1.5 text-right">
-                      {formatarPct(gov.aliqIbsUfSemRedutorPct)}
+                    <td className="px-3 py-1.5 font-sans font-medium text-zinc-900 dark:text-zinc-100">
+                      IBS Estadual
                     </td>
-                    <td className="px-3 py-1.5 text-right">
+                    <td className="px-3 py-1.5 text-right text-zinc-500">
+                      {formatarPct(gov.aliqIbsUfSemRedutorPct, 4)}
+                    </td>
+                    <td className="px-3 py-1.5 text-right text-zinc-500">
                       {formatarMoedaBRL(gov.vIbsUfSemRedutor)}
                     </td>
-                    <td className="px-3 py-1.5 text-right font-medium text-sky-600 dark:text-sky-400">
-                      {formatarPct(gov.aliqIbsUfEfetivaPct)}
+                    <td className="px-3 py-1.5 text-right text-emerald-700 dark:text-emerald-400">
+                      {formatarPct(gov.aliqIbsUfEfetivaPct, 4)}
                     </td>
-                    <td className="px-3 py-1.5 text-right font-semibold">
+                    <td className="px-3 py-1.5 text-right font-medium text-zinc-900 dark:text-zinc-100">
                       {formatarMoedaBRL(gov.vIbsUfEfetivo)}
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-1.5 font-medium">IBS Municipal</td>
-                    <td className="px-3 py-1.5 text-right">
-                      {formatarPct(gov.aliqIbsMunSemRedutorPct)}
+                    <td className="px-3 py-1.5 font-sans font-medium text-zinc-900 dark:text-zinc-100">
+                      IBS Municipal
                     </td>
-                    <td className="px-3 py-1.5 text-right">
+                    <td className="px-3 py-1.5 text-right text-zinc-500">
+                      {formatarPct(gov.aliqIbsMunSemRedutorPct, 4)}
+                    </td>
+                    <td className="px-3 py-1.5 text-right text-zinc-500">
                       {formatarMoedaBRL(gov.vIbsMunSemRedutor)}
                     </td>
-                    <td className="px-3 py-1.5 text-right font-medium text-sky-600 dark:text-sky-400">
-                      {formatarPct(gov.aliqIbsMunEfetivaPct)}
+                    <td className="px-3 py-1.5 text-right text-emerald-700 dark:text-emerald-400">
+                      {formatarPct(gov.aliqIbsMunEfetivaPct, 4)}
                     </td>
-                    <td className="px-3 py-1.5 text-right font-semibold">
+                    <td className="px-3 py-1.5 text-right font-medium text-zinc-900 dark:text-zinc-100">
                       {formatarMoedaBRL(gov.vIbsMunEfetivo)}
                     </td>
                   </tr>
                 </tbody>
-                <tfoot className="bg-slate-50 font-semibold dark:bg-slate-950">
+                <tfoot className="bg-zinc-50 dark:bg-[#09090B]">
                   <tr>
-                    <td colSpan={3} className="px-3 py-2">
-                      IBS Total Efetivo:{" "}
-                      {formatarMoedaBRL(gov.vIbsTotalEfetivo)}
+                    <td colSpan={3} className="px-3 py-2 text-zinc-700 dark:text-zinc-300">
+                      IBS Total: {formatarMoedaBRL(gov.vIbsTotalEfetivo)}
                     </td>
                     <td
                       colSpan={2}
-                      className="px-3 py-2 text-right text-emerald-600 dark:text-emerald-400"
+                      className="px-3 py-2 text-right font-semibold text-emerald-700 dark:text-emerald-400"
                     >
-                      Economia Redutor: {formatarMoedaBRL(gov.economiaRedutorGov)}
+                      Economia: {formatarMoedaBRL(gov.economiaRedutorGov)}
                     </td>
                   </tr>
                 </tfoot>
@@ -657,84 +705,93 @@ export function DrawerDetalhe({ item, onClose }: DrawerDetalheProps) {
             </div>
           </div>
 
-          {/* Projeção 2026 -> 2027 (quando houver) */}
+          {/* Projeção 2026 -> 2027 */}
           {item.projecao2026_2027 && (
-            <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-3 dark:border-indigo-800/60 dark:bg-indigo-950/30">
-              <h3 className="font-semibold text-indigo-900 dark:text-indigo-200">
+            <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.07] p-3.5">
+              <h3 className="font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-400">
                 Projeção Referência 2026 → 2027
               </h3>
-              <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] tabular-nums sm:grid-cols-4">
+              <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-[11px] tabular-nums sm:grid-cols-4">
                 <div>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    Preço 2026:
-                  </span>
-                  <div className="font-semibold">
+                  <span className="text-zinc-500">Preço 2026</span>
+                  <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                     {formatarMoedaBRL(item.projecao2026_2027.preco2026Informado)}
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    Líquido Expurgado:
-                  </span>
-                  <div className="font-semibold">
+                  <span className="text-zinc-500">Líquido Exp.</span>
+                  <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                     {formatarMoedaBRL(
                       item.projecao2026_2027.valorLiquido2026Expurgado
                     )}
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    Projetado 2027:
-                  </span>
-                  <div className="font-semibold text-sky-600 dark:text-sky-400">
+                  <span className="text-zinc-500">Projetado 2027</span>
+                  <div className="font-semibold text-emerald-700 dark:text-emerald-400">
                     {formatarMoedaBRL(
                       item.projecao2026_2027.preco2027ProjetadoComRedutor
                     )}
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    Variação:
-                  </span>
-                  <div className="font-semibold">
+                  <span className="text-zinc-500">Variação</span>
+                  <div className="font-semibold text-zinc-900 dark:text-zinc-100">
                     {formatarPct(item.projecao2026_2027.variacaoPct)}
                   </div>
                 </div>
               </div>
-              <p className="mt-1.5 text-[11px] text-indigo-800 dark:text-indigo-300">
+              <p className="mt-2 text-[11px] text-zinc-600 dark:text-zinc-400">
                 {item.projecao2026_2027.avisoNaoCumulatividade}
               </p>
             </div>
           )}
 
-          {/* Memória de Cálculo Passo a Passo + Copiar Parecer SEI/ETP */}
+          {/* Memória de Cálculo */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Memória de Cálculo Passo a Passo
+              <h3 className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                Memória de Cálculo
               </h3>
               <button
                 type="button"
-                onClick={handleCopiarParecer}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500"
+                onClick={() => void handleCopiarParecer()}
+                title="Copiar memória de cálculo (Ctrl+Shift+C)"
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+                  copiado
+                    ? "border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                    : "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
+                }`}
               >
-                <span>
-                  {copiado ? "Parecer Copiado!" : "Copiar Parecer SEI/ETP"}
-                </span>
+                {copiado ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Copiado ✓</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copiar memória</span>
+                  </>
+                )}
               </button>
             </div>
 
-            {item.equacoesPassoAPasso.length > 0 && (
-              <ol className="list-decimal space-y-1 rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-7 pr-3 font-mono text-[11px] text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-                {item.equacoesPassoAPasso.map((eq, idx) => (
-                  <li key={idx}>{eq}</li>
-                ))}
-              </ol>
-            )}
+            <div className="space-y-3 rounded-xl border border-zinc-900/[0.08] bg-zinc-50 p-4 font-mono text-[11px] tabular-nums text-zinc-700 dark:border-white/[0.08] dark:bg-[#09090B] dark:text-zinc-300">
+              {item.equacoesPassoAPasso.length > 0 && (
+                <ol className="list-decimal space-y-1 pl-4">
+                  {item.equacoesPassoAPasso.map((eq, idx) => (
+                    <li key={idx} className="leading-relaxed">
+                      {eq}
+                    </li>
+                  ))}
+                </ol>
+              )}
 
-            <pre className="max-h-52 overflow-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-              {item.memoriaCalculoTextoFormal}
-            </pre>
+              <pre className="max-h-52 overflow-auto whitespace-pre-wrap border-t border-zinc-900/[0.08] pt-3 leading-relaxed dark:border-white/[0.08]">
+                {item.memoriaCalculoTextoFormal}
+              </pre>
+            </div>
           </div>
         </div>
       </aside>

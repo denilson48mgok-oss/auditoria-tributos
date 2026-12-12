@@ -5,10 +5,12 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import Decimal from "decimal.js";
+import { LOTE_TESTE_12_CENARIOS } from "@/components/auditoria/lote-teste-12";
 import type {
   ConfigSessaoAuditoria,
   ConfiguracaoFiscalSistema,
@@ -16,10 +18,19 @@ import type {
   ReceitaDbMetadata,
   ResultadoAuditoriaItem,
   ResumoKpisAuditoria,
+  TipoOperacao,
 } from "@/types/auditoria";
 
-export type AbaNavegacao = "lote" | "simulador" | "parametros";
+export type AbaNavegacao = "inicio" | "auditoria" | "simulador" | "parametros";
 export type TemaInterface = "dark" | "light";
+
+export interface SimuladorDraft {
+  version: number;
+  tipoOperacao?: TipoOperacao;
+  codigoNcmNbs?: string;
+  descricao?: string;
+  valorLiquidoBase?: string;
+}
 
 interface StatusApiResponse {
   metadata: ReceitaDbMetadata;
@@ -40,6 +51,8 @@ interface AuditorContextValue {
   compararLadoALado: boolean;
   setCompararLadoALado: (ativo: boolean) => void;
   toggleCompararLadoALado: () => void;
+  commandMenuAberto: boolean;
+  setCommandMenuAberto: (aberto: boolean) => void;
   metadata: ReceitaDbMetadata | null;
   configSistema: ConfiguracaoFiscalSistema | null;
   configSessao: ConfigSessaoAuditoria;
@@ -47,6 +60,7 @@ interface AuditorContextValue {
     parcial: Partial<ConfigSessaoAuditoria>,
     recalcularSeHouverItens?: boolean
   ) => void;
+  restaurarConfigPadrao: () => void;
   statusCarregando: boolean;
   erroStatus: string | null;
   itensAuditados: ResultadoAuditoriaItem[];
@@ -62,19 +76,58 @@ interface AuditorContextValue {
     configOverride?: ConfigSessaoAuditoria
   ) => Promise<void>;
   atualizarItemAuditado: (itemAtualizado: InputCalculoItem) => Promise<void>;
+  carregarLoteTeste12: () => Promise<void>;
+  exportandoExcel: boolean;
+  baixandoTemplate: boolean;
+  exportarRelatorioXlsx: () => Promise<void>;
+  baixarPlanilhaModelo: () => Promise<void>;
   limparLote: () => void;
+  simuladorDraft: SimuladorDraft | null;
+  abrirNoSimulador: (draft: Omit<SimuladorDraft, "version">) => void;
 }
+
+const STORAGE_KEY_SESSAO = "auditor_obsidian_sessao_v1";
+const STORAGE_KEY_TEMA = "auditor_obsidian_tema_v1";
 
 const CONFIG_SESSAO_INICIAL: ConfigSessaoAuditoria = {
   anoFiscal: 2027,
-  uf: "DF",
-  icmsPct: "20.00",
+  uf: "SP",
+  icmsPct: "18.00",
   issPct: "5.00",
-  toleranciaReais: "0.02",
+  toleranciaReais: "0.01",
   ivaNaBaseIcmsIss: false,
 };
 
 const AuditorContext = createContext<AuditorContextValue | undefined>(undefined);
+
+function parseAbaFromLocation(): AbaNavegacao {
+  if (typeof window === "undefined") return "inicio";
+  const tab = new URLSearchParams(window.location.search).get("tab");
+  if (tab === "auditoria" || tab === "lote") return "auditoria";
+  if (tab === "simulador") return "simulador";
+  if (tab === "parametros") return "parametros";
+  return "inicio";
+}
+
+function sincronizarUrlComAba(aba: AbaNavegacao, replace = false) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  const currentTab = url.searchParams.get("tab");
+  const targetTab = aba === "inicio" ? null : aba;
+  if (currentTab === targetTab) return;
+
+  if (targetTab === null) {
+    url.searchParams.delete("tab");
+  } else {
+    url.searchParams.set("tab", targetTab);
+  }
+  const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+  if (replace) {
+    window.history.replaceState({ tab: aba }, "", nextUrl);
+  } else {
+    window.history.pushState({ tab: aba }, "", nextUrl);
+  }
+}
 
 export function formatarMoedaBRL(valorStr: string | undefined | null): string {
   try {
@@ -101,14 +154,15 @@ export function formatarPct(
     );
     return `${dec.toFixed(casas).replace(".", ",")}%`;
   } catch {
-    return "0,00%";
+    return casas === 4 ? "0,0000%" : "0,00%";
   }
 }
 
 export function AuditorProvider({ children }: { children: ReactNode }) {
-  const [abaAtiva, setAbaAtiva] = useState<AbaNavegacao>("lote");
+  const [abaAtiva, setAbaAtivaState] = useState<AbaNavegacao>("inicio");
   const [tema, setTemaState] = useState<TemaInterface>("dark");
   const [compararLadoALado, setCompararLadoALado] = useState<boolean>(false);
+  const [commandMenuAberto, setCommandMenuAberto] = useState<boolean>(false);
   const [metadata, setMetadata] = useState<ReceitaDbMetadata | null>(null);
   const [configSistema, setConfigSistema] =
     useState<ConfiguracaoFiscalSistema | null>(null);
@@ -125,19 +179,26 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
   );
   const [processandoLote, setProcessandoLote] = useState<boolean>(false);
   const [erroLote, setErroLote] = useState<string | null>(null);
+  const [exportandoExcel, setExportandoExcel] = useState<boolean>(false);
+  const [baixandoTemplate, setBaixandoTemplate] = useState<boolean>(false);
+  const [simuladorDraft, setSimuladorDraft] = useState<SimuladorDraft | null>(
+    null
+  );
+
+  const draftVersionRef = useRef(0);
 
   const aplicarTemaNoDocumento = useCallback((novoTema: TemaInterface) => {
     if (typeof document === "undefined") return;
     const html = document.documentElement;
-    const body = document.body;
     if (novoTema === "dark") {
       html.classList.add("dark");
-      body.classList.remove("bg-slate-50", "text-slate-900");
-      body.classList.add("bg-slate-950", "text-slate-100");
     } else {
       html.classList.remove("dark");
-      body.classList.remove("bg-slate-950", "text-slate-100");
-      body.classList.add("bg-slate-50", "text-slate-900");
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY_TEMA, novoTema);
+    } catch {
+      // ignora erro de armazenamento local
     }
   }, []);
 
@@ -157,12 +218,35 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
     });
   }, [aplicarTemaNoDocumento]);
 
+  const setAbaAtiva = useCallback((aba: AbaNavegacao) => {
+    setAbaAtivaState(aba);
+    sincronizarUrlComAba(aba);
+  }, []);
+
   const toggleCompararLadoALado = useCallback(() => {
     setCompararLadoALado((prev) => !prev);
   }, []);
 
   useEffect(() => {
-    aplicarTemaNoDocumento("dark");
+    const abaInicial = parseAbaFromLocation();
+    setAbaAtivaState(abaInicial);
+    sincronizarUrlComAba(abaInicial, true);
+
+    try {
+      const temaSalvo = window.localStorage.getItem(STORAGE_KEY_TEMA);
+      const temaInicial: TemaInterface =
+        temaSalvo === "light" ? "light" : "dark";
+      setTemaState(temaInicial);
+      aplicarTemaNoDocumento(temaInicial);
+    } catch {
+      aplicarTemaNoDocumento("dark");
+    }
+
+    const handlePopState = () => {
+      setAbaAtivaState(parseAbaFromLocation());
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, [aplicarTemaNoDocumento]);
 
   useEffect(() => {
@@ -179,14 +263,35 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
         if (!ativo) return;
         setMetadata(data.metadata);
         setConfigSistema(data.config);
-        setConfigSessao({
+
+        const baseConfig: ConfigSessaoAuditoria = {
           anoFiscal: data.config.anoPadrao,
           uf: data.config.ufPadrao,
           icmsPct: data.config.icmsPadraoPct,
           issPct: data.config.issPadraoPct,
           toleranciaReais: data.config.toleranciaPadraoReais,
           ivaNaBaseIcmsIss: data.config.ivaNaBaseIcmsIssPadrao,
-        });
+        };
+
+        try {
+          const salvoRaw = window.localStorage.getItem(STORAGE_KEY_SESSAO);
+          if (salvoRaw) {
+            const salvo = JSON.parse(salvoRaw) as Partial<ConfigSessaoAuditoria>;
+            setConfigSessao({
+              ...baseConfig,
+              ...salvo,
+              anoFiscal:
+                salvo.anoFiscal && data.config.cronograma[String(salvo.anoFiscal)]
+                  ? salvo.anoFiscal
+                  : baseConfig.anoFiscal,
+            });
+            return;
+          }
+        } catch {
+          // fallback silencioso para baseConfig
+        }
+
+        setConfigSessao(baseConfig);
       } catch (err) {
         if (!ativo) return;
         setErroStatus(
@@ -202,6 +307,14 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
     return () => {
       ativo = false;
     };
+  }, []);
+
+  const persistirSessaoLocal = useCallback((config: ConfigSessaoAuditoria) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_SESSAO, JSON.stringify(config));
+    } catch {
+      // ignora erro de armazenamento local
+    }
   }, []);
 
   const definirResultadoLote = useCallback(
@@ -263,14 +376,37 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
     ) => {
       setConfigSessao((prev) => {
         const next: ConfigSessaoAuditoria = { ...prev, ...parcial };
+        persistirSessaoLocal(next);
         if (recalcularSeHouverItens && itensAuditados.length > 0) {
           void recalcularLote(undefined, next);
         }
         return next;
       });
     },
-    [itensAuditados.length, recalcularLote]
+    [itensAuditados.length, persistirSessaoLocal, recalcularLote]
   );
+
+  const restaurarConfigPadrao = useCallback(() => {
+    if (!configSistema) return;
+    const padrao: ConfigSessaoAuditoria = {
+      anoFiscal: configSistema.anoPadrao,
+      uf: configSistema.ufPadrao,
+      icmsPct: configSistema.icmsPadraoPct,
+      issPct: configSistema.issPadraoPct,
+      toleranciaReais: configSistema.toleranciaPadraoReais,
+      ivaNaBaseIcmsIss: configSistema.ivaNaBaseIcmsIssPadrao,
+      overrideCronograma: undefined,
+    };
+    try {
+      window.localStorage.removeItem(STORAGE_KEY_SESSAO);
+    } catch {
+      // ignora erro de armazenamento local
+    }
+    setConfigSessao(padrao);
+    if (itensAuditados.length > 0) {
+      void recalcularLote(undefined, padrao);
+    }
+  }, [configSistema, itensAuditados.length, recalcularLote]);
 
   const atualizarItemAuditado = useCallback(
     async (itemAtualizado: InputCalculoItem) => {
@@ -282,11 +418,117 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
     [itensAuditados, recalcularLote]
   );
 
+  const carregarLoteTeste12 = useCallback(async () => {
+    setProcessandoLote(true);
+    setErroLote(null);
+    try {
+      const res = await fetch("/api/auditoria/lote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          itens: LOTE_TESTE_12_CENARIOS,
+          configSessao,
+        }),
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || `Erro ao auditar lote de teste (${res.status})`);
+      }
+      const data = (await res.json()) as LoteApiResponse;
+      setItensAuditados(data.itens);
+      setResumoKpis(data.resumoKpis);
+      setAbaAtiva("auditoria");
+    } catch (err) {
+      setErroLote(
+        err instanceof Error
+          ? err.message
+          : "Erro inesperado ao carregar lote de teste."
+      );
+    } finally {
+      setProcessandoLote(false);
+    }
+  }, [configSessao, setAbaAtiva]);
+
+  const exportarRelatorioXlsx = useCallback(async () => {
+    if (itensAuditados.length === 0) return;
+    setExportandoExcel(true);
+    setErroLote(null);
+    try {
+      const res = await fetch("/api/auditoria/exportar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          itens: itensAuditados,
+          configSessao,
+        }),
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || `Falha ao exportar relatório (${res.status})`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `auditoria-reforma-${configSessao.anoFiscal}-${configSessao.uf}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setErroLote(
+        err instanceof Error ? err.message : "Erro ao exportar arquivo .xlsx."
+      );
+    } finally {
+      setExportandoExcel(false);
+    }
+  }, [configSessao, itensAuditados]);
+
+  const baixarPlanilhaModelo = useCallback(async () => {
+    setBaixandoTemplate(true);
+    setErroLote(null);
+    try {
+      const res = await fetch("/api/auditoria/template");
+      if (!res.ok) {
+        throw new Error(`Falha ao baixar planilha modelo (${res.status})`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "template-auditoria-reforma-2027.xlsx";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setErroLote(
+        err instanceof Error
+          ? err.message
+          : "Erro ao baixar planilha modelo."
+      );
+    } finally {
+      setBaixandoTemplate(false);
+    }
+  }, []);
+
   const limparLote = useCallback(() => {
     setItensAuditados([]);
     setResumoKpis(null);
     setErroLote(null);
   }, []);
+
+  const abrirNoSimulador = useCallback(
+    (draft: Omit<SimuladorDraft, "version">) => {
+      draftVersionRef.current += 1;
+      setSimuladorDraft({
+        ...draft,
+        version: draftVersionRef.current,
+      });
+      setAbaAtiva("simulador");
+    },
+    [setAbaAtiva]
+  );
 
   return (
     <AuditorContext.Provider
@@ -299,10 +541,13 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
         compararLadoALado,
         setCompararLadoALado,
         toggleCompararLadoALado,
+        commandMenuAberto,
+        setCommandMenuAberto,
         metadata,
         configSistema,
         configSessao,
         atualizarConfigSessao,
+        restaurarConfigPadrao,
         statusCarregando,
         erroStatus,
         itensAuditados,
@@ -312,7 +557,14 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
         definirResultadoLote,
         recalcularLote,
         atualizarItemAuditado,
+        carregarLoteTeste12,
+        exportandoExcel,
+        baixandoTemplate,
+        exportarRelatorioXlsx,
+        baixarPlanilhaModelo,
         limparLote,
+        simuladorDraft,
+        abrirNoSimulador,
       }}
     >
       {children}

@@ -2,11 +2,16 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Decimal from "decimal.js";
+import { Check, Copy, Search, Zap } from "lucide-react";
 import {
   formatarMoedaBRL,
   formatarPct,
   useAuditor,
 } from "@/components/providers/auditor-context";
+import {
+  formatarCodigoCatalogo,
+  obterBadgeAlerta,
+} from "@/components/ui/fiscal-badge";
 import type {
   InputCalculoItem,
   OpcaoClassificacaoFiscal,
@@ -74,7 +79,8 @@ function extrairSugestoesCatalogo(
       "";
     const descricaoRaw =
       obj.descricao ?? obj.descricaoCatalogo ?? obj.nome ?? "";
-    const tipoRaw = obj.tipo === "SERVICO" || obj.tipo === "BEM" ? obj.tipo : tipoPadrao;
+    const tipoRaw =
+      obj.tipo === "SERVICO" || obj.tipo === "BEM" ? obj.tipo : tipoPadrao;
     const codigo = String(codigoRaw).trim();
     const descricao = String(descricaoRaw).trim();
     if (!codigo) continue;
@@ -123,7 +129,8 @@ function calcularTotaisCbsIbs(cenario: ResultadoCenarioCalculo) {
 }
 
 export function PainelSimulador() {
-  const { configSessao, configSistema, statusCarregando } = useAuditor();
+  const { configSessao, configSistema, statusCarregando, simuladorDraft } =
+    useAuditor();
 
   const [tipoOperacao, setTipoOperacao] = useState<TipoOperacao>("BEM");
   const [descricao, setDescricao] = useState("Equipamento de Informática");
@@ -132,8 +139,8 @@ export function PainelSimulador() {
 
   const [modoEntrada, setModoEntrada] =
     useState<ModoEntradaSimulador>("VALOR_LIQUIDO");
-  const [valorLiquidoBase, setValorLiquidoBase] = useState("1000.00");
-  const [precoFinalProposto, setPrecoFinalProposto] = useState("1250.00");
+  const [valorLiquidoBase, setValorLiquidoBase] = useState("10000.00");
+  const [precoFinalProposto, setPrecoFinalProposto] = useState("12500.00");
 
   const [freteEncargos, setFreteEncargos] = useState("");
   const [descontoIncondicional, setDescontoIncondicional] = useState("");
@@ -152,14 +159,12 @@ export function PainelSimulador() {
   const [opcaoSelecionada, setOpcaoSelecionada] =
     useState<OpcaoClassificacaoFiscal | null>(null);
 
-  // Autocomplete NCM/NBS
   const [sugestoesCatalogo, setSugestoesCatalogo] = useState<
     CatalogoItemSugestao[]
   >([]);
   const [buscandoCatalogo, setBuscandoCatalogo] = useState(false);
   const [mostrarSugestoes, setMostrarSugestoes] = useState(false);
 
-  // Resultado simulação
   const [resultado, setResultado] = useState<ResultadoAuditoriaItem | null>(
     null
   );
@@ -170,6 +175,29 @@ export function PainelSimulador() {
   const [copiadoSei, setCopiadoSei] = useState(false);
 
   const reqSeqRef = useRef(0);
+  const lastDraftVersionRef = useRef<number>(0);
+
+  // Recebe draft vindo do Teste Relâmpago, Radar NCM/NBS ou Ctrl+K
+  useEffect(() => {
+    if (!simuladorDraft) return;
+    if (simuladorDraft.version === lastDraftVersionRef.current) return;
+    lastDraftVersionRef.current = simuladorDraft.version;
+
+    if (simuladorDraft.tipoOperacao) {
+      setTipoOperacao(simuladorDraft.tipoOperacao);
+    }
+    if (simuladorDraft.codigoNcmNbs !== undefined) {
+      setCodigoNcmNbs(simuladorDraft.codigoNcmNbs);
+      setOpcaoSelecionada(null);
+    }
+    if (simuladorDraft.descricao !== undefined) {
+      setDescricao(simuladorDraft.descricao);
+    }
+    if (simuladorDraft.valorLiquidoBase !== undefined) {
+      setModoEntrada("VALOR_LIQUIDO");
+      setValorLiquidoBase(simuladorDraft.valorLiquidoBase);
+    }
+  }, [simuladorDraft]);
 
   const inputSimulador = useMemo<InputCalculoItem>(() => {
     return {
@@ -232,7 +260,7 @@ export function PainelSimulador() {
       if (!hasValor) {
         setResultado(null);
         setErroSimulacao(
-          "Informe o Valor Líquido Sem Tributos ou o Preço Final Proposto para simular."
+          "Informe o Valor Líquido Base ou o Preço Final Proposto para simular."
         );
         return;
       }
@@ -275,16 +303,14 @@ export function PainelSimulador() {
     [configSessao]
   );
 
-  // Debounce automático de simulação quando parâmetros ou configSessao mudarem
   useEffect(() => {
     if (statusCarregando) return;
     const timer = setTimeout(() => {
       void executarSimulacao(inputSimulador);
-    }, 300);
+    }, 240);
     return () => clearTimeout(timer);
   }, [executarSimulacao, inputSimulador, statusCarregando]);
 
-  // Autocomplete GET /api/catalogo?q=...&tipo=...
   useEffect(() => {
     const query = codigoNcmNbs.trim();
     if (query.length < 2) {
@@ -312,7 +338,7 @@ export function PainelSimulador() {
       } finally {
         if (ativo) setBuscandoCatalogo(false);
       }
-    }, 250);
+    }, 200);
 
     return () => {
       ativo = false;
@@ -348,7 +374,7 @@ export function PainelSimulador() {
     try {
       await navigator.clipboard.writeText(resultado.memoriaCalculoTextoFormal);
       setCopiadoSei(true);
-      setTimeout(() => setCopiadoSei(false), 2500);
+      setTimeout(() => setCopiadoSei(false), 2200);
     } catch {
       setCopiadoSei(false);
     }
@@ -390,7 +416,7 @@ export function PainelSimulador() {
     return {
       redutorGovPct:
         over?.redutorComprasGovPct ?? oficial?.redutorComprasGovPct ?? "39.70",
-      cbsPct: over?.cbsReferenciaPct ?? oficial?.cbsReferenciaPct ?? "8.80",
+      cbsPct: over?.cbsReferenciaPct ?? oficial?.cbsReferenciaPct ?? "10.40",
       ibsUfPct:
         over?.ibsUfReferenciaPct ?? oficial?.ibsUfReferenciaPct ?? "0.05",
       ibsMunPct:
@@ -410,27 +436,32 @@ export function PainelSimulador() {
     opcoesClassificacao[0]?.cltrId ??
     "";
 
+  const badgeResultado = resultado ? obterBadgeAlerta(resultado.alerta) : null;
+
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* COLUNA ESQUERDA: Parâmetros do Item */}
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* COLUNA ESQUERDA (5 cols): Parâmetros do Item */}
       <section className="space-y-4 lg:col-span-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-4 flex items-center justify-between gap-2">
+        <div className="rounded-xl border border-zinc-900/[0.08] bg-white p-5 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="mb-4 flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Simulador Rápido de Item
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Calcule a incidência de CBS/IBS e redutor de compras governamentais em tempo real.
+              <div className="flex items-center gap-2">
+                <Zap className="h-4 w-4 text-emerald-500" />
+                <h2 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+                  Simulador Unitário
+                </h2>
+              </div>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                Cálculo instantâneo com redutor Art. 472 e base SQLite RFB.
               </p>
             </div>
             <button
               type="button"
               onClick={() => void executarSimulacao(inputSimulador)}
               disabled={simulando}
-              className="shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-500 disabled:opacity-50"
+              className="h-8 shrink-0 rounded-lg bg-emerald-500 px-3 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
             >
-              {simulando ? "Calculando..." : "Simular Agora"}
+              {simulando ? "Calculando..." : "Recalcular"}
             </button>
           </div>
 
@@ -443,8 +474,8 @@ export function PainelSimulador() {
           >
             {/* Tipo BEM / SERVICO */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Tipo de Operação
+              <label className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                Natureza da Operação
               </label>
               <div className="grid grid-cols-2 gap-2">
                 {(["BEM", "SERVICO"] as const).map((t) => (
@@ -452,15 +483,13 @@ export function PainelSimulador() {
                     key={t}
                     type="button"
                     onClick={() => handleTrocarTipo(t)}
-                    className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                    className={`h-9 rounded-lg border px-3 font-mono text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
                       tipoOperacao === t
-                        ? "border-blue-600 bg-blue-600 text-white"
-                        : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                        ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                        : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 hover:text-zinc-950 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:text-zinc-100"
                     }`}
                   >
-                    {t === "BEM"
-                      ? "BEM (NCM · ICMS)"
-                      : "SERVIÇO (NBS · ISS)"}
+                    {t === "BEM" ? "BEM (NCM · ICMS)" : "SERVIÇO (NBS · ISS)"}
                   </button>
                 ))}
               </div>
@@ -469,39 +498,44 @@ export function PainelSimulador() {
             {/* Código NCM / NBS com Autocomplete */}
             <div className="relative">
               <label
-                htmlFor="sim-codigo"
-                className="mb-1 flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300"
+                htmlFor="simulador-ncm-search"
+                className="mb-1 flex items-center justify-between text-xs font-medium text-zinc-700 dark:text-zinc-300"
               >
                 <span>
-                  Código {tipoOperacao === "BEM" ? "NCM" : "NBS"} (Autocomplete Receita)
+                  Código {tipoOperacao === "BEM" ? "NCM" : "NBS"} (SQLite RFB)
                 </span>
                 {buscandoCatalogo && (
-                  <span className="text-[11px] text-sky-600 dark:text-sky-400">
-                    Consultando catálogo...
+                  <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                    Consultando...
                   </span>
                 )}
               </label>
-              <input
-                id="sim-codigo"
-                type="text"
-                value={codigoNcmNbs}
-                onFocus={() => setMostrarSugestoes(true)}
-                onBlur={() => setTimeout(() => setMostrarSugestoes(false), 180)}
-                onChange={(e) => {
-                  setCodigoNcmNbs(e.target.value);
-                  setOpcaoSelecionada(null);
-                  setMostrarSugestoes(true);
-                }}
-                placeholder={
-                  tipoOperacao === "BEM"
-                    ? "Ex: 84713019 ou termo..."
-                    : "Ex: 115011000 ou termo..."
-                }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              />
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+                <input
+                  id="simulador-ncm-search"
+                  type="text"
+                  value={codigoNcmNbs}
+                  onFocus={() => setMostrarSugestoes(true)}
+                  onBlur={() =>
+                    setTimeout(() => setMostrarSugestoes(false), 180)
+                  }
+                  onChange={(e) => {
+                    setCodigoNcmNbs(e.target.value);
+                    setOpcaoSelecionada(null);
+                    setMostrarSugestoes(true);
+                  }}
+                  placeholder={
+                    tipoOperacao === "BEM"
+                      ? "Ex: 84713019 ou termo..."
+                      : "Ex: 115011000 ou termo..."
+                  }
+                  className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 pl-9 pr-3 font-mono text-sm tabular-nums text-zinc-950 placeholder:font-sans placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                />
+              </div>
 
               {mostrarSugestoes && sugestoesCatalogo.length > 0 && (
-                <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-zinc-900/[0.10] bg-white p-1 obs-hairline dark:border-white/[0.10] dark:bg-[#111113]">
                   {sugestoesCatalogo.map((sug, idx) => (
                     <li key={`${sug.codigo}-${idx}`}>
                       <button
@@ -510,12 +544,12 @@ export function PainelSimulador() {
                           e.preventDefault();
                           handleSelecionarSugestao(sug);
                         }}
-                        className="flex w-full items-start gap-2 border-b border-slate-100 px-3 py-2 text-left text-xs hover:bg-slate-50 last:border-b-0 dark:border-slate-800 dark:hover:bg-slate-800"
+                        className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors duration-150 hover:bg-zinc-100 dark:hover:bg-[#18181B]"
                       >
-                        <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 font-mono font-semibold text-slate-800 dark:bg-slate-800 dark:text-sky-300">
-                          {sug.codigo}
+                        <span className="shrink-0 font-mono font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                          {formatarCodigoCatalogo(sug.codigo, sug.tipo)}
                         </span>
-                        <span className="line-clamp-2 text-slate-700 dark:text-slate-300">
+                        <span className="line-clamp-2 text-zinc-700 dark:text-zinc-300">
                           {sug.descricao || "Sem descrição"}
                         </span>
                       </button>
@@ -525,16 +559,16 @@ export function PainelSimulador() {
               )}
             </div>
 
-            {/* Seletor de cClassTrib quando houver regras na Receita */}
+            {/* Seletor cClassTrib */}
             {opcoesClassificacao.length > 0 && (
-              <div className="rounded-lg border border-sky-200 bg-sky-50/70 p-3 dark:border-sky-900/60 dark:bg-sky-950/30">
-                <div className="mb-1 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-sky-900 dark:text-sky-200">
-                    Classificação Tributária (cClassTrib)
+              <div className="rounded-xl border border-sky-500/25 bg-sky-500/[0.06] p-3">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-sky-800 dark:text-sky-300">
+                    Classificação cClassTrib
                   </span>
-                  <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-800 dark:bg-sky-900 dark:text-sky-200">
+                  <span className="rounded-full border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-700 dark:text-sky-400">
                     {consultaReceita?.estado === "MULTIPLAS_REGRAS"
-                      ? `${opcoesClassificacao.length} regras encontradas`
+                      ? `${opcoesClassificacao.length} regras`
                       : consultaReceita?.estado ?? "REGRA"}
                   </span>
                 </div>
@@ -544,25 +578,27 @@ export function PainelSimulador() {
                     aria-label="Selecionar cClassTrib"
                     value={String(cClassAtivoId)}
                     onChange={(e) => handleTrocarCClassTrib(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-sky-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-sky-800 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-9 w-full rounded-lg border border-sky-500/25 bg-white px-2.5 text-xs text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:bg-[#18181B] dark:text-zinc-100"
                   >
                     {opcoesClassificacao.map((op) => (
                       <option key={op.cltrId} value={String(op.cltrId)}>
-                        {op.cClassTrib} (CST {op.cst}) · Red. CBS{" "}
-                        {formatarPct(op.reducaoCbsPct)} / IBS{" "}
+                        {op.cClassTrib} (CST {op.cst}) · Red.{" "}
+                        {formatarPct(op.reducaoCbsPct)} /{" "}
                         {formatarPct(op.reducaoIbsPct)} — {op.descricao}
                       </option>
                     ))}
                   </select>
                 ) : (
-                  <p className="text-xs text-sky-800 dark:text-sky-300">
-                    <span className="font-mono font-semibold">
+                  <p className="font-mono text-[11px] tabular-nums text-zinc-700 dark:text-zinc-300">
+                    <span className="font-semibold text-sky-700 dark:text-sky-400">
                       {opcoesClassificacao[0].cClassTrib}
                     </span>{" "}
-                    (CST {opcoesClassificacao[0].cst}) · Redução CBS{" "}
-                    {formatarPct(opcoesClassificacao[0].reducaoCbsPct)} / IBS{" "}
+                    (CST {opcoesClassificacao[0].cst}) · Redução{" "}
+                    {formatarPct(opcoesClassificacao[0].reducaoCbsPct)} /{" "}
                     {formatarPct(opcoesClassificacao[0].reducaoIbsPct)} —{" "}
-                    {opcoesClassificacao[0].fundamentoLegal}
+                    <span className="font-sans">
+                      {opcoesClassificacao[0].fundamentoLegal}
+                    </span>
                   </p>
                 )}
               </div>
@@ -573,22 +609,22 @@ export function PainelSimulador() {
               <div className="sm:col-span-2">
                 <label
                   htmlFor="sim-desc"
-                  className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+                  className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                 >
-                  Descrição do Item
+                  Descrição
                 </label>
                 <input
                   id="sim-desc"
                   type="text"
                   value={descricao}
                   onChange={(e) => setDescricao(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-xs text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
                 />
               </div>
               <div>
                 <label
                   htmlFor="sim-qtd"
-                  className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+                  className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                 >
                   Quantidade
                 </label>
@@ -598,195 +634,141 @@ export function PainelSimulador() {
                   inputMode="decimal"
                   value={quantidade}
                   onChange={(e) => setQuantidade(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
                 />
               </div>
             </div>
 
             {/* Modo de Entrada */}
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Modo de Entrada do Valor Unitário
+              <label className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                Base de Cálculo Unitária
               </label>
               <div className="mb-2 grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setModoEntrada("VALOR_LIQUIDO")}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`h-8 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
                     modoEntrada === "VALOR_LIQUIDO"
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                      : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400"
                   }`}
                 >
-                  Valor Líquido Sem Tributos
+                  Valor Líquido Base
                 </button>
                 <button
                   type="button"
                   onClick={() => setModoEntrada("PRECO_FINAL")}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`h-8 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
                     modoEntrada === "PRECO_FINAL"
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                      : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400"
                   }`}
                 >
-                  Preço Final Proposto (Reversa)
+                  Preço Final (Reversa)
                 </button>
               </div>
 
               {modoEntrada === "VALOR_LIQUIDO" ? (
-                <div>
-                  <label
-                    htmlFor="sim-vl-liquido"
-                    className="mb-1 block text-xs text-slate-600 dark:text-slate-400"
-                  >
-                    Valor Líquido Base Unitário (R$)
-                  </label>
-                  <input
-                    id="sim-vl-liquido"
-                    type="text"
-                    inputMode="decimal"
-                    value={valorLiquidoBase}
-                    onChange={(e) => setValorLiquidoBase(e.target.value)}
-                    placeholder="1000.00"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                  />
-                </div>
+                <input
+                  id="sim-vl-liquido"
+                  type="text"
+                  inputMode="decimal"
+                  aria-label="Valor Líquido Base Unitário (R$)"
+                  value={valorLiquidoBase}
+                  onChange={(e) => setValorLiquidoBase(e.target.value)}
+                  placeholder="10000.00"
+                  className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
+                />
               ) : (
-                <div>
-                  <label
-                    htmlFor="sim-preco-final"
-                    className="mb-1 block text-xs text-slate-600 dark:text-slate-400"
-                  >
-                    Preço Final Proposto Unitário (R$)
-                  </label>
-                  <input
-                    id="sim-preco-final"
-                    type="text"
-                    inputMode="decimal"
-                    value={precoFinalProposto}
-                    onChange={(e) => setPrecoFinalProposto(e.target.value)}
-                    placeholder="1250.00"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                  />
-                </div>
+                <input
+                  id="sim-preco-final"
+                  type="text"
+                  inputMode="decimal"
+                  aria-label="Preço Final Proposto Unitário (R$)"
+                  value={precoFinalProposto}
+                  onChange={(e) => setPrecoFinalProposto(e.target.value)}
+                  placeholder="12500.00"
+                  className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
+                />
               )}
             </div>
 
             {/* Campos Opcionais */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div>
-                <label
-                  htmlFor="sim-frete"
-                  className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400"
-                >
-                  Frete/Encargos (R$)
-                </label>
-                <input
-                  id="sim-frete"
-                  type="text"
-                  inputMode="decimal"
-                  value={freteEncargos}
-                  onChange={(e) => setFreteEncargos(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="sim-desconto"
-                  className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400"
-                >
-                  Desconto Incond. (R$)
-                </label>
-                <input
-                  id="sim-desconto"
-                  type="text"
-                  inputMode="decimal"
-                  value={descontoIncondicional}
-                  onChange={(e) => setDescontoIncondicional(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="sim-ipi"
-                  className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400"
-                >
-                  IPI (R$)
-                </label>
-                <input
-                  id="sim-ipi"
-                  type="text"
-                  inputMode="decimal"
-                  value={ipi}
-                  onChange={(e) => setIpi(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="sim-is"
-                  className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400"
-                >
-                  Imposto Seletivo (R$)
-                </label>
-                <input
-                  id="sim-is"
-                  type="text"
-                  inputMode="decimal"
-                  value={impostoSeletivo}
-                  onChange={(e) => setImpostoSeletivo(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="sim-icms-iss"
-                  className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400"
-                >
-                  Alíquota ICMS/ISS (%)
-                </label>
-                <input
-                  id="sim-icms-iss"
-                  type="text"
-                  inputMode="decimal"
-                  value={aliquotaIcmsIssPct}
-                  onChange={(e) => setAliquotaIcmsIssPct(e.target.value)}
-                  placeholder={aliquotaPadraoLabel}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="sim-decl-cbs"
-                  className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400"
-                >
-                  CBS+IBS Declarada (%)
-                </label>
-                <input
-                  id="sim-decl-cbs"
-                  type="text"
-                  inputMode="decimal"
-                  value={aliquotaDeclaradaCbsIbsPct}
-                  onChange={(e) => setAliquotaDeclaradaCbsIbsPct(e.target.value)}
-                  placeholder="Opcional"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {[
+                {
+                  id: "sim-frete",
+                  label: "Frete (R$)",
+                  val: freteEncargos,
+                  set: setFreteEncargos,
+                  ph: "0.00",
+                },
+                {
+                  id: "sim-desc-inc",
+                  label: "Desconto (R$)",
+                  val: descontoIncondicional,
+                  set: setDescontoIncondicional,
+                  ph: "0.00",
+                },
+                {
+                  id: "sim-ipi",
+                  label: "IPI (R$)",
+                  val: ipi,
+                  set: setIpi,
+                  ph: "0.00",
+                },
+                {
+                  id: "sim-is",
+                  label: "Imp. Seletivo (R$)",
+                  val: impostoSeletivo,
+                  set: setImpostoSeletivo,
+                  ph: "0.00",
+                },
+                {
+                  id: "sim-icms-iss",
+                  label: "ICMS/ISS (%)",
+                  val: aliquotaIcmsIssPct,
+                  set: setAliquotaIcmsIssPct,
+                  ph: aliquotaPadraoLabel,
+                },
+                {
+                  id: "sim-decl-cbs",
+                  label: "CBS+IBS Decl. (%)",
+                  val: aliquotaDeclaradaCbsIbsPct,
+                  set: setAliquotaDeclaradaCbsIbsPct,
+                  ph: "Opcional",
+                },
+              ].map((campo) => (
+                <div key={campo.id}>
+                  <label
+                    htmlFor={campo.id}
+                    className="mb-1 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
+                  >
+                    {campo.label}
+                  </label>
+                  <input
+                    id={campo.id}
+                    type="text"
+                    inputMode="decimal"
+                    value={campo.val}
+                    onChange={(e) => campo.set(e.target.value)}
+                    placeholder={campo.ph}
+                    className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 font-mono text-xs tabular-nums text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                  />
+                </div>
+              ))}
             </div>
 
             {/* Switches Regime Compras Gov */}
-            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
-              <div className="flex items-center justify-between gap-3">
+            <div className="divide-y divide-zinc-900/[0.06] rounded-xl border border-zinc-900/[0.08] bg-zinc-50 px-3.5 dark:divide-white/[0.06] dark:border-white/[0.08] dark:bg-[#18181B]/60">
+              <div className="flex items-center justify-between gap-3 py-2.5">
                 <div>
-                  <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                  <p className="font-mono text-xs font-medium text-zinc-800 dark:text-zinc-200">
                     recolhe_cbs_ibs_por_fora
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Simples Nacional optante pelo recolhimento regular (LC 214/2025).
+                  <p className="text-[11px] text-zinc-500">
+                    Regime Regular ou Simples Híbrido (elegível Art. 472)
                   </p>
                 </div>
                 <button
@@ -794,27 +776,27 @@ export function PainelSimulador() {
                   role="switch"
                   aria-checked={recolheCbsIbsPorFora}
                   onClick={() => setRecolheCbsIbsPorFora((v) => !v)}
-                  className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                  className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 ${
                     recolheCbsIbsPorFora
-                      ? "bg-blue-600"
-                      : "bg-slate-400 dark:bg-slate-600"
+                      ? "bg-emerald-500"
+                      : "bg-zinc-300 dark:bg-zinc-700"
                   }`}
                 >
                   <span
-                    className={`h-4 w-4 rounded-full bg-white transition-transform ${
+                    className={`h-4 w-4 rounded-full bg-white transition-transform duration-150 ${
                       recolheCbsIbsPorFora ? "translate-x-4" : "translate-x-0"
                     }`}
                   />
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-2 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-3 py-2.5">
                 <div>
-                  <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                  <p className="font-mono text-xs font-medium text-zinc-800 dark:text-zinc-200">
                     dispensa_presencial
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Dispensa de licitação presencial (bloqueia redutor governamental).
+                  <p className="text-[11px] text-zinc-500">
+                    Art. 472, I — Bloqueia redutor governamental
                   </p>
                 </div>
                 <button
@@ -822,14 +804,14 @@ export function PainelSimulador() {
                   role="switch"
                   aria-checked={dispensaPresencial}
                   onClick={() => setDispensaPresencial((v) => !v)}
-                  className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                  className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 ${
                     dispensaPresencial
-                      ? "bg-amber-600"
-                      : "bg-slate-400 dark:bg-slate-600"
+                      ? "bg-amber-500"
+                      : "bg-zinc-300 dark:bg-zinc-700"
                   }`}
                 >
                   <span
-                    className={`h-4 w-4 rounded-full bg-white transition-transform ${
+                    className={`h-4 w-4 rounded-full bg-white transition-transform duration-150 ${
                       dispensaPresencial ? "translate-x-4" : "translate-x-0"
                     }`}
                   />
@@ -837,18 +819,18 @@ export function PainelSimulador() {
               </div>
             </div>
 
-            {/* Seção Parâmetro de Pesquisa de Preços (2026 -> 2027) */}
-            <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 dark:border-amber-900/60 dark:bg-amber-950/25">
-              <h3 className="text-xs font-semibold text-amber-900 dark:text-amber-200">
-                Parâmetro de Pesquisa de Preços (2026 &rarr; 2027)
-              </h3>
-              <div className="mt-2.5 grid grid-cols-2 gap-3">
+            {/* Pesquisa de Preços 2026 -> 2027 */}
+            <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-3.5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                Pesquisa de Preços (2026 → 2027)
+              </p>
+              <div className="mt-2.5 grid grid-cols-2 gap-2.5">
                 <div>
                   <label
                     htmlFor="sim-ref-2026"
-                    className="mb-1 block text-[11px] font-medium text-amber-900 dark:text-amber-300"
+                    className="mb-1 block text-[11px] text-zinc-600 dark:text-zinc-400"
                   >
-                    Preço Referência 2026 (R$)
+                    Preço Ref. 2026 (R$)
                   </label>
                   <input
                     id="sim-ref-2026"
@@ -857,13 +839,13 @@ export function PainelSimulador() {
                     value={precoReferencia2026}
                     onChange={(e) => setPrecoReferencia2026(e.target.value)}
                     placeholder="Opcional"
-                    className="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-amber-800 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-white px-2.5 font-mono text-xs tabular-nums dark:border-white/[0.08] dark:bg-[#18181B]"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="sim-pis-cofins"
-                    className="mb-1 block text-[11px] font-medium text-amber-900 dark:text-amber-300"
+                    className="mb-1 block text-[11px] text-zinc-600 dark:text-zinc-400"
                   >
                     PIS/COFINS 2026 (%)
                   </label>
@@ -874,74 +856,61 @@ export function PainelSimulador() {
                     value={pisCofins2026Pct}
                     onChange={(e) => setPisCofins2026Pct(e.target.value)}
                     placeholder="9.25"
-                    className="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs tabular-nums text-slate-900 dark:border-amber-800 dark:bg-slate-950 dark:text-slate-100"
+                    className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-white px-2.5 font-mono text-xs tabular-nums dark:border-white/[0.08] dark:bg-[#18181B]"
                   />
                 </div>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-300/90">
-                <strong>Aviso Metodológico:</strong> A conversão de pesquisa de
-                preços de 2026 para 2027 <strong>não equivale a reajuste linear direto</strong>{" "}
-                sobre o preço cheio, pois a não cumulatividade plena de CBS/IBS
-                altera a estrutura de créditos na cadeia produtiva.
-              </p>
             </div>
           </form>
         </div>
       </section>
 
-      {/* COLUNA DIREITA: Projeção Financeira em Tempo Real */}
-      <section className="space-y-4 lg:col-span-7">
+      {/* COLUNA DIREITA (7 cols sticky): Resultado em Tempo Real */}
+      <section className="space-y-4 lg:sticky lg:top-20 lg:col-span-7 lg:self-start">
         {erroSimulacao && (
-          <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-xs text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300">
+          <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-400">
             {erroSimulacao}
           </div>
         )}
 
-        {resultado && comparativoRedutor && comparativoIvaBase ? (
+        {resultado && comparativoRedutor && comparativoIvaBase && badgeResultado ? (
           <>
-            {/* Resumo Executivo e Alerta */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            {/* Resumo Executivo */}
+            <div className="rounded-xl border border-zinc-900/[0.08] bg-white p-5 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <div className="max-w-lg">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        resultado.alerta === "OK"
-                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                          : resultado.alerta === "REDUTOR_ESQUECIDO" ||
-                              resultado.alerta === "DIVERGENCIA_VALOR"
-                            ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
-                            : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                      }`}
+                      className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums ${badgeResultado.classe}`}
                     >
-                      {resultado.alerta}
+                      {badgeResultado.rotulo}
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Ano {configSessao.anoFiscal} · {configSessao.uf} ·{" "}
+                    <span className="font-mono text-xs tabular-nums text-zinc-500">
+                      {configSessao.anoFiscal} · {configSessao.uf} ·{" "}
                       {resultado.aplicaRedutorGov
-                        ? `Redutor Gov Ativo (${formatarPct(paramAnoAtual.redutorGovPct)})`
-                        : "Redutor Gov Bloqueado"}
+                        ? `Redutor ${formatarPct(paramAnoAtual.redutorGovPct)}`
+                        : "Redutor Bloqueado"}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+                  <p className="mt-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
                     {resultado.mensagemDiagnostico}
                   </p>
                   {resultado.motivoBloqueioRedutor && (
                     <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-                      Bloqueio do redutor: {resultado.motivoBloqueioRedutor}
+                      Bloqueio: {resultado.motivoBloqueioRedutor}
                     </p>
                   )}
                 </div>
 
                 <div className="text-right">
-                  <span className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                     Preço Total Auditado
                   </span>
-                  <p className="text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                  <p className="font-mono text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                     {formatarMoedaBRL(resultado.cenarioAtivo.precoTotalAuditado)}
                   </p>
-                  <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                    Unitário:{" "}
+                  <span className="font-mono text-xs tabular-nums text-zinc-500">
+                    Unitário{" "}
                     {formatarMoedaBRL(
                       resultado.cenarioAtivo.precoUnitarioAuditado
                     )}
@@ -949,44 +918,38 @@ export function PainelSimulador() {
                 </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4 text-xs dark:border-slate-800 sm:grid-cols-4">
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-zinc-900/[0.08] pt-4 text-xs dark:border-white/[0.08] sm:grid-cols-4">
                 <div>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    Valor Líquido Base
-                  </span>
-                  <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  <span className="text-zinc-500">Valor Líquido Base</span>
+                  <p className="mt-0.5 font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
                     {formatarMoedaBRL(
                       resultado.cenarioAtivo.valorLiquidoAuditado
                     )}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    Base ICMS/ISS
-                  </span>
-                  <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  <span className="text-zinc-500">Base ICMS/ISS</span>
+                  <p className="mt-0.5 font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
                     {formatarMoedaBRL(
                       resultado.cenarioAtivo.baseCalculoIcmsIss
                     )}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-slate-400">
+                  <span className="font-mono text-zinc-500">
                     ICMS/ISS (
                     {formatarPct(
                       resultado.cenarioAtivo.aliquotaIcmsIssAplicadaPct
                     )}
                     )
                   </span>
-                  <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  <p className="mt-0.5 font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
                     {formatarMoedaBRL(resultado.cenarioAtivo.valorIcmsIss)}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    Base CBS/IBS
-                  </span>
-                  <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  <span className="text-zinc-500">Base CBS/IBS</span>
+                  <p className="mt-0.5 font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
                     {formatarMoedaBRL(
                       resultado.cenarioAtivo.baseCalculoCbsIbs
                     )}
@@ -995,63 +958,62 @@ export function PainelSimulador() {
               </div>
             </div>
 
-            {/* Comparativo Direto Com Redutor vs Sem Redutor */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            {/* Com Redutor vs Sem Redutor */}
+            <div className="rounded-xl border border-zinc-900/[0.08] bg-white p-5 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Comparativo Com Redutor Gov ({formatarPct(paramAnoAtual.redutorGovPct)}) vs. Sem Redutor
+                <h3 className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  Redutor Gov. ({formatarPct(paramAnoAtual.redutorGovPct)}) vs.
+                  Custo sem Redutor
                 </h3>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                  Economia: {formatarMoedaBRL(comparativoRedutor.economiaReais)}{" "}
+                <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
+                  Economia {formatarMoedaBRL(comparativoRedutor.economiaReais)}{" "}
                   ({formatarPct(comparativoRedutor.economiaPct)})
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-emerald-300 bg-emerald-50/70 p-3.5 dark:border-emerald-800/70 dark:bg-emerald-950/30">
+                <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] p-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-                      Com Redutor Governamental
+                    <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">
+                      Com Redutor Gov.
                     </span>
-                    <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    <span className="font-mono text-xs font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
                       {formatarPct(comparativoRedutor.aliqComRedutor)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-lg font-bold tabular-nums text-emerald-800 dark:text-emerald-300">
+                  <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
                     {formatarMoedaBRL(comparativoRedutor.totalComRedutor)}
                   </p>
-                  <p className="mt-1 text-[11px] tabular-nums text-emerald-700 dark:text-emerald-400">
-                    CBS:{" "}
+                  <p className="mt-1 font-mono text-[11px] tabular-nums text-zinc-600 dark:text-zinc-400">
+                    CBS{" "}
                     {formatarMoedaBRL(
                       resultado.cenarioAtivo.demonstrativoGov.vCbsEfetivo
                     )}{" "}
-                    ({formatarPct(resultado.cenarioAtivo.demonstrativoGov.aliqCbsEfetivaPct)})
-                    {" · "}IBS:{" "}
+                    · IBS{" "}
                     {formatarMoedaBRL(
                       resultado.cenarioAtivo.demonstrativoGov.vIbsTotalEfetivo
                     )}
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                <div className="rounded-lg border border-zinc-900/[0.08] bg-zinc-50 p-3.5 dark:border-white/[0.08] dark:bg-[#18181B]">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Sem Redutor (Alíquota Padrão)
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      Sem Redutor (Cheia)
                     </span>
-                    <span className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    <span className="font-mono text-xs tabular-nums text-zinc-500">
                       {formatarPct(comparativoRedutor.aliqSemRedutor)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-lg font-bold tabular-nums text-slate-800 dark:text-slate-200">
+                  <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
                     {formatarMoedaBRL(comparativoRedutor.totalSemRedutor)}
                   </p>
-                  <p className="mt-1 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                    CBS:{" "}
+                  <p className="mt-1 font-mono text-[11px] tabular-nums text-zinc-500">
+                    CBS{" "}
                     {formatarMoedaBRL(
                       resultado.cenarioAtivo.demonstrativoGov.vCbsSemRedutor
                     )}{" "}
-                    ({formatarPct(resultado.cenarioAtivo.demonstrativoGov.aliqCbsSemRedutorPct)})
-                    {" · "}IBS UF+Mun:{" "}
+                    · IBS{" "}
                     {formatarMoedaBRL(
                       new Decimal(
                         resultado.cenarioAtivo.demonstrativoGov
@@ -1068,14 +1030,14 @@ export function PainelSimulador() {
               </div>
             </div>
 
-            {/* Comparativo Cenário Base vs IVA na Base ICMS/ISS */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            {/* Cenário A vs Cenário B */}
+            <div className="rounded-xl border border-zinc-900/[0.08] bg-white p-5 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Cenário Base vs. IVA na Base ICMS/ISS
+                <h3 className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  Cenário A (Conservador) vs. Cenário B (IVA na Base)
                 </h3>
-                <span className="text-xs font-medium tabular-nums text-slate-600 dark:text-slate-300">
-                  Impacto IVA na base:{" "}
+                <span className="font-mono text-xs tabular-nums text-zinc-500">
+                  Impacto:{" "}
                   <strong className="text-amber-600 dark:text-amber-400">
                     {formatarMoedaBRL(comparativoIvaBase.diferencaReais)} (
                     {formatarPct(comparativoIvaBase.variacaoPct)})
@@ -1084,171 +1046,156 @@ export function PainelSimulador() {
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div
-                  className={`rounded-lg border p-3.5 ${
-                    !configSessao.ivaNaBaseIcmsIss
-                      ? "border-blue-500 bg-blue-50/50 dark:border-blue-500/70 dark:bg-blue-950/25"
-                      : "border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                      Cenário Base (Sem IVA na Base)
-                    </span>
-                    {!configSessao.ivaNaBaseIcmsIss && (
-                      <span className="rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                        ATIVO
+                {[
+                  {
+                    titulo: "Cenário A · Conservador",
+                    cenario: comparativoIvaBase.cenarioSemIva,
+                    ativo: !configSessao.ivaNaBaseIcmsIss,
+                  },
+                  {
+                    titulo: "Cenário B · IVA na Base",
+                    cenario: comparativoIvaBase.cenarioComIva,
+                    ativo: configSessao.ivaNaBaseIcmsIss,
+                  },
+                ].map((c) => (
+                  <div
+                    key={c.titulo}
+                    className={`rounded-lg border p-3.5 transition-colors duration-150 ${
+                      c.ativo
+                        ? "border-emerald-500/35 bg-emerald-500/[0.06]"
+                        : "border-zinc-900/[0.08] bg-zinc-50 dark:border-white/[0.08] dark:bg-[#18181B]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                        {c.titulo}
                       </span>
-                    )}
+                      {c.ativo && (
+                        <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+                          ATIVO
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
+                      {formatarMoedaBRL(c.cenario.precoTotalAuditado)}
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] tabular-nums text-zinc-500">
+                      ICMS/ISS {formatarMoedaBRL(c.cenario.valorIcmsIss)} ·
+                      Unit. {formatarMoedaBRL(c.cenario.precoUnitarioAuditado)}
+                    </p>
                   </div>
-                  <p className="mt-1.5 text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                    {formatarMoedaBRL(
-                      comparativoIvaBase.cenarioSemIva.precoTotalAuditado
-                    )}
-                  </p>
-                  <p className="mt-1 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                    ICMS/ISS:{" "}
-                    {formatarMoedaBRL(
-                      comparativoIvaBase.cenarioSemIva.valorIcmsIss
-                    )}{" "}
-                    · Unitário:{" "}
-                    {formatarMoedaBRL(
-                      comparativoIvaBase.cenarioSemIva.precoUnitarioAuditado
-                    )}
-                  </p>
-                </div>
-
-                <div
-                  className={`rounded-lg border p-3.5 ${
-                    configSessao.ivaNaBaseIcmsIss
-                      ? "border-blue-500 bg-blue-50/50 dark:border-blue-500/70 dark:bg-blue-950/25"
-                      : "border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                      IVA na Base ICMS/ISS
-                    </span>
-                    {configSessao.ivaNaBaseIcmsIss && (
-                      <span className="rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                        ATIVO
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1.5 text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                    {formatarMoedaBRL(
-                      comparativoIvaBase.cenarioComIva.precoTotalAuditado
-                    )}
-                  </p>
-                  <p className="mt-1 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                    ICMS/ISS:{" "}
-                    {formatarMoedaBRL(
-                      comparativoIvaBase.cenarioComIva.valorIcmsIss
-                    )}{" "}
-                    · Unitário:{" "}
-                    {formatarMoedaBRL(
-                      comparativoIvaBase.cenarioComIva.precoUnitarioAuditado
-                    )}
-                  </p>
-                </div>
+                ))}
               </div>
             </div>
 
-            {/* Projeção 2026 -> 2027 (se informado Preço Ref 2026) */}
+            {/* Projeção 2026 -> 2027 */}
             {resultado.projecao2026_2027 && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/60 dark:bg-amber-950/20">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-300">
-                  Projeção Pesquisa de Preços 2026 &rarr; 2027
+              <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-4">
+                <h3 className="font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                  Projeção Pesquisa de Preços 2026 → 2027
                 </h3>
-                <div className="mt-2 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                <div className="mt-2 grid grid-cols-2 gap-3 font-mono text-xs tabular-nums sm:grid-cols-4">
                   <div>
-                    <span className="text-amber-800/80 dark:text-amber-300/80">
-                      Preço 2026
-                    </span>
-                    <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                    <span className="text-zinc-500">Preço 2026</span>
+                    <p className="font-semibold text-zinc-900 dark:text-zinc-100">
                       {formatarMoedaBRL(
                         resultado.projecao2026_2027.preco2026Informado
                       )}
                     </p>
                   </div>
                   <div>
-                    <span className="text-amber-800/80 dark:text-amber-300/80">
-                      Líquido Expurgado
-                    </span>
-                    <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                    <span className="text-zinc-500">Líquido Exp.</span>
+                    <p className="font-semibold text-zinc-900 dark:text-zinc-100">
                       {formatarMoedaBRL(
                         resultado.projecao2026_2027.valorLiquido2026Expurgado
                       )}
                     </p>
                   </div>
                   <div>
-                    <span className="text-amber-800/80 dark:text-amber-300/80">
-                      Projetado 2027
-                    </span>
-                    <p className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                    <span className="text-zinc-500">Projetado 2027</span>
+                    <p className="font-semibold text-emerald-700 dark:text-emerald-400">
                       {formatarMoedaBRL(
                         resultado.projecao2026_2027.preco2027ProjetadoComRedutor
                       )}
                     </p>
                   </div>
                   <div>
-                    <span className="text-amber-800/80 dark:text-amber-300/80">
-                      Variação
-                    </span>
-                    <p className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                    <span className="text-zinc-500">Variação</span>
+                    <p className="font-semibold text-zinc-900 dark:text-zinc-100">
                       {formatarPct(resultado.projecao2026_2027.variacaoPct)}
                     </p>
                   </div>
                 </div>
-                <p className="mt-2 text-[11px] text-amber-800 dark:text-amber-300">
+                <p className="mt-2 text-[11px] text-zinc-600 dark:text-zinc-400">
                   {resultado.projecao2026_2027.avisoNaoCumulatividade}
                 </p>
               </div>
             )}
 
-            {/* Equações Passo a Passo + Botão Copiar Fundamentação SEI/ETP */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            {/* Memória de Cálculo Copiável */}
+            <div className="rounded-xl border border-zinc-900/[0.08] bg-white p-5 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Equações Passo a Passo &amp; Memória Formal
+                <h3 className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                  Memória de Cálculo &amp; Parecer SEI/ETP
                 </h3>
                 <button
                   type="button"
                   onClick={() => void handleCopiarFundamentacao()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+                    copiadoSei
+                      ? "border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                      : "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
+                  }`}
                 >
-                  {copiadoSei
-                    ? "Fundamentação Copiada!"
-                    : "Copiar Fundamentação SEI/ETP"}
+                  {copiadoSei ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      <span>Copiado ✓</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copiar memória</span>
+                    </>
+                  )}
                 </button>
               </div>
 
-              <ol className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-                {resultado.equacoesPassoAPasso.map((eq, i) => (
-                  <li key={i} className="leading-relaxed">
-                    <span className="mr-2 text-slate-400">{i + 1}.</span>
-                    {eq}
-                  </li>
-                ))}
-              </ol>
+              <div className="space-y-3 rounded-xl border border-zinc-900/[0.08] bg-zinc-50 p-4 font-mono text-[11px] tabular-nums text-zinc-700 dark:border-white/[0.08] dark:bg-[#09090B] dark:text-zinc-300">
+                <ol className="space-y-1">
+                  {resultado.equacoesPassoAPasso.map((eq, i) => (
+                    <li key={i} className="leading-relaxed">
+                      <span className="mr-2 text-zinc-500">{i + 1}.</span>
+                      {eq}
+                    </li>
+                  ))}
+                </ol>
 
-              <details className="mt-3">
-                <summary className="cursor-pointer text-xs font-medium text-blue-600 hover:underline dark:text-sky-400">
-                  Visualizar Texto Formal Completo (SEI / ETP)
-                </summary>
-                <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-                  {resultado.memoriaCalculoTextoFormal}
-                </pre>
-              </details>
+                <details className="border-t border-zinc-900/[0.08] pt-2.5 dark:border-white/[0.08]">
+                  <summary className="cursor-pointer font-sans text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+                    Visualizar texto formal completo (SEI / ETP)
+                  </summary>
+                  <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap leading-relaxed text-zinc-600 dark:text-zinc-400">
+                    {resultado.memoriaCalculoTextoFormal}
+                  </pre>
+                </details>
+              </div>
             </div>
           </>
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-10 text-center dark:border-slate-800 dark:bg-slate-900/40">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-              {simulando || statusCarregando
-                ? "Processando simulação tributária..."
-                : "Preencha os parâmetros ao lado para visualizar a projeção financeira."}
-            </p>
+          <div className="space-y-3 rounded-xl border border-zinc-900/[0.08] bg-white p-6 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
+            {simulando || statusCarregando ? (
+              <>
+                <div className="h-6 w-48 animate-pulse rounded bg-zinc-100 dark:bg-[#18181B]" />
+                <div className="h-20 animate-pulse rounded-lg bg-zinc-100 dark:bg-[#18181B]" />
+                <div className="h-28 animate-pulse rounded-lg bg-zinc-100 dark:bg-[#18181B]" />
+              </>
+            ) : (
+              <p className="text-center text-xs text-zinc-500">
+                Preencha os parâmetros ao lado para visualizar a projeção
+                financeira.
+              </p>
+            )}
           </div>
         )}
       </section>

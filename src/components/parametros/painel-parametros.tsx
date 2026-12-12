@@ -2,8 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Decimal from "decimal.js";
+import { RotateCcw, Search } from "lucide-react";
 import {
-  formatarMoedaBRL,
   formatarPct,
   useAuditor,
 } from "@/components/providers/auditor-context";
@@ -44,6 +44,7 @@ export function PainelParametros() {
     configSistema,
     configSessao,
     atualizarConfigSessao,
+    restaurarConfigPadrao,
     statusCarregando,
   } = useAuditor();
 
@@ -61,7 +62,7 @@ export function PainelParametros() {
   const [cbsReferenciaPct, setCbsReferenciaPct] = useState(
     configSessao.overrideCronograma?.cbsReferenciaPct ??
       paramAnoOficial?.cbsReferenciaPct ??
-      "8.80"
+      "10.40"
   );
   const [ibsUfReferenciaPct, setIbsUfReferenciaPct] = useState(
     configSessao.overrideCronograma?.ibsUfReferenciaPct ??
@@ -141,13 +142,13 @@ export function PainelParametros() {
 
     const ibsUfRes = parseDecimalSeguro(ibsUfReferenciaPct, "0.00", "100.00");
     if (!ibsUfRes.ok) {
-      setErroForm(`IBS UF Referência (%): ${ibsUfRes.erro}`);
+      setErroForm(`IBS UF (%): ${ibsUfRes.erro}`);
       return;
     }
 
     const ibsMunRes = parseDecimalSeguro(ibsMunReferenciaPct, "0.00", "100.00");
     if (!ibsMunRes.ok) {
-      setErroForm(`IBS Mun Referência (%): ${ibsMunRes.erro}`);
+      setErroForm(`IBS Municipal (%): ${ibsMunRes.erro}`);
       return;
     }
 
@@ -157,7 +158,7 @@ export function PainelParametros() {
       "100.00"
     );
     if (!redutorRes.ok) {
-      setErroForm(`Redutor Compras Gov (%): ${redutorRes.erro}`);
+      setErroForm(`Redutor Gov (%): ${redutorRes.erro}`);
       return;
     }
 
@@ -183,22 +184,13 @@ export function PainelParametros() {
     });
 
     setMensagemSucesso(
-      "Parâmetros temporários aplicados à sessão e lote recalculado (se houver itens)."
+      "Overrides aplicados à sessão local (config/parametros_fiscais.json preservado)."
     );
   };
 
-  const handleRestaurarPadroes = () => {
-    if (!configSistema) return;
+  const handleRestaurar = () => {
     setErroForm(null);
-    atualizarConfigSessao({
-      anoFiscal: configSistema.anoPadrao,
-      uf: configSistema.ufPadrao,
-      icmsPct: configSistema.icmsPadraoPct,
-      issPct: configSistema.issPadraoPct,
-      toleranciaReais: configSistema.toleranciaPadraoReais,
-      ivaNaBaseIcmsIss: configSistema.ivaNaBaseIcmsIssPadrao,
-      overrideCronograma: undefined,
-    });
+    restaurarConfigPadrao();
     setMensagemSucesso(
       "Padrões oficiais de config/parametros_fiscais.json restaurados."
     );
@@ -218,72 +210,149 @@ export function PainelParametros() {
   const overrideAtivo = Boolean(configSessao.overrideCronograma);
 
   return (
-    <div className="space-y-6">
-      {/* Formulário de Ajuste Temporário de Sessão */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Ajuste Temporário de Sessão ({configSessao.anoFiscal} ·{" "}
-                {configSessao.uf})
-              </h2>
-              {overrideAtivo && (
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                  Override Ativo
-                </span>
-              )}
-            </div>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Altere alíquotas ou tolerância apenas nesta sessão sem modificar{" "}
-              <code className="font-mono">config/parametros_fiscais.json</code>.
-            </p>
+    <div className="mx-auto max-w-3xl space-y-8">
+      {/* Cabeçalho estilo Linear */}
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-900/[0.08] pb-5 dark:border-white/[0.08]">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+              Parâmetros Fiscais
+            </h2>
+            {overrideAtivo && (
+              <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                Override na sessão
+              </span>
+            )}
           </div>
-
-          <button
-            type="button"
-            onClick={handleRestaurarPadroes}
-            disabled={!configSistema || statusCarregando}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            Restaurar Padrões Oficiais
-          </button>
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Ajustes aplicados apenas nesta sessão (memória/localStorage). O
+            arquivo oficial{" "}
+            <code className="font-mono text-zinc-700 dark:text-zinc-300">
+              config/parametros_fiscais.json
+            </code>{" "}
+            permanece intacto.
+          </p>
         </div>
 
-        <form onSubmit={handleAplicarSessao} className="mt-4 space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Tolerância 0.01 a 0.04 */}
+        <button
+          type="button"
+          onClick={handleRestaurar}
+          disabled={!configSistema || statusCarregando}
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-900/[0.10] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:bg-zinc-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.10] dark:bg-[#111113] dark:text-zinc-300 dark:hover:bg-[#18181B]"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          <span>Restaurar padrão oficial</span>
+        </button>
+      </div>
+
+      {/* Formulário Linear: rótulo à esquerda, controle mono à direita */}
+      <form onSubmit={handleAplicarSessao} className="space-y-6">
+        <div className="divide-y divide-zinc-900/[0.08] rounded-xl border border-zinc-900/[0.08] bg-white px-5 obs-hairline dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#111113]">
+          {/* Exercício e UF */}
+          <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                Exercício Fiscal &amp; UF Padrão
+              </p>
+              <p className="text-xs text-zinc-500">
+                Define o ano do cronograma de transição e o ICMS interno modal.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Exercício Fiscal"
+                value={configSessao.anoFiscal}
+                onChange={(e) =>
+                  atualizarConfigSessao({
+                    anoFiscal: Number(e.target.value) as AnoFiscal,
+                  })
+                }
+                className="h-9 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+              >
+                {ANOS_ORDENADOS.map((ano) => (
+                  <option key={ano} value={ano}>
+                    {ano}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Unidade Federativa"
+                value={configSessao.uf}
+                onChange={(e) => {
+                  const ufSelecionada = configSistema?.ufs.find(
+                    (u) => u.uf === e.target.value
+                  );
+                  atualizarConfigSessao({
+                    uf: e.target.value,
+                    icmsPct: ufSelecionada
+                      ? ufSelecionada.icmsInternoPct
+                      : configSessao.icmsPct,
+                  });
+                }}
+                className="h-9 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+              >
+                {(configSistema?.ufs ?? []).map((u) => (
+                  <option key={u.uf} value={u.uf}>
+                    {u.uf} ({u.icmsInternoPct}%)
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Tese Tributária */}
+          <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                IVA na base de ICMS / ISS
+              </p>
+              <p className="text-xs text-zinc-500">
+                Alterna entre Cenário A (Conservador) e Cenário B (por dentro).
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={configSessao.ivaNaBaseIcmsIss}
+              onClick={() =>
+                atualizarConfigSessao({
+                  ivaNaBaseIcmsIss: !configSessao.ivaNaBaseIcmsIss,
+                })
+              }
+              className="inline-flex h-9 items-center gap-2.5 self-start rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-xs text-zinc-800 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-200 sm:self-auto"
+            >
+              <span>
+                {configSessao.ivaNaBaseIcmsIss ? "Cenário B" : "Cenário A"}
+              </span>
+              <span
+                className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors duration-150 ${
+                  configSessao.ivaNaBaseIcmsIss
+                    ? "bg-emerald-500"
+                    : "bg-zinc-300 dark:bg-zinc-700"
+                }`}
+              >
+                <span
+                  className={`h-3 w-3 rounded-full bg-white transition-transform duration-150 ${
+                    configSessao.ivaNaBaseIcmsIss
+                      ? "translate-x-3"
+                      : "translate-x-0"
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+
+          {/* Tolerância de centavos */}
+          <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
             <div>
               <label
                 htmlFor="param-tol"
-                className="mb-1 flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
               >
-                <span>Tolerância Centavos (R$)</span>
-                <span className="font-mono font-semibold text-blue-600 dark:text-sky-400">
-                  {formatarMoedaBRL(toleranciaReais)}
-                </span>
+                Tolerância de Centavos (R$)
               </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="param-tol"
-                  type="range"
-                  min="0.01"
-                  max={configSistema?.toleranciaMaxCompraGovReais ?? "0.04"}
-                  step="0.01"
-                  value={toleranciaReais}
-                  onChange={(e) => setToleranciaReais(e.target.value)}
-                  className="w-full accent-blue-600"
-                />
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  aria-label="Tolerância em Reais"
-                  value={toleranciaReais}
-                  onChange={(e) => setToleranciaReais(e.target.value)}
-                  className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-zinc-500">
                 Faixa permitida: R$ 0,01 a R${" "}
                 {(configSistema?.toleranciaMaxCompraGovReais ?? "0.04").replace(
                   ".",
@@ -291,304 +360,294 @@ export function PainelParametros() {
                 )}
               </p>
             </div>
+            <div className="flex items-center gap-2.5">
+              <input
+                type="range"
+                min="0.01"
+                max={configSistema?.toleranciaMaxCompraGovReais ?? "0.04"}
+                step="0.01"
+                value={toleranciaReais}
+                onChange={(e) => setToleranciaReais(e.target.value)}
+                className="w-28 accent-emerald-500"
+              />
+              <input
+                id="param-tol"
+                type="text"
+                inputMode="decimal"
+                value={toleranciaReais}
+                onChange={(e) => setToleranciaReais(e.target.value)}
+                className="h-9 w-24 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+              />
+            </div>
+          </div>
 
-            {/* ICMS (%) */}
+          {/* ICMS e ISS */}
+          <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
             <div>
               <label
                 htmlFor="param-icms"
-                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
               >
-                ICMS Interno Sessão (%)
+                ICMS Interno (%) &amp; ISS Municipal (%)
               </label>
+              <p className="text-xs text-zinc-500">
+                Alíquotas nominais padrão aplicadas a bens e serviços.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
               <input
                 id="param-icms"
                 type="text"
                 inputMode="decimal"
+                aria-label="ICMS Interno (%)"
                 value={icmsPct}
                 onChange={(e) => setIcmsPct(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="h-9 w-24 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               />
-            </div>
-
-            {/* ISS (%) */}
-            <div>
-              <label
-                htmlFor="param-iss"
-                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
-              >
-                ISS Sessão (%)
-              </label>
               <input
                 id="param-iss"
                 type="text"
                 inputMode="decimal"
+                aria-label="ISS Municipal (%)"
                 value={issPct}
                 onChange={(e) => setIssPct(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="h-9 w-24 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               />
-            </div>
-
-            {/* Redutor Compras Gov (%) */}
-            <div>
-              <label
-                htmlFor="param-redutor"
-                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
-              >
-                Override Redutor Gov (%)
-              </label>
-              <input
-                id="param-redutor"
-                type="text"
-                inputMode="decimal"
-                value={redutorComprasGovPct}
-                onChange={(e) => setRedutorComprasGovPct(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              />
-            </div>
-
-            {/* CBS Referência (%) */}
-            <div>
-              <label
-                htmlFor="param-cbs"
-                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
-              >
-                Override CBS Referência (%)
-              </label>
-              <input
-                id="param-cbs"
-                type="text"
-                inputMode="decimal"
-                value={cbsReferenciaPct}
-                onChange={(e) => setCbsReferenciaPct(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              />
-            </div>
-
-            {/* IBS UF Referência (%) */}
-            <div>
-              <label
-                htmlFor="param-ibs-uf"
-                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
-              >
-                Override IBS UF Referência (%)
-              </label>
-              <input
-                id="param-ibs-uf"
-                type="text"
-                inputMode="decimal"
-                value={ibsUfReferenciaPct}
-                onChange={(e) => setIbsUfReferenciaPct(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              />
-            </div>
-
-            {/* IBS Mun Referência (%) */}
-            <div>
-              <label
-                htmlFor="param-ibs-mun"
-                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
-              >
-                Override IBS Mun Referência (%)
-              </label>
-              <input
-                id="param-ibs-mun"
-                type="text"
-                inputMode="decimal"
-                value={ibsMunReferenciaPct}
-                onChange={(e) => setIbsMunReferenciaPct(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              />
-            </div>
-
-            <div className="flex items-end">
-              <button
-                type="submit"
-                disabled={statusCarregando}
-                className="w-full rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-500 disabled:opacity-50"
-              >
-                Aplicar Ajustes na Sessão
-              </button>
             </div>
           </div>
 
-          {erroForm && (
-            <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300">
-              {erroForm}
+          {/* Alíquotas de referência e Redutor */}
+          {[
+            {
+              id: "param-redutor",
+              titulo: "Redutor Compras Governamentais (%)",
+              desc: "Art. 472 da LC 214/2025 (padrão oficial 39,70%).",
+              val: redutorComprasGovPct,
+              set: setRedutorComprasGovPct,
+            },
+            {
+              id: "param-cbs",
+              titulo: "CBS Referência (%)",
+              desc: "Alíquota federal de referência do exercício ativo.",
+              val: cbsReferenciaPct,
+              set: setCbsReferenciaPct,
+            },
+            {
+              id: "param-ibs-uf",
+              titulo: "IBS Estadual Referência (%)",
+              desc: "Parcela estadual do IBS no exercício ativo.",
+              val: ibsUfReferenciaPct,
+              set: setIbsUfReferenciaPct,
+            },
+            {
+              id: "param-ibs-mun",
+              titulo: "IBS Municipal Referência (%)",
+              desc: "Parcela municipal do IBS no exercício ativo.",
+              val: ibsMunReferenciaPct,
+              set: setIbsMunReferenciaPct,
+            },
+          ].map((campo) => (
+            <div
+              key={campo.id}
+              className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
+            >
+              <div>
+                <label
+                  htmlFor={campo.id}
+                  className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
+                >
+                  {campo.titulo}
+                </label>
+                <p className="text-xs text-zinc-500">{campo.desc}</p>
+              </div>
+              <input
+                id={campo.id}
+                type="text"
+                inputMode="decimal"
+                value={campo.val}
+                onChange={(e) => campo.set(e.target.value)}
+                className="h-9 w-28 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-right font-mono text-xs tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+              />
             </div>
-          )}
+          ))}
+        </div>
 
-          {mensagemSucesso && (
-            <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-              {mensagemSucesso}
-            </div>
-          )}
-        </form>
+        {erroForm && (
+          <div className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-400">
+            {erroForm}
+          </div>
+        )}
+
+        {mensagemSucesso && (
+          <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-700 dark:text-emerald-400">
+            {mensagemSucesso}
+          </div>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={statusCarregando}
+            className="h-9 rounded-lg bg-emerald-500 px-4 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
+          >
+            Aplicar ajustes na sessão
+          </button>
+        </div>
+      </form>
+
+      {/* Cronograma de Transição 2027-2033 */}
+      <section className="space-y-3 border-t border-zinc-900/[0.08] pt-6 dark:border-white/[0.08]">
+        <div>
+          <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            Cronograma de Transição (2027–2033)
+          </h3>
+          <p className="text-xs text-zinc-500">
+            Clique em qualquer ano para ativar os parâmetros oficiais de
+            referência.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto rounded-xl border border-zinc-900/[0.08] bg-white obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
+          <table className="w-full divide-y divide-zinc-900/[0.08] text-left font-mono text-xs tabular-nums dark:divide-white/[0.08]">
+            <thead className="bg-zinc-50 text-[11px] text-zinc-500 dark:bg-[#09090B]">
+              <tr>
+                <th className="px-4 py-2.5 font-medium">Ano</th>
+                <th className="px-3 py-2.5 text-right font-medium">CBS</th>
+                <th className="px-3 py-2.5 text-right font-medium">IBS UF</th>
+                <th className="px-3 py-2.5 text-right font-medium">IBS Mun</th>
+                <th className="px-3 py-2.5 text-right font-medium">Total</th>
+                <th className="px-3 py-2.5 text-right font-medium">Redutor</th>
+                <th className="px-4 py-2.5 text-right font-medium">
+                  ICMS/ISS
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-900/[0.06] dark:divide-white/[0.06]">
+              {ANOS_ORDENADOS.map((ano) => {
+                const row = configSistema?.cronograma[String(ano)];
+                if (!row) return null;
+                const ativo = configSessao.anoFiscal === ano;
+                const totalRef = new Decimal(row.cbsReferenciaPct)
+                  .plus(row.ibsUfReferenciaPct)
+                  .plus(row.ibsMunReferenciaPct)
+                  .toFixed(2);
+                return (
+                  <tr
+                    key={ano}
+                    onClick={() => atualizarConfigSessao({ anoFiscal: ano })}
+                    className={`cursor-pointer transition-colors duration-150 ${
+                      ativo
+                        ? "bg-emerald-500/[0.08]"
+                        : "hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <td className="px-4 py-2.5 font-semibold text-zinc-950 dark:text-zinc-100">
+                      <span className="inline-flex items-center gap-2">
+                        {row.ano}
+                        {ativo && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        )}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 text-right text-zinc-600 dark:text-zinc-400">
+                      {formatarPct(row.cbsReferenciaPct)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right text-zinc-600 dark:text-zinc-400">
+                      {formatarPct(row.ibsUfReferenciaPct)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right text-zinc-600 dark:text-zinc-400">
+                      {formatarPct(row.ibsMunReferenciaPct)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-medium text-zinc-900 dark:text-zinc-100">
+                      {formatarPct(totalRef)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right text-emerald-700 dark:text-emerald-400">
+                      -{formatarPct(row.redutorComprasGovPct)}
+                    </td>
+                    <td className="px-4 py-2.5 text-right text-zinc-600 dark:text-zinc-400">
+                      {new Decimal(row.fatorTransicaoIcmsIss)
+                        .times(100)
+                        .toFixed(0)}
+                      %
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Tabela Cronograma 2027-2033 */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 xl:col-span-7">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Cronograma de Transição Tributária (2027&ndash;2033)
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Parâmetros oficiais carregados de{" "}
-                <code className="font-mono">config/parametros_fiscais.json</code>.
-                Clique em um ano para ativá-lo.
-              </p>
-            </div>
+      {/* Tabela das 27 UFs */}
+      <section className="space-y-3 border-t border-zinc-900/[0.08] pt-6 dark:border-white/[0.08]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              Alíquotas Modais de ICMS ({configSistema?.ufs.length ?? 27} UFs)
+            </h3>
+            <p className="text-xs text-zinc-500">
+              Clique em uma UF para aplicá-la imediatamente na sessão.
+            </p>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                  <th className="py-2 pr-3 font-semibold">Ano</th>
-                  <th className="py-2 pr-3 font-semibold">CBS Ref.</th>
-                  <th className="py-2 pr-3 font-semibold">IBS UF</th>
-                  <th className="py-2 pr-3 font-semibold">IBS Mun</th>
-                  <th className="py-2 pr-3 font-semibold">Total CBS+IBS</th>
-                  <th className="py-2 pr-3 font-semibold">Redutor Gov</th>
-                  <th className="py-2 pr-3 font-semibold">Fator ICMS/ISS</th>
-                  <th className="py-2 font-semibold">PIS/COFINS</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                {ANOS_ORDENADOS.map((ano) => {
-                  const row = configSistema?.cronograma[String(ano)];
-                  if (!row) return null;
-                  const ativo = configSessao.anoFiscal === ano;
-                  const totalRef = new Decimal(row.cbsReferenciaPct)
-                    .plus(row.ibsUfReferenciaPct)
-                    .plus(row.ibsMunReferenciaPct)
-                    .toFixed(2);
-
-                  return (
-                    <tr
-                      key={ano}
-                      onClick={() => atualizarConfigSessao({ anoFiscal: ano })}
-                      className={`cursor-pointer transition-colors ${
-                        ativo
-                          ? "bg-blue-50/80 dark:bg-blue-950/35"
-                          : "hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                      }`}
-                    >
-                      <td className="py-2.5 pr-3 font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                        <span className="inline-flex items-center gap-1.5">
-                          {row.ano}
-                          {ativo && (
-                            <span className="rounded bg-blue-600 px-1.5 py-0.5 text-[10px] text-white">
-                              Ativo
-                            </span>
-                          )}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-3 tabular-nums text-slate-700 dark:text-slate-300">
-                        {formatarPct(row.cbsReferenciaPct)}
-                      </td>
-                      <td className="py-2.5 pr-3 tabular-nums text-slate-700 dark:text-slate-300">
-                        {formatarPct(row.ibsUfReferenciaPct)}
-                      </td>
-                      <td className="py-2.5 pr-3 tabular-nums text-slate-700 dark:text-slate-300">
-                        {formatarPct(row.ibsMunReferenciaPct)}
-                      </td>
-                      <td className="py-2.5 pr-3 font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                        {formatarPct(totalRef)}
-                      </td>
-                      <td className="py-2.5 pr-3 font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
-                        {formatarPct(row.redutorComprasGovPct)}
-                      </td>
-                      <td className="py-2.5 pr-3 tabular-nums text-slate-700 dark:text-slate-300">
-                        {row.fatorTransicaoIcmsIss}
-                      </td>
-                      <td className="py-2.5">
-                        <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                            row.pisCofinsExtinto
-                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                              : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                          }`}
-                        >
-                          {row.pisCofinsExtinto ? "Extinto" : "Vigente"}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* Tabela das 27 UFs */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 xl:col-span-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Alíquotas Modais de ICMS ({configSistema?.ufs.length ?? 27} UFs)
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Clique em uma UF para aplicá-la na sessão.
-              </p>
-            </div>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
             <input
+              id="parametros-uf-search"
               type="text"
               value={filtroUf}
               onChange={(e) => setFiltroUf(e.target.value)}
               placeholder="Filtrar UF..."
               aria-label="Filtrar UF"
-              className="w-32 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="h-8 w-40 rounded-lg border border-zinc-900/[0.08] bg-white pl-8 pr-2.5 text-xs text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-100"
             />
           </div>
+        </div>
 
-          <div className="max-h-96 overflow-y-auto">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead className="sticky top-0 bg-white dark:bg-slate-900">
-                <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                  <th className="py-2 pr-3 font-semibold">UF</th>
-                  <th className="py-2 pr-3 font-semibold">Unidade Federativa</th>
-                  <th className="py-2 text-right font-semibold">
-                    ICMS Interno
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                {ufsFiltradas.map((item) => {
-                  const ativa = configSessao.uf === item.uf;
-                  return (
-                    <tr
-                      key={item.uf}
-                      onClick={() =>
-                        atualizarConfigSessao({
-                          uf: item.uf,
-                          icmsPct: item.icmsInternoPct,
-                        })
-                      }
-                      className={`cursor-pointer transition-colors ${
-                        ativa
-                          ? "bg-blue-50/80 dark:bg-blue-950/35"
-                          : "hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                      }`}
-                    >
-                      <td className="py-2 pr-3 font-mono font-bold text-slate-900 dark:text-slate-100">
-                        {item.uf}
-                      </td>
-                      <td className="py-2 pr-3 text-slate-700 dark:text-slate-300">
-                        {item.nome}
-                      </td>
-                      <td className="py-2 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                        {formatarPct(item.icmsInternoPct)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+        <div className="max-h-72 overflow-y-auto rounded-xl border border-zinc-900/[0.08] bg-white obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
+          <table className="w-full divide-y divide-zinc-900/[0.08] text-left text-xs dark:divide-white/[0.08]">
+            <thead className="sticky top-0 bg-zinc-50 font-mono text-[11px] text-zinc-500 dark:bg-[#09090B]">
+              <tr>
+                <th className="px-4 py-2 font-medium">UF</th>
+                <th className="px-3 py-2 font-medium">Unidade Federativa</th>
+                <th className="px-4 py-2 text-right font-medium">
+                  ICMS Interno
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-900/[0.06] dark:divide-white/[0.06]">
+              {ufsFiltradas.map((item) => {
+                const ativa = configSessao.uf === item.uf;
+                return (
+                  <tr
+                    key={item.uf}
+                    onClick={() =>
+                      atualizarConfigSessao({
+                        uf: item.uf,
+                        icmsPct: item.icmsInternoPct,
+                      })
+                    }
+                    className={`cursor-pointer transition-colors duration-150 ${
+                      ativa
+                        ? "bg-emerald-500/[0.08]"
+                        : "hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <td className="px-4 py-2 font-mono font-semibold text-zinc-950 dark:text-zinc-100">
+                      {item.uf}
+                    </td>
+                    <td className="px-3 py-2 text-zinc-700 dark:text-zinc-300">
+                      {item.nome}
+                    </td>
+                    <td className="px-4 py-2 text-right font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                      {formatarPct(item.icmsInternoPct)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

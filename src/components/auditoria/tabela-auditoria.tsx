@@ -1,11 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Decimal from "decimal.js";
-import {
-  flexRender,
-  type SortingState,
-} from "@tanstack/react-table";
+import { flexRender, type SortingState } from "@tanstack/react-table";
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -14,69 +11,24 @@ import {
   useLegacyTable,
   type LegacyColumnDef,
 } from "@tanstack/react-table/legacy";
+import { ArrowUpDown, Search } from "lucide-react";
 import {
   formatarMoedaBRL,
   formatarPct,
   useAuditor,
 } from "@/components/providers/auditor-context";
 import type { FiltroAlerta } from "@/components/auditoria/kpi-cards";
-import type { CodigoAlerta, ResultadoAuditoriaItem } from "@/types/auditoria";
+import {
+  formatarCodigoCatalogo,
+  obterBadgeAlerta,
+} from "@/components/ui/fiscal-badge";
+import type { ResultadoAuditoriaItem } from "@/types/auditoria";
 
 interface TabelaAuditoriaProps {
   filtroAlerta: FiltroAlerta;
   itemSelecionadoId: string | null;
   onSelecionarItem: (item: ResultadoAuditoriaItem) => void;
-}
-
-export function obterBadgeAlerta(alerta: CodigoAlerta): {
-  rotulo: string;
-  classe: string;
-} {
-  switch (alerta) {
-    case "OK":
-      return {
-        rotulo: "OK",
-        classe:
-          "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700/70 dark:bg-emerald-950/60 dark:text-emerald-300",
-      };
-    case "REDUTOR_ESQUECIDO":
-      return {
-        rotulo: "Redutor Esquecido",
-        classe:
-          "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-300",
-      };
-    case "REVISAO_MANUAL_NCM":
-      return {
-        rotulo: "Revisão NCM/NBS",
-        classe:
-          "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-300",
-      };
-    case "SIMPLES_REDUTOR_INDEVIDO":
-      return {
-        rotulo: "Simples Indevido",
-        classe:
-          "border-red-300 bg-red-50 text-red-700 dark:border-red-700/70 dark:bg-red-950/60 dark:text-red-300",
-      };
-    case "DIVERGENCIA_BASE":
-      return {
-        rotulo: "Divergência Base",
-        classe:
-          "border-red-300 bg-red-50 text-red-700 dark:border-red-700/70 dark:bg-red-950/60 dark:text-red-300",
-      };
-    case "DIVERGENCIA_VALOR":
-      return {
-        rotulo: "Divergência Valor",
-        classe:
-          "border-red-300 bg-red-50 text-red-700 dark:border-red-700/70 dark:bg-red-950/60 dark:text-red-300",
-      };
-    case "INCONSISTENCIA_ENTRADA":
-    default:
-      return {
-        rotulo: "Inconsistência",
-        classe:
-          "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-700/70 dark:bg-rose-950/60 dark:text-rose-300",
-      };
-  }
+  onFecharDrawer: () => void;
 }
 
 function compararDecimalStrings(a: string, b: string): number {
@@ -91,15 +43,26 @@ export function TabelaAuditoria({
   filtroAlerta,
   itemSelecionadoId,
   onSelecionarItem,
+  onFecharDrawer,
 }: TabelaAuditoriaProps) {
-  const { itensAuditados, compararLadoALado } = useAuditor();
+  const { itensAuditados, compararLadoALado, configSessao, processandoLote } =
+    useAuditor();
   const [buscaTexto, setBuscaTexto] = useState("");
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [cursorId, setCursorId] = useState<string | null>(null);
 
   const dadosFiltradosPorAlerta = useMemo(() => {
     if (filtroAlerta === "TODOS") return itensAuditados;
     return itensAuditados.filter((item) => item.alerta === filtroAlerta);
   }, [filtroAlerta, itensAuditados]);
+
+  const tolerancia = useMemo(() => {
+    try {
+      return new Decimal(configSessao.toleranciaReais || "0.01");
+    } catch {
+      return new Decimal("0.01");
+    }
+  }, [configSessao.toleranciaReais]);
 
   const columns = useMemo<LegacyColumnDef<ResultadoAuditoriaItem>[]>(() => {
     const baseCols: LegacyColumnDef<ResultadoAuditoriaItem>[] = [
@@ -108,7 +71,7 @@ export function TabelaAuditoria({
         accessorFn: (row) => row.input.numeroItem,
         header: "Item",
         cell: ({ row }) => (
-          <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+          <span className="font-mono text-xs font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
             {row.original.input.numeroItem || "—"}
           </span>
         ),
@@ -118,12 +81,13 @@ export function TabelaAuditoria({
         accessorFn: (row) => row.input.descricao,
         header: "Descrição",
         cell: ({ row }) => (
-          <div className="max-w-[260px]">
-            <p className="truncate font-medium text-slate-900 dark:text-slate-100">
+          <div className="max-w-[270px]">
+            <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">
               {row.original.input.descricao}
             </p>
-            <p className="truncate text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-              Qtd: {row.original.input.quantidade} · {row.original.input.tipoOperacao}
+            <p className="truncate font-mono text-[11px] tabular-nums text-zinc-500">
+              Qtd {row.original.input.quantidade} ·{" "}
+              {row.original.input.tipoOperacao}
             </p>
           </div>
         ),
@@ -131,13 +95,18 @@ export function TabelaAuditoria({
       {
         id: "ncmNbs",
         accessorFn: (row) => row.input.codigoNcmNbs ?? "",
-        header: "NCM/NBS",
+        header: "NCM / NBS",
         cell: ({ row }) => (
-          <div className="font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums">
-            {row.original.input.codigoNcmNbs || "Ausente"}
+          <div className="font-mono text-xs tabular-nums text-zinc-700 dark:text-zinc-300">
+            {row.original.input.codigoNcmNbs
+              ? formatarCodigoCatalogo(
+                  row.original.input.codigoNcmNbs,
+                  row.original.input.tipoOperacao
+                )
+              : "Ausente"}
             {row.original.input.opcaoClassificacao && (
-              <div className="text-[10px] text-sky-600 dark:text-sky-400">
-                cClass: {row.original.input.opcaoClassificacao.cClassTrib}
+              <div className="text-[10px] text-zinc-500">
+                cClass {row.original.input.opcaoClassificacao.cClassTrib}
               </div>
             )}
           </div>
@@ -150,15 +119,13 @@ export function TabelaAuditoria({
         header: "Regime",
         cell: ({ row }) => (
           <span
-            className={`inline-flex rounded px-2 py-0.5 text-[11px] font-medium ${
+            className={`inline-flex rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${
               row.original.input.recolheCbsIbsPorFora
-                ? "bg-blue-500/10 text-blue-700 dark:text-sky-300"
-                : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                ? "border-zinc-900/[0.08] bg-zinc-100 text-zinc-700 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-300"
+                : "border-orange-500/25 bg-orange-500/10 text-orange-700 dark:text-orange-400"
             }`}
           >
-            {row.original.input.recolheCbsIbsPorFora
-              ? "Regular/Híbrido"
-              : "Simples/MEI"}
+            {row.original.input.recolheCbsIbsPorFora ? "Por fora" : "Simples"}
           </span>
         ),
       },
@@ -170,14 +137,15 @@ export function TabelaAuditoria({
             rowA.original.cenarioAtivo.precoTotalProposto,
             rowB.original.cenarioAtivo.precoTotalProposto
           ),
-        header: "Preço Proposto",
+        header: "Proposto",
         cell: ({ row }) => (
-          <div className="text-right tabular-nums">
-            <div className="font-medium text-slate-900 dark:text-slate-100">
+          <div className="text-right font-mono tabular-nums">
+            <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
               {formatarMoedaBRL(row.original.cenarioAtivo.precoTotalProposto)}
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              un: {formatarMoedaBRL(row.original.cenarioAtivo.precoUnitarioProposto)}
+            <div className="text-[11px] text-zinc-500">
+              un{" "}
+              {formatarMoedaBRL(row.original.cenarioAtivo.precoUnitarioProposto)}
             </div>
           </div>
         ),
@@ -190,14 +158,15 @@ export function TabelaAuditoria({
             rowA.original.cenarioAtivo.precoTotalAuditado,
             rowB.original.cenarioAtivo.precoTotalAuditado
           ),
-        header: "Preço Auditado",
+        header: "Auditado",
         cell: ({ row }) => (
-          <div className="text-right tabular-nums">
-            <div className="font-semibold text-sky-600 dark:text-sky-400">
+          <div className="text-right font-mono tabular-nums">
+            <div className="text-xs font-semibold text-zinc-950 dark:text-zinc-50">
               {formatarMoedaBRL(row.original.cenarioAtivo.precoTotalAuditado)}
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              un: {formatarMoedaBRL(row.original.cenarioAtivo.precoUnitarioAuditado)}
+            <div className="text-[11px] text-zinc-500">
+              un{" "}
+              {formatarMoedaBRL(row.original.cenarioAtivo.precoUnitarioAuditado)}
             </div>
           </div>
         ),
@@ -215,13 +184,13 @@ export function TabelaAuditoria({
           ),
         header: "Cenário Alt.",
         cell: ({ row }) => (
-          <div className="text-right tabular-nums">
-            <div className="font-medium text-indigo-600 dark:text-indigo-300">
+          <div className="text-right font-mono tabular-nums">
+            <div className="text-xs font-medium text-amber-700 dark:text-amber-400">
               {formatarMoedaBRL(
                 row.original.cenarioAlternativo.precoTotalAuditado
               )}
             </div>
-            <div className="text-[10px] text-slate-500 dark:text-slate-400">
+            <div className="text-[10px] text-zinc-500">
               {row.original.cenarioAlternativo.ivaNaBaseIcmsIss
                 ? "IVA na Base"
                 : "Conservador"}
@@ -240,32 +209,38 @@ export function TabelaAuditoria({
             rowA.original.cenarioAtivo.diferencaTotalReais,
             rowB.original.cenarioAtivo.diferencaTotalReais
           ),
-        header: "Variação (R$ / %)",
+        header: "Diferença",
         cell: ({ row }) => {
           const diffStr = row.original.cenarioAtivo.diferencaTotalReais;
+          const diffUnitStr = row.original.cenarioAtivo.diferencaUnitariaReais;
           const pctStr = row.original.cenarioAtivo.diferencaPercentual;
-          const sinal = (() => {
+
+          const estado = (() => {
             try {
-              const d = new Decimal(diffStr || "0");
-              if (d.gt(0)) return "pos";
-              if (d.lt(0)) return "neg";
-              return "zero";
+              const dUnitAbs = new Decimal(diffUnitStr || "0").abs();
+              if (dUnitAbs.lte(tolerancia)) return "dentro";
+              const dTot = new Decimal(diffStr || "0");
+              if (dTot.gt(0)) return "acima";
+              if (dTot.lt(0)) return "abaixo";
+              return "dentro";
             } catch {
-              return "zero";
+              return "dentro";
             }
           })();
 
           const cor =
-            sinal === "pos"
-              ? "text-red-600 dark:text-red-400"
-              : sinal === "neg"
+            estado === "acima"
+              ? "text-rose-600 dark:text-rose-400"
+              : estado === "abaixo"
                 ? "text-emerald-600 dark:text-emerald-400"
-                : "text-slate-600 dark:text-slate-400";
+                : "text-zinc-500 dark:text-zinc-400";
 
           return (
-            <div className={`text-right font-semibold tabular-nums ${cor}`}>
-              <div>{formatarMoedaBRL(diffStr)}</div>
-              <div className="text-[11px] font-medium">
+            <div className={`text-right font-mono tabular-nums ${cor}`}>
+              <div className="text-xs font-medium">
+                {formatarMoedaBRL(diffStr)}
+              </div>
+              <div className="text-[11px] opacity-85">
                 {formatarPct(pctStr)}
               </div>
             </div>
@@ -280,7 +255,7 @@ export function TabelaAuditoria({
           const badge = obterBadgeAlerta(row.original.alerta);
           return (
             <span
-              className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.classe}`}
+              className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums ${badge.classe}`}
             >
               {badge.rotulo}
             </span>
@@ -290,7 +265,7 @@ export function TabelaAuditoria({
     );
 
     return baseCols;
-  }, [compararLadoALado]);
+  }, [compararLadoALado, tolerancia]);
 
   const table = useLegacyTable({
     data: dadosFiltradosPorAlerta,
@@ -322,10 +297,60 @@ export function TabelaAuditoria({
     initialState: {
       pagination: {
         pageIndex: 0,
-        pageSize: 10,
+        pageSize: 12,
       },
     },
   });
+
+  const rowsVisiveis = table.getRowModel().rows;
+
+  // Atalhos de teclado do pregoeiro na tabela (↑/↓ + Enter + Esc)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        (active.tagName === "INPUT" ||
+          active.tagName === "TEXTAREA" ||
+          active.tagName === "SELECT")
+      ) {
+        return;
+      }
+
+      if (e.key === "Escape" && itemSelecionadoId) {
+        e.preventDefault();
+        onFecharDrawer();
+        return;
+      }
+
+      if (itemSelecionadoId || rowsVisiveis.length === 0) return;
+
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const atualIdx = rowsVisiveis.findIndex(
+          (r) => r.original.input.id === cursorId
+        );
+        const nextIdx =
+          e.key === "ArrowDown"
+            ? atualIdx < 0
+              ? 0
+              : Math.min(rowsVisiveis.length - 1, atualIdx + 1)
+            : atualIdx <= 0
+              ? 0
+              : atualIdx - 1;
+        setCursorId(rowsVisiveis[nextIdx].original.input.id);
+      } else if (e.key === "Enter" && cursorId) {
+        const alvo = rowsVisiveis.find((r) => r.original.input.id === cursorId);
+        if (alvo) {
+          e.preventDefault();
+          onSelecionarItem(alvo.original);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [cursorId, itemSelecionadoId, onFecharDrawer, onSelecionarItem, rowsVisiveis]);
 
   if (itensAuditados.length === 0) {
     return null;
@@ -345,36 +370,39 @@ export function TabelaAuditoria({
   const totalFiltrados = table.getFilteredRowModel().rows.length;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <section className="overflow-hidden rounded-xl border border-zinc-900/[0.08] bg-white obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
       {/* Barra de Busca e Ordenação */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 dark:border-slate-800">
-        <div className="relative min-w-[240px] flex-1 max-w-md">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-900/[0.08] p-4 dark:border-white/[0.08]">
+        <div className="relative min-w-[240px] max-w-md flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
           <input
+            id="auditoria-table-search"
             type="search"
             value={buscaTexto}
             onChange={(e) => setBuscaTexto(e.target.value)}
-            placeholder="Buscar por item, descrição, NCM/NBS ou diagnóstico..."
-            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            placeholder="Buscar por item, descrição, NCM/NBS ou alerta..."
+            className="h-9 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 pl-9 pr-3 text-xs text-zinc-950 placeholder:text-zinc-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={ordenarPorDivergencia}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-300 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
           >
-            <span>Ordenar por Divergência</span>
-            <span className="text-[11px] opacity-75">
+            <ArrowUpDown className="h-3.5 w-3.5 text-zinc-400" />
+            <span>Ordenar divergência</span>
+            <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
               {sorting.find((s) => s.id === "variacao")
                 ? sorting.find((s) => s.id === "variacao")?.desc
                   ? "↓"
                   : "↑"
-                : "↕"}
+                : ""}
             </span>
           </button>
 
-          <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          <span className="font-mono text-xs tabular-nums text-zinc-500">
             {totalFiltrados} {totalFiltrados === 1 ? "registro" : "registros"}
           </span>
         </div>
@@ -382,8 +410,8 @@ export function TabelaAuditoria({
 
       {/* Tabela */}
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
-          <thead className="bg-slate-50 dark:bg-slate-950/70">
+        <table className="min-w-full divide-y divide-zinc-900/[0.08] text-xs dark:divide-white/[0.08]">
+          <thead className="bg-zinc-50/80 dark:bg-[#09090B]/70">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((header) => {
@@ -404,11 +432,11 @@ export function TabelaAuditoria({
                           ? header.column.getToggleSortingHandler()
                           : undefined
                       }
-                      className={`whitespace-nowrap px-4 py-3 font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 ${
+                      className={`whitespace-nowrap px-4 py-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-500 ${
                         alinhamentoDireita ? "text-right" : "text-left"
                       } ${
                         canSort
-                          ? "cursor-pointer select-none hover:text-slate-900 dark:hover:text-slate-200"
+                          ? "cursor-pointer select-none transition-colors duration-150 hover:text-zinc-900 dark:hover:text-zinc-200"
                           : ""
                       }`}
                     >
@@ -427,33 +455,47 @@ export function TabelaAuditoria({
             ))}
           </thead>
 
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-            {table.getRowModel().rows.length === 0 ? (
+          <tbody className="divide-y divide-zinc-900/[0.06] dark:divide-white/[0.06]">
+            {processandoLote ? (
+              Array.from({ length: 6 }).map((_, i) => (
+                <tr key={`sk-${i}`}>
+                  <td colSpan={columns.length} className="px-4 py-3">
+                    <div className="h-5 animate-pulse rounded bg-zinc-100 dark:bg-[#18181B]" />
+                  </td>
+                </tr>
+              ))
+            ) : rowsVisiveis.length === 0 ? (
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400"
+                  className="px-4 py-10 text-center text-xs text-zinc-500"
                 >
                   Nenhum item corresponde aos filtros aplicados.
                 </td>
               </tr>
             ) : (
-              table.getRowModel().rows.map((row) => {
+              rowsVisiveis.map((row) => {
                 const selecionado = row.original.input.id === itemSelecionadoId;
+                const focado = row.original.input.id === cursorId;
                 return (
                   <tr
                     key={row.id}
-                    onClick={() => onSelecionarItem(row.original)}
-                    className={`cursor-pointer transition-colors ${
+                    onClick={() => {
+                      setCursorId(row.original.input.id);
+                      onSelecionarItem(row.original);
+                    }}
+                    className={`cursor-pointer transition-colors duration-150 ${
                       selecionado
-                        ? "bg-blue-500/15 dark:bg-blue-500/20"
-                        : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        ? "bg-emerald-500/[0.08]"
+                        : focado
+                          ? "bg-zinc-900/[0.04] dark:bg-white/[0.04]"
+                          : "hover:bg-zinc-900/[0.03] dark:hover:bg-white/[0.03]"
                     }`}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <td
                         key={cell.id}
-                        className="px-4 py-3 align-middle text-slate-700 dark:text-slate-200"
+                        className="px-4 py-3 align-middle text-zinc-700 dark:text-zinc-200"
                       >
                         {flexRender(
                           cell.column.columnDef.cell,
@@ -470,24 +512,27 @@ export function TabelaAuditoria({
       </div>
 
       {/* Paginação Local */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 text-xs dark:border-slate-800">
-        <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-          <span>Linhas por página:</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-900/[0.08] px-4 py-3 text-xs dark:border-white/[0.08]">
+        <div className="flex items-center gap-2 text-zinc-500">
+          <span>Linhas</span>
           <select
             value={table.getState().pagination.pageSize}
             onChange={(e) => table.setPageSize(Number(e.target.value))}
-            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 tabular-nums"
+            className="rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2 py-1 font-mono text-xs tabular-nums text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
           >
-            {[10, 25, 50, 100].map((size) => (
+            {[12, 25, 50, 100].map((size) => (
               <option key={size} value={size}>
                 {size}
               </option>
             ))}
           </select>
+          <span className="hidden font-mono text-[11px] text-zinc-500 sm:inline">
+            · ↑↓ selecionar · Enter abrir
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-slate-600 dark:text-slate-400 tabular-nums">
+          <span className="font-mono text-xs tabular-nums text-zinc-500">
             Página {table.getState().pagination.pageIndex + 1} de{" "}
             {Math.max(1, table.getPageCount())}
           </span>
@@ -495,7 +540,7 @@ export function TabelaAuditoria({
             type="button"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            className="rounded border border-slate-300 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="h-7 rounded-lg border border-zinc-900/[0.08] px-2.5 font-medium text-zinc-700 transition-colors duration-150 hover:bg-zinc-100 disabled:opacity-40 dark:border-white/[0.08] dark:text-zinc-300 dark:hover:bg-[#18181B]"
           >
             Anterior
           </button>
@@ -503,7 +548,7 @@ export function TabelaAuditoria({
             type="button"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-            className="rounded border border-slate-300 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="h-7 rounded-lg border border-zinc-900/[0.08] px-2.5 font-medium text-zinc-700 transition-colors duration-150 hover:bg-zinc-100 disabled:opacity-40 dark:border-white/[0.08] dark:text-zinc-300 dark:hover:bg-[#18181B]"
           >
             Próxima
           </button>

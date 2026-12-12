@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { Columns2, Download, RefreshCw, Trash2, Upload } from "lucide-react";
 import { useAuditor } from "@/components/providers/auditor-context";
 import { UploadMapper } from "@/components/auditoria/upload-mapper";
 import { KpiCards, type FiltroAlerta } from "@/components/auditoria/kpi-cards";
@@ -11,9 +12,14 @@ export function PainelLote() {
   const {
     itensAuditados,
     configSessao,
+    atualizarConfigSessao,
+    compararLadoALado,
+    toggleCompararLadoALado,
     processandoLote,
+    exportandoExcel,
     erroLote,
     recalcularLote,
+    exportarRelatorioXlsx,
     limparLote,
   } = useAuditor();
 
@@ -21,8 +27,7 @@ export function PainelLote() {
   const [itemSelecionadoId, setItemSelecionadoId] = useState<string | null>(
     null
   );
-  const [exportando, setExportando] = useState(false);
-  const [erroExportacao, setErroExportacao] = useState<string | null>(null);
+  const [mostrarUpload, setMostrarUpload] = useState(false);
 
   const itemSelecionado = useMemo(() => {
     if (!itemSelecionadoId) return null;
@@ -31,90 +36,102 @@ export function PainelLote() {
     );
   }, [itemSelecionadoId, itensAuditados]);
 
-  const handleExportarXlsx = async () => {
-    if (itensAuditados.length === 0) return;
-    setErroExportacao(null);
-    setExportando(true);
-    try {
-      const res = await fetch("/api/auditoria/exportar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          itens: itensAuditados,
-          configSessao,
-        }),
-      });
-      if (!res.ok) {
-        const msg = await res.text();
-        throw new Error(msg || `Falha ao exportar relatório (${res.status})`);
-      }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `auditoria-reforma-${configSessao.anoFiscal}-${configSessao.uf}.xlsx`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      setErroExportacao(
-        err instanceof Error ? err.message : "Erro ao exportar arquivo .xlsx."
-      );
-    } finally {
-      setExportando(false);
-    }
-  };
-
   return (
     <div className="space-y-5">
-      <UploadMapper />
-
-      {erroLote && (
-        <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300">
-          {erroLote}
+      {/* Toolbar Superior da Guia Auditoria */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            Auditoria em Lote
+          </h2>
+          <p className="font-mono text-xs tabular-nums text-zinc-500">
+            {configSessao.anoFiscal} · {configSessao.uf} (ICMS{" "}
+            {configSessao.icmsPct.replace(".", ",")}% · ISS{" "}
+            {configSessao.issPct.replace(".", ",")}%) ·{" "}
+            {configSessao.ivaNaBaseIcmsIss
+              ? "Cenário B: IVA na base"
+              : "Cenário A: Conservador"}
+          </p>
         </div>
-      )}
 
-      {itensAuditados.length > 0 ? (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 sm:text-base">
-              Resultados da Auditoria em Lote
-            </h2>
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={configSessao.ivaNaBaseIcmsIss}
+            onClick={() =>
+              atualizarConfigSessao({
+                ivaNaBaseIcmsIss: !configSessao.ivaNaBaseIcmsIss,
+              })
+            }
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-900/[0.08] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
+          >
+            <span>IVA na base</span>
+            <span
+              className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors duration-150 ${
+                configSessao.ivaNaBaseIcmsIss
+                  ? "bg-emerald-500"
+                  : "bg-zinc-300 dark:bg-zinc-700"
+              }`}
+            >
+              <span
+                className={`h-3 w-3 rounded-full bg-white transition-transform duration-150 ${
+                  configSessao.ivaNaBaseIcmsIss
+                    ? "translate-x-3"
+                    : "translate-x-0"
+                }`}
+              />
+            </span>
+          </button>
+
+          {itensAuditados.length > 0 && (
+            <>
               <button
                 type="button"
-                onClick={() => void recalcularLote()}
-                disabled={processandoLote}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                onClick={toggleCompararLadoALado}
+                aria-pressed={compararLadoALado}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
+                  compararLadoALado
+                    ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                    : "border-zinc-900/[0.08] bg-white text-zinc-700 hover:border-zinc-900/[0.16] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
+                }`}
               >
-                {processandoLote ? "Recalculando..." : "Recalcular Lote"}
+                <Columns2 className="h-3.5 w-3.5" />
+                <span>Comparar A/B</span>
               </button>
 
               <button
                 type="button"
-                onClick={handleExportarXlsx}
-                disabled={exportando || processandoLote}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-500 disabled:opacity-50"
+                onClick={() => setMostrarUpload((v) => !v)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
               >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
+                <Upload className="h-3.5 w-3.5" />
+                <span>{mostrarUpload ? "Ocultar upload" : "Nova planilha"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void recalcularLote()}
+                disabled={processandoLote}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-white px-3 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-white/[0.16]"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${processandoLote ? "animate-spin" : ""}`}
+                />
+                <span>{processandoLote ? "Recalculando..." : "Recalcular"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void exportarRelatorioXlsx()}
+                disabled={exportandoExcel || processandoLote}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 text-xs font-medium text-zinc-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
+              >
+                <Download className="h-3.5 w-3.5" />
                 <span>
-                  {exportando
+                  {exportandoExcel
                     ? "Gerando Excel..."
-                    : "Exportar Relatório (.xlsx)"}
+                    : "Exportar Excel (.xlsx)"}
                 </span>
               </button>
 
@@ -123,21 +140,30 @@ export function PainelLote() {
                 onClick={() => {
                   setItemSelecionadoId(null);
                   setFiltroAlerta("TODOS");
+                  setMostrarUpload(false);
                   limparLote();
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+                aria-label="Limpar lote auditado"
+                title="Limpar lote"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-900/[0.08] bg-white text-zinc-500 transition-colors duration-150 hover:border-rose-500/30 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-400 dark:hover:text-rose-400"
               >
-                Limpar
+                <Trash2 className="h-3.5 w-3.5" />
               </button>
-            </div>
-          </div>
-
-          {erroExportacao && (
-            <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300">
-              {erroExportacao}
-            </div>
+            </>
           )}
+        </div>
+      </div>
 
+      {(itensAuditados.length === 0 || mostrarUpload) && <UploadMapper />}
+
+      {erroLote && (
+        <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-xs text-rose-700 dark:text-rose-400">
+          {erroLote}
+        </div>
+      )}
+
+      {itensAuditados.length > 0 ? (
+        <>
           <KpiCards
             filtroAlerta={filtroAlerta}
             onFiltroAlertaChange={setFiltroAlerta}
@@ -147,6 +173,7 @@ export function PainelLote() {
             filtroAlerta={filtroAlerta}
             itemSelecionadoId={itemSelecionadoId}
             onSelecionarItem={(item) => setItemSelecionadoId(item.input.id)}
+            onFecharDrawer={() => setItemSelecionadoId(null)}
           />
 
           <DrawerDetalhe
@@ -155,13 +182,17 @@ export function PainelLote() {
           />
         </>
       ) : (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/40">
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-            Nenhum lote carregado nesta sessão.
+        <div className="rounded-xl border border-dashed border-zinc-900/[0.12] bg-white p-8 text-center obs-hairline dark:border-white/[0.10] dark:bg-[#111113]">
+          <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            Nenhum lote auditado nesta sessão.
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Envie uma planilha `.xlsx`/`.csv` ou clique em &ldquo;Carregar Lote
-            Exemplo&rdquo; acima para iniciar a auditoria tributária.
+          <p className="mt-1 text-xs text-zinc-500">
+            Envie uma planilha <span className="font-mono">.xlsx</span> /{" "}
+            <span className="font-mono">.csv</span> ou clique em{" "}
+            <span className="font-medium text-zinc-700 dark:text-zinc-300">
+              Carregar lote de teste (12)
+            </span>{" "}
+            acima.
           </p>
         </div>
       )}

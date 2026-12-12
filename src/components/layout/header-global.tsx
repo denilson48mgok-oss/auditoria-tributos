@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { ChevronDown, Moon, Sun } from "lucide-react";
 import {
   useAuditor,
   type AbaNavegacao,
@@ -9,10 +10,11 @@ import type { AnoFiscal } from "@/types/auditoria";
 
 const ANOS_FISCAIS: AnoFiscal[] = [2027, 2028, 2029, 2030, 2031, 2032, 2033];
 
-const ABAS: Array<{ id: AbaNavegacao; rotulo: string }> = [
-  { id: "lote", rotulo: "Auditoria em Lote" },
-  { id: "simulador", rotulo: "Simulador Rápido" },
-  { id: "parametros", rotulo: "Parâmetros" },
+const GUIAS: Array<{ id: AbaNavegacao; rotulo: string; atalho: string }> = [
+  { id: "inicio", rotulo: "Início", atalho: "Alt+1" },
+  { id: "auditoria", rotulo: "Auditoria", atalho: "Alt+2" },
+  { id: "simulador", rotulo: "Simulador", atalho: "Alt+3" },
+  { id: "parametros", rotulo: "Parâmetros", atalho: "Alt+4" },
 ];
 
 function formatarDataCurta(iso?: string): string {
@@ -28,276 +30,275 @@ export function HeaderGlobal() {
     setAbaAtiva,
     tema,
     toggleTema,
-    compararLadoALado,
-    toggleCompararLadoALado,
+    setCommandMenuAberto,
     metadata,
     configSistema,
     configSessao,
     atualizarConfigSessao,
     statusCarregando,
     erroStatus,
+    itensAuditados,
   } = useAuditor();
 
-  const handleAnoChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const ano = Number(e.target.value) as AnoFiscal;
-    atualizarConfigSessao({ anoFiscal: ano });
-  };
+  const [popoverAnoAberto, setPopoverAnoAberto] = useState(false);
+  const [popoverRfbAberto, setPopoverRfbAberto] = useState(false);
+  const anoRef = useRef<HTMLDivElement | null>(null);
+  const rfbRef = useRef<HTMLDivElement | null>(null);
 
-  const handleUfChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const novaUf = e.target.value;
-    const ufEncontrada = configSistema?.ufs.find((u) => u.uf === novaUf);
-    atualizarConfigSessao({
-      uf: novaUf,
-      icmsPct: ufEncontrada ? ufEncontrada.icmsInternoPct : configSessao.icmsPct,
-    });
-  };
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (anoRef.current && !anoRef.current.contains(e.target as Node)) {
+        setPopoverAnoAberto(false);
+      }
+      if (rfbRef.current && !rfbRef.current.contains(e.target as Node)) {
+        setPopoverRfbAberto(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPopoverAnoAberto(false);
+        setPopoverRfbAberto(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, []);
 
-  const ufsDisponiveis = configSistema?.ufs ?? [
-    { uf: configSessao.uf, nome: configSessao.uf, icmsInternoPct: configSessao.icmsPct },
-  ];
+  const anosDisponiveis = configSistema?.cronograma
+    ? (Object.keys(configSistema.cronograma)
+        .map(Number)
+        .filter((n) => !Number.isNaN(n))
+        .sort((a, b) => a - b) as AnoFiscal[])
+    : ANOS_FISCAIS;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
-      <div className="mx-auto max-w-[1600px] px-4 py-3 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Marca & Status SQLite */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  />
-                </svg>
-              </div>
-              <div>
-                <h1 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base">
-                  Auditor Tributário de Licitações
-                </h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  EC 132/2023 · LC 214/2025 · Compras Públicas
-                </p>
-              </div>
-            </div>
-
-            {statusCarregando ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                Carregando base SQLite...
-              </span>
-            ) : erroStatus ? (
-              <span
-                title={erroStatus}
-                className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-red-50 px-2.5 py-1 text-xs text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
-              >
-                Erro na base fiscal
-              </span>
-            ) : metadata ? (
-              <span
-                title={`Repositório: ${metadata.repositorioOrigem} | NCM: ${metadata.totalNcm} | NBS: ${metadata.totalNbs} | Classificações: ${metadata.totalClassificacoes}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-800 dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-300"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span>{metadata.versaoBanco}</span>
-                <span className="font-mono text-[11px] opacity-80">
-                  {metadata.commitSha1.slice(0, 7)}
-                </span>
-                <span className="opacity-75">
-                  · {formatarDataCurta(metadata.compiladoEm)}
-                </span>
-              </span>
-            ) : null}
-          </div>
-
-          {/* Controles Fixos */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Ano Fiscal */}
-            <label className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800/80">
-              <span className="font-medium text-slate-600 dark:text-slate-400">
-                Ano
-              </span>
-              <select
-                aria-label="Ano Fiscal"
-                value={configSessao.anoFiscal}
-                onChange={handleAnoChange}
-                className="bg-transparent font-semibold text-slate-900 focus:outline-none dark:text-slate-100 tabular-nums"
-              >
-                {ANOS_FISCAIS.map((ano) => (
-                  <option
-                    key={ano}
-                    value={ano}
-                    className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
-                  >
-                    {ano}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {/* UF */}
-            <label className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800/80">
-              <span className="font-medium text-slate-600 dark:text-slate-400">
-                UF
-              </span>
-              <select
-                aria-label="UF de Destino"
-                value={configSessao.uf}
-                onChange={handleUfChange}
-                className="bg-transparent font-semibold text-slate-900 focus:outline-none dark:text-slate-100"
-              >
-                {ufsDisponiveis.map((u) => (
-                  <option
-                    key={u.uf}
-                    value={u.uf}
-                    className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
-                  >
-                    {u.uf} ({u.icmsInternoPct}%)
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {/* Switch IVA na base do ICMS/ISS */}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={configSessao.ivaNaBaseIcmsIss}
-              onClick={() =>
-                atualizarConfigSessao({
-                  ivaNaBaseIcmsIss: !configSessao.ivaNaBaseIcmsIss,
-                })
-              }
-              className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                configSessao.ivaNaBaseIcmsIss
-                  ? "border-blue-500 bg-blue-600/15 text-blue-700 dark:border-blue-500 dark:bg-blue-500/20 dark:text-sky-300"
-                  : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
-              }`}
-              title="Incluir CBS/IBS na base de cálculo por dentro do ICMS/ISS"
-            >
-              <span
-                className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors ${
-                  configSessao.ivaNaBaseIcmsIss
-                    ? "bg-blue-600"
-                    : "bg-slate-400 dark:bg-slate-600"
-                }`}
-              >
-                <span
-                  className={`h-3 w-3 rounded-full bg-white transition-transform ${
-                    configSessao.ivaNaBaseIcmsIss
-                      ? "translate-x-3"
-                      : "translate-x-0"
-                  }`}
-                />
-              </span>
-              <span>IVA na base ICMS/ISS</span>
-            </button>
-
-            {/* Botão Comparar Lado a Lado */}
-            <button
-              type="button"
-              onClick={toggleCompararLadoALado}
-              aria-pressed={compararLadoALado}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                compararLadoALado
-                  ? "border-sky-500 bg-sky-600 text-white"
-                  : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
-              }`}
-            >
+    <header className="sticky top-0 z-40 h-14 border-b border-zinc-900/[0.08] bg-[#FAFAFA]/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#09090B]/80">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+        {/* Esquerda: Monograma + Nome + Pill Ano-Base */}
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setAbaAtiva("inicio")}
+            className="group flex items-center gap-2.5 rounded-lg py-1 pr-1 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60"
+            title="Voltar ao Cockpit Inicial"
+          >
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-900/[0.10] bg-zinc-900/[0.04] transition-colors duration-150 group-hover:border-emerald-500/40 dark:border-white/[0.10] dark:bg-white/[0.05]">
               <svg
-                className="h-3.5 w-3.5"
+                className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2}
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M9 17V7m6 10V7M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z"
+                  d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9.5 12l1.8 1.8 3.5-3.8"
                 />
               </svg>
-              <span>Comparar Lado a Lado</span>
-            </button>
+            </div>
+            <span className="hidden text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:inline">
+              Auditor 2027
+            </span>
+          </button>
 
-            {/* Toggle Claro/Escuro */}
+          {/* Pill Ano-Base */}
+          <div ref={anoRef} className="relative">
             <button
               type="button"
-              onClick={toggleTema}
-              aria-label={
-                tema === "dark"
-                  ? "Mudar para tema claro"
-                  : "Mudar para tema escuro"
-              }
-              title={
-                tema === "dark"
-                  ? "Mudar para tema claro"
-                  : "Mudar para tema escuro"
-              }
-              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-slate-50 p-1.5 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
+              onClick={() => setPopoverAnoAberto((v) => !v)}
+              aria-expanded={popoverAnoAberto}
+              aria-label="Selecionar ano-base fiscal"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2.5 font-mono text-xs font-medium tabular-nums text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.18] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/[0.16] dark:hover:text-zinc-50"
             >
-              {tema === "dark" ? (
-                <svg
-                  className="h-4 w-4 text-amber-400"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  className="h-4 w-4 text-slate-700"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-                  />
-                </svg>
-              )}
+              <span>{configSessao.anoFiscal}</span>
+              <ChevronDown className="h-3 w-3 text-zinc-500" />
             </button>
+
+            {popoverAnoAberto && (
+              <div
+                role="menu"
+                className="animate-dialog-in absolute left-0 top-9 z-50 w-44 rounded-xl border border-zinc-900/[0.09] bg-white p-1.5 shadow-sm obs-hairline dark:border-white/[0.08] dark:bg-[#111113]"
+              >
+                <p className="px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                  Exercício Fiscal
+                </p>
+                <div className="mt-0.5 space-y-0.5">
+                  {anosDisponiveis.map((ano) => {
+                    const ativo = configSessao.anoFiscal === ano;
+                    return (
+                      <button
+                        key={ano}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          atualizarConfigSessao({ anoFiscal: ano });
+                          setPopoverAnoAberto(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 font-mono text-xs tabular-nums transition-colors duration-150 ${
+                          ativo
+                            ? "bg-emerald-500/12 font-medium text-emerald-700 dark:text-emerald-400"
+                            : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#18181B]"
+                        }`}
+                      >
+                        <span>{ano}</span>
+                        {ativo && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Abas de Navegação */}
+        {/* Centro: Navegação por Guias Segmentadas */}
         <nav
           aria-label="Navegação Principal"
-          className="mt-3 flex items-center gap-1 border-t border-slate-200 pt-2.5 dark:border-slate-800"
+          className="flex items-center gap-1 overflow-x-auto rounded-full border border-zinc-900/[0.06] bg-zinc-900/[0.04] p-1 dark:border-white/[0.06] dark:bg-white/[0.04]"
         >
-          {ABAS.map((aba) => {
-            const ativa = abaAtiva === aba.id;
+          {GUIAS.map((guia) => {
+            const ativa = abaAtiva === guia.id;
+            const mostrarContador =
+              guia.id === "auditoria" && itensAuditados.length > 0;
             return (
               <button
-                key={aba.id}
+                key={guia.id}
                 type="button"
-                onClick={() => setAbaAtiva(aba.id)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                onClick={() => setAbaAtiva(guia.id)}
+                title={`${guia.rotulo} (${guia.atalho})`}
+                className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 ${
                   ativa
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                    ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.10] dark:text-zinc-50"
+                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
                 }`}
               >
-                {aba.rotulo}
+                <span>{guia.rotulo}</span>
+                {mostrarContador && (
+                  <span className="font-mono text-[11px] tabular-nums text-emerald-600 dark:text-emerald-400">
+                    · {itensAuditados.length}
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
+
+        {/* Direita: Base RFB + Ctrl K + Toggle Tema */}
+        <div className="flex items-center gap-2">
+          {/* Indicador Base RFB */}
+          <div ref={rfbRef} className="relative hidden md:block">
+            {statusCarregando ? (
+              <div className="h-7 w-24 animate-pulse rounded-full border border-zinc-900/[0.08] bg-zinc-900/[0.04] dark:border-white/[0.08] dark:bg-white/[0.04]" />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPopoverRfbAberto((v) => !v)}
+                aria-expanded={popoverRfbAberto}
+                title={
+                  metadata
+                    ? `Base RFB ${metadata.versaoBanco} · ${metadata.commitSha1.slice(0, 7)} · ${formatarDataCurta(metadata.compiladoEm)}`
+                    : erroStatus ?? "Base RFB local"
+                }
+                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2.5 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/[0.16]"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    erroStatus
+                      ? "bg-rose-500"
+                      : "animate-pulse bg-emerald-500 dark:bg-emerald-400"
+                  }`}
+                />
+                <span>{erroStatus ? "Erro RFB" : "Base RFB"}</span>
+              </button>
+            )}
+
+            {popoverRfbAberto && metadata && (
+              <div className="animate-dialog-in absolute right-0 top-9 z-50 w-72 rounded-xl border border-zinc-900/[0.09] bg-white p-3.5 text-xs shadow-sm obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                    SQLite Oficial Receita Federal
+                  </span>
+                  <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+                    {metadata.versaoBanco}
+                  </span>
+                </div>
+                <dl className="mt-2.5 space-y-1.5 border-t border-zinc-900/[0.06] pt-2.5 font-mono text-[11px] tabular-nums dark:border-white/[0.06]">
+                  <div className="flex justify-between">
+                    <dt className="text-zinc-500">Compilação</dt>
+                    <dd className="text-zinc-800 dark:text-zinc-200">
+                      {formatarDataCurta(metadata.compiladoEm)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-zinc-500">Commit SHA-1</dt>
+                    <dd className="text-zinc-800 dark:text-zinc-200">
+                      {metadata.commitSha1.slice(0, 7)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-zinc-500">NCM / NBS</dt>
+                    <dd className="text-zinc-800 dark:text-zinc-200">
+                      {metadata.totalNcm.toLocaleString("pt-BR")} /{" "}
+                      {metadata.totalNbs.toLocaleString("pt-BR")}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-zinc-500">Classificações</dt>
+                    <dd className="text-zinc-800 dark:text-zinc-200">
+                      {metadata.totalClassificacoes}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            )}
+          </div>
+
+          {/* Botão Ctrl K */}
+          <button
+            type="button"
+            onClick={() => setCommandMenuAberto(true)}
+            aria-label="Abrir menu de comandos (Ctrl+K)"
+            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2 text-xs text-zinc-600 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
+          >
+            <kbd className="font-mono text-[11px] font-medium">Ctrl K</kbd>
+          </button>
+
+          {/* Toggle de Tema */}
+          <button
+            type="button"
+            onClick={toggleTema}
+            aria-label={
+              tema === "dark"
+                ? "Mudar para modo claro"
+                : "Mudar para modo escuro Obsidian"
+            }
+            title={
+              tema === "dark"
+                ? "Alternar para modo claro"
+                : "Alternar para Obsidian Dark"
+            }
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-900/[0.08] bg-zinc-900/[0.03] text-zinc-600 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
+          >
+            {tema === "dark" ? (
+              <Sun className="h-3.5 w-3.5" />
+            ) : (
+              <Moon className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </div>
       </div>
     </header>
   );
