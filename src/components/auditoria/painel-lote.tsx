@@ -27,6 +27,7 @@ export function PainelLote() {
   const [itemSelecionadoId, setItemSelecionadoId] = useState<string | null>(
     null
   );
+  const [abrirDrawerEmEdicao, setAbrirDrawerEmEdicao] = useState(false);
   const [mostrarUpload, setMostrarUpload] = useState(false);
 
   const itemSelecionado = useMemo(() => {
@@ -172,13 +173,27 @@ export function PainelLote() {
           <TabelaAuditoria
             filtroAlerta={filtroAlerta}
             itemSelecionadoId={itemSelecionadoId}
-            onSelecionarItem={(item) => setItemSelecionadoId(item.input.id)}
-            onFecharDrawer={() => setItemSelecionadoId(null)}
+            onSelecionarItem={(item) => {
+              setAbrirDrawerEmEdicao(false);
+              setItemSelecionadoId(item.input.id);
+            }}
+            onEditarItem={(item) => {
+              setAbrirDrawerEmEdicao(true);
+              setItemSelecionadoId(item.input.id);
+            }}
+            onFecharDrawer={() => {
+              setAbrirDrawerEmEdicao(false);
+              setItemSelecionadoId(null);
+            }}
           />
 
           <DrawerDetalhe
             item={itemSelecionado}
-            onClose={() => setItemSelecionadoId(null)}
+            iniciarEmEdicao={abrirDrawerEmEdicao}
+            onClose={() => {
+              setAbrirDrawerEmEdicao(false);
+              setItemSelecionadoId(null);
+            }}
           />
         </>
       ) : (

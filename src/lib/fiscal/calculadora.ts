@@ -62,6 +62,7 @@ interface ValidacaoEntradaResultado {
   aliquotaIcmsIssNominal: FiscalDecimal;
   aliquotaDeclaradaCbsIbsPct: FiscalDecimal | null;
   aliquotaDasSimplesPct: FiscalDecimal | null;
+  reducaoSetorialPct: FiscalDecimal | null;
   precoReferencia2026: FiscalDecimal | null;
   pisCofins2026Pct: FiscalDecimal | null;
   toleranciaReais: FiscalDecimal;
@@ -124,11 +125,13 @@ export function avaliarElegibilidadeRedutorGov(
   input: InputCalculoItem
 ): ElegibilidadeRedutor {
   const motivos: string[] = [];
+  const ehMonofasico =
+    input.monofasico ?? Boolean(input.opcaoClassificacao?.aliquotaUniformeMonofasica);
 
   if (input.dispensaPresencial === true) {
     motivos.push("Art. 472, I — Dispensa presencial");
   }
-  if (Boolean(input.opcaoClassificacao?.aliquotaUniformeMonofasica)) {
+  if (ehMonofasico) {
     motivos.push("Art. 472, II — Alíquota uniforme/monofásica");
   }
   if (input.recolheCbsIbsPorFora === false) {
@@ -138,7 +141,7 @@ export function avaliarElegibilidadeRedutorGov(
   const aplicaRedutorGov =
     input.recolheCbsIbsPorFora === true &&
     input.dispensaPresencial === false &&
-    !Boolean(input.opcaoClassificacao?.aliquotaUniformeMonofasica);
+    !ehMonofasico;
 
   return {
     aplicaRedutorGov,
@@ -169,14 +172,22 @@ function calcularAliquotasEfetivas(
       ? d(opcao.aliquotaFixaIbsMunPct)
       : d(paramsAno.ibsMunReferenciaPct);
 
+  const redManualConv = tentarConverterDecimal(input.reducaoSetorialPct);
+  const redManual =
+    redManualConv.presente && redManualConv.valido && redManualConv.valor
+      ? redManualConv.valor
+      : null;
+
   const rSetCbs =
-    opcao?.reducaoCbsPct && opcao.reducaoCbsPct.trim().length > 0
+    redManual ??
+    (opcao?.reducaoCbsPct && opcao.reducaoCbsPct.trim().length > 0
       ? d(opcao.reducaoCbsPct)
-      : ZERO;
+      : ZERO);
   const rSetIbs =
-    opcao?.reducaoIbsPct && opcao.reducaoIbsPct.trim().length > 0
+    redManual ??
+    (opcao?.reducaoIbsPct && opcao.reducaoIbsPct.trim().length > 0
       ? d(opcao.reducaoIbsPct)
-      : ZERO;
+      : ZERO);
 
   if (!porFora) {
     return {
@@ -313,6 +324,17 @@ function validarEntradas(
     erros.push("Alíquota declarada de CBS/IBS inválida ou negativa.");
   }
 
+  const redSetConv = tentarConverterDecimal(input.reducaoSetorialPct);
+  if (
+    redSetConv.presente &&
+    (!redSetConv.valido ||
+      !redSetConv.valor ||
+      redSetConv.valor.lt(ZERO) ||
+      redSetConv.valor.gt(CEM))
+  ) {
+    erros.push("Redução setorial deve estar entre 0% e 100%.");
+  }
+
   const dasConv = tentarConverterDecimal(input.aliquotaDasSimplesPct);
   if (
     dasConv.presente &&
@@ -369,6 +391,7 @@ function validarEntradas(
     aliquotaIcmsIssNominal: aliqIcmsIssNominal,
     aliquotaDeclaradaCbsIbsPct: declConv.valor,
     aliquotaDasSimplesPct: dasConv.valor,
+    reducaoSetorialPct: redSetConv.valor,
     precoReferencia2026: ref2026Conv.valor,
     pisCofins2026Pct: pisCofinsConv.valor,
     toleranciaReais: tolConv.valor ?? TOLERANCIA_PADRAO_REAIS,
@@ -665,8 +688,10 @@ export function auditarItem(
       tipoOperacao: input.tipoOperacao,
       aliquotaIcmsIssPct: validacao.aliquotaIcmsIssNominal,
       pisCofins2026Pct: validacao.pisCofins2026Pct,
-      redutorSetorialCbsPct: input.opcaoClassificacao?.reducaoCbsPct ?? ZERO,
-      redutorSetorialIbsPct: input.opcaoClassificacao?.reducaoIbsPct ?? ZERO,
+      redutorSetorialCbsPct:
+        validacao.reducaoSetorialPct ?? input.opcaoClassificacao?.reducaoCbsPct ?? ZERO,
+      redutorSetorialIbsPct:
+        validacao.reducaoSetorialPct ?? input.opcaoClassificacao?.reducaoIbsPct ?? ZERO,
       aliquotaFixaCbsPct: input.opcaoClassificacao?.aliquotaFixaCbsPct ?? null,
       aliquotaFixaIbsUfPct: input.opcaoClassificacao?.aliquotaFixaIbsUfPct ?? null,
       aliquotaFixaIbsMunPct: input.opcaoClassificacao?.aliquotaFixaIbsMunPct ?? null,

@@ -1,7 +1,11 @@
 export {
   inspecionarPlanilha,
   converterLinhasParaInputs,
+  converterRegistrosParaInputs,
   sanitizarNumeroDecimalString,
+  normalizarPercentualDecimalString,
+  temFormatoPercentualExcelReal,
+  parseSimNaoOpcional,
   detectarRecolheCbsIbsPorFora,
   detectarTipoOperacao,
   type ResultadoInspecaoPlanilha,

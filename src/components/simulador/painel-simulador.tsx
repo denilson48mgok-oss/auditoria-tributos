@@ -12,6 +12,7 @@ import {
   formatarCodigoCatalogo,
   obterBadgeAlerta,
 } from "@/components/ui/fiscal-badge";
+import { FIELD_META } from "@/lib/fiscal/campos-fiscais-meta";
 import type {
   InputCalculoItem,
   OpcaoClassificacaoFiscal,
@@ -147,11 +148,15 @@ export function PainelSimulador() {
   const [ipi, setIpi] = useState("");
   const [impostoSeletivo, setImpostoSeletivo] = useState("");
   const [aliquotaIcmsIssPct, setAliquotaIcmsIssPct] = useState("");
+  const [reducaoSetorialPct, setReducaoSetorialPct] = useState("");
   const [aliquotaDeclaradaCbsIbsPct, setAliquotaDeclaradaCbsIbsPct] =
     useState("");
 
   const [recolheCbsIbsPorFora, setRecolheCbsIbsPorFora] = useState(true);
   const [dispensaPresencial, setDispensaPresencial] = useState(false);
+  const [monofasicoOverride, setMonofasicoOverride] = useState<
+    boolean | undefined
+  >(undefined);
 
   const [precoReferencia2026, setPrecoReferencia2026] = useState("");
   const [pisCofins2026Pct, setPisCofins2026Pct] = useState("9.25");
@@ -209,6 +214,7 @@ export function PainelSimulador() {
       quantidade: normalizarDecimalObrigatorio(quantidade, "1"),
       recolheCbsIbsPorFora,
       dispensaPresencial,
+      monofasico: monofasicoOverride,
       valorLiquidoBase:
         modoEntrada === "VALOR_LIQUIDO"
           ? normalizarDecimalOpcional(valorLiquidoBase)
@@ -222,6 +228,7 @@ export function PainelSimulador() {
       ipi: normalizarDecimalOpcional(ipi),
       impostoSeletivo: normalizarDecimalOpcional(impostoSeletivo),
       aliquotaIcmsIssPct: normalizarDecimalOpcional(aliquotaIcmsIssPct),
+      reducaoSetorialPct: normalizarDecimalOpcional(reducaoSetorialPct),
       aliquotaDeclaradaCbsIbsPct: normalizarDecimalOpcional(
         aliquotaDeclaradaCbsIbsPct
       ),
@@ -242,12 +249,14 @@ export function PainelSimulador() {
     impostoSeletivo,
     ipi,
     modoEntrada,
+    monofasicoOverride,
     opcaoSelecionada,
     pisCofins2026Pct,
     precoFinalProposto,
     precoReferencia2026,
     quantidade,
     recolheCbsIbsPorFora,
+    reducaoSetorialPct,
     tipoOperacao,
     valorLiquidoBase,
   ]);
@@ -352,12 +361,14 @@ export function PainelSimulador() {
       setDescricao(sug.descricao);
     }
     setOpcaoSelecionada(null);
+    setMonofasicoOverride(undefined);
     setMostrarSugestoes(false);
   };
 
   const handleTrocarTipo = (novoTipo: TipoOperacao) => {
     setTipoOperacao(novoTipo);
     setOpcaoSelecionada(null);
+    setMonofasicoOverride(undefined);
     setSugestoesCatalogo([]);
   };
 
@@ -367,6 +378,7 @@ export function PainelSimulador() {
       consultaReceita.opcoes.find((op) => String(op.cltrId) === cltrIdStr) ??
       null;
     setOpcaoSelecionada(encontrada);
+    setMonofasicoOverride(undefined);
   };
 
   const handleCopiarFundamentacao = async () => {
@@ -437,6 +449,9 @@ export function PainelSimulador() {
     "";
 
   const badgeResultado = resultado ? obterBadgeAlerta(resultado.alerta) : null;
+  const monofasicoAtivo =
+    monofasicoOverride ??
+    Boolean(resultado?.input.opcaoClassificacao?.aliquotaUniformeMonofasica);
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -489,7 +504,9 @@ export function PainelSimulador() {
                         : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 hover:text-zinc-950 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:text-zinc-100"
                     }`}
                   >
-                    {t === "BEM" ? "BEM (NCM · ICMS)" : "SERVIÇO (NBS · ISS)"}
+                    {t === "BEM"
+                      ? "Mercadoria (NCM · ICMS)"
+                      : "Serviço (NBS · ISS)"}
                   </button>
                 ))}
               </div>
@@ -523,6 +540,7 @@ export function PainelSimulador() {
                   onChange={(e) => {
                     setCodigoNcmNbs(e.target.value);
                     setOpcaoSelecionada(null);
+                    setMonofasicoOverride(undefined);
                     setMostrarSugestoes(true);
                   }}
                   placeholder={
@@ -670,80 +688,104 @@ export function PainelSimulador() {
               </div>
 
               {modoEntrada === "VALOR_LIQUIDO" ? (
-                <input
-                  id="sim-vl-liquido"
-                  type="text"
-                  inputMode="decimal"
-                  aria-label="Valor Líquido Base Unitário (R$)"
-                  value={valorLiquidoBase}
-                  onChange={(e) => setValorLiquidoBase(e.target.value)}
-                  placeholder="10000.00"
-                  className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
-                />
+                <>
+                  <input
+                    id="sim-vl-liquido"
+                    type="text"
+                    inputMode="decimal"
+                    aria-label={FIELD_META.valorLiquidoBase.label}
+                    value={valorLiquidoBase}
+                    onChange={(e) => setValorLiquidoBase(e.target.value)}
+                    placeholder="10000.00"
+                    className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
+                  />
+                  <p className="mt-1 text-[11px] text-zinc-500">
+                    {FIELD_META.valorLiquidoBase.hint}
+                  </p>
+                </>
               ) : (
-                <input
-                  id="sim-preco-final"
-                  type="text"
-                  inputMode="decimal"
-                  aria-label="Preço Final Proposto Unitário (R$)"
-                  value={precoFinalProposto}
-                  onChange={(e) => setPrecoFinalProposto(e.target.value)}
-                  placeholder="12500.00"
-                  className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
-                />
+                <>
+                  <input
+                    id="sim-preco-final"
+                    type="text"
+                    inputMode="decimal"
+                    aria-label={FIELD_META.precoFinalProposto.label}
+                    value={precoFinalProposto}
+                    onChange={(e) => setPrecoFinalProposto(e.target.value)}
+                    placeholder="12500.00"
+                    className="h-10 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 font-mono text-base font-medium tabular-nums text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
+                  />
+                  <p className="mt-1 text-[11px] text-zinc-500">
+                    {FIELD_META.precoFinalProposto.hint}
+                  </p>
+                </>
               )}
             </div>
 
             {/* Campos Opcionais */}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {[
                 {
                   id: "sim-frete",
-                  label: "Frete (R$)",
+                  label: FIELD_META.freteEncargos.label,
+                  hint: FIELD_META.freteEncargos.hint,
                   val: freteEncargos,
                   set: setFreteEncargos,
                   ph: "0.00",
                 },
                 {
                   id: "sim-desc-inc",
-                  label: "Desconto (R$)",
+                  label: FIELD_META.descontoIncondicional.label,
+                  hint: FIELD_META.descontoIncondicional.hint,
                   val: descontoIncondicional,
                   set: setDescontoIncondicional,
                   ph: "0.00",
                 },
                 {
                   id: "sim-ipi",
-                  label: "IPI (R$)",
+                  label: FIELD_META.ipi.label,
+                  hint: FIELD_META.ipi.hint,
                   val: ipi,
                   set: setIpi,
                   ph: "0.00",
                 },
                 {
                   id: "sim-is",
-                  label: "Imp. Seletivo (R$)",
+                  label: FIELD_META.impostoSeletivo.label,
+                  hint: FIELD_META.impostoSeletivo.hint,
                   val: impostoSeletivo,
                   set: setImpostoSeletivo,
                   ph: "0.00",
                 },
                 {
                   id: "sim-icms-iss",
-                  label: "ICMS/ISS (%)",
+                  label: FIELD_META.aliquotaIcmsIssPct.label,
+                  hint: FIELD_META.aliquotaIcmsIssPct.hint,
                   val: aliquotaIcmsIssPct,
                   set: setAliquotaIcmsIssPct,
                   ph: aliquotaPadraoLabel,
                 },
                 {
+                  id: "sim-red-setorial",
+                  label: FIELD_META.reducaoSetorialPct.label,
+                  hint: FIELD_META.reducaoSetorialPct.hint,
+                  val: reducaoSetorialPct,
+                  set: setReducaoSetorialPct,
+                  ph: "Via NCM/NBS ou manual",
+                },
+                {
                   id: "sim-decl-cbs",
-                  label: "CBS+IBS Decl. (%)",
+                  label: FIELD_META.aliquotaDeclaradaCbsIbsPct.label,
+                  hint: FIELD_META.aliquotaDeclaradaCbsIbsPct.hint,
                   val: aliquotaDeclaradaCbsIbsPct,
                   set: setAliquotaDeclaradaCbsIbsPct,
                   ph: "Opcional",
                 },
               ].map((campo) => (
-                <div key={campo.id}>
+                <div key={campo.id} className={campo.id === "sim-decl-cbs" ? "sm:col-span-2" : ""}>
                   <label
                     htmlFor={campo.id}
-                    className="mb-1 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
+                    className="mb-1 block text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
                   >
                     {campo.label}
                   </label>
@@ -756,6 +798,9 @@ export function PainelSimulador() {
                     placeholder={campo.ph}
                     className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 font-mono text-xs tabular-nums text-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
                   />
+                  <p className="mt-0.5 text-[10px] leading-snug text-zinc-500">
+                    {campo.hint}
+                  </p>
                 </div>
               ))}
             </div>
@@ -763,12 +808,12 @@ export function PainelSimulador() {
             {/* Switches Regime Compras Gov */}
             <div className="divide-y divide-zinc-900/[0.06] rounded-xl border border-zinc-900/[0.08] bg-zinc-50 px-3.5 dark:divide-white/[0.06] dark:border-white/[0.08] dark:bg-[#18181B]/60">
               <div className="flex items-center justify-between gap-3 py-2.5">
-                <div>
-                  <p className="font-mono text-xs font-medium text-zinc-800 dark:text-zinc-200">
-                    recolhe_cbs_ibs_por_fora
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                    {FIELD_META.recolheCbsIbsPorFora.label}
                   </p>
                   <p className="text-[11px] text-zinc-500">
-                    Regime Regular ou Simples Híbrido (elegível Art. 472)
+                    {FIELD_META.recolheCbsIbsPorFora.hint}
                   </p>
                 </div>
                 <button
@@ -791,12 +836,12 @@ export function PainelSimulador() {
               </div>
 
               <div className="flex items-center justify-between gap-3 py-2.5">
-                <div>
-                  <p className="font-mono text-xs font-medium text-zinc-800 dark:text-zinc-200">
-                    dispensa_presencial
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                    {FIELD_META.dispensaPresencial.label}
                   </p>
                   <p className="text-[11px] text-zinc-500">
-                    Art. 472, I — Bloqueia redutor governamental
+                    {FIELD_META.dispensaPresencial.hint}
                   </p>
                 </div>
                 <button
@@ -817,12 +862,43 @@ export function PainelSimulador() {
                   />
                 </button>
               </div>
+
+              <div className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                    {FIELD_META.monofasico.label} (Art. 472, II)
+                  </p>
+                  <p className="text-[11px] text-zinc-500">
+                    {FIELD_META.monofasico.hint}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={monofasicoAtivo}
+                  onClick={() => setMonofasicoOverride(!monofasicoAtivo)}
+                  className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 ${
+                    monofasicoAtivo
+                      ? "bg-amber-500"
+                      : "bg-zinc-300 dark:bg-zinc-700"
+                  }`}
+                >
+                  <span
+                    className={`h-4 w-4 rounded-full bg-white transition-transform duration-150 ${
+                      monofasicoAtivo ? "translate-x-4" : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
 
             {/* Pesquisa de Preços 2026 -> 2027 */}
             <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-3.5">
               <p className="font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                Pesquisa de Preços (2026 → 2027)
+                {FIELD_META.pesquisaPrecos2026.label}
+              </p>
+              <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                {FIELD_META.pesquisaPrecos2026.hint}
               </p>
               <div className="mt-2.5 grid grid-cols-2 gap-2.5">
                 <div>

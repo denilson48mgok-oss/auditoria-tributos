@@ -9,18 +9,22 @@ import type {
 export interface ResultadoInspecaoPlanilha {
   colunas: string[];
   preview: Record<string, string>[];
+  linhas: Record<string, string>[];
   mapeamentoSugerido: MapeamentoColunasExcel;
   totalLinhas: number;
+  percentuaisNormalizados: boolean;
 }
 
 type CampoMapeamento = keyof MapeamentoColunasExcel;
 
 const REGRAS_AUTO_MAPEAMENTO: Array<{
   campo: CampoMapeamento;
+  numerico?: boolean;
   termos: string[];
 }> = [
   {
     campo: "precoReferencia2026",
+    numerico: true,
     termos: [
       "estimado 2026",
       "referencia 2026",
@@ -32,7 +36,48 @@ const REGRAS_AUTO_MAPEAMENTO: Array<{
     ],
   },
   {
+    campo: "recolheCbsIbsPorFora",
+    termos: [
+      "recolhe cbs ibs por fora",
+      "recolhe por fora",
+      "cbs ibs por fora",
+      "destaca cbs ibs",
+      "por fora",
+    ],
+  },
+  {
+    campo: "reducaoSetorialPct",
+    numerico: true,
+    termos: [
+      "reducao setorial",
+      "red setorial",
+      "percentual reducao",
+      "reducao cbs ibs",
+      "reducao",
+    ],
+  },
+  {
+    campo: "dispensaPresencial",
+    termos: [
+      "dispensa presencial",
+      "compra presencial",
+      "art 472 i",
+      "presencial",
+    ],
+  },
+  {
+    campo: "monofasico",
+    termos: [
+      "monofasico",
+      "aliquota uniforme",
+      "monofasica",
+      "uniforme monofasica",
+      "art 472 ii",
+    ],
+  },
+  {
     campo: "aliquotaDeclaradaCbsIbsPct",
+    numerico: true,
     termos: [
       "aliquota cbs ibs",
       "aliq cbs ibs",
@@ -47,6 +92,7 @@ const REGRAS_AUTO_MAPEAMENTO: Array<{
   },
   {
     campo: "aliquotaIcmsIssPct",
+    numerico: true,
     termos: [
       "icms iss",
       "aliquota icms",
@@ -59,6 +105,7 @@ const REGRAS_AUTO_MAPEAMENTO: Array<{
   },
   {
     campo: "valorLiquidoBase",
+    numerico: true,
     termos: [
       "valor liquido",
       "vl liquido",
@@ -71,6 +118,7 @@ const REGRAS_AUTO_MAPEAMENTO: Array<{
   },
   {
     campo: "precoFinalProposto",
+    numerico: true,
     termos: [
       "preco proposto",
       "valor unitario",
@@ -118,6 +166,7 @@ const REGRAS_AUTO_MAPEAMENTO: Array<{
   },
   {
     campo: "quantidade",
+    numerico: true,
     termos: ["quantidade", "qtde", "quant", "qtd", "qde"],
   },
   {
@@ -156,7 +205,35 @@ function normalizarCabecalho(texto: string): string {
     .trim();
 }
 
-function sugerirMapeamento(colunas: string[]): MapeamentoColunasExcel {
+function colunaCompativelComNumerico(
+  coluna: string,
+  linhas: Record<string, string>[]
+): boolean {
+  const amostras = linhas
+    .map((r) => (r[coluna] ?? "").trim())
+    .filter((v) => v !== "")
+    .slice(0, 10);
+
+  if (amostras.length === 0) return true;
+
+  let validos = 0;
+  for (const amostra of amostras) {
+    const san = sanitizarNumeroDecimalString(amostra);
+    if (!san) continue;
+    try {
+      if (new Decimal(san).isFinite()) validos++;
+    } catch {
+      // texto nao numerico (ex.: SIM/NAO)
+    }
+  }
+
+  return validos > 0 && validos >= Math.ceil(amostras.length / 2);
+}
+
+function sugerirMapeamento(
+  colunas: string[],
+  linhas: Record<string, string>[]
+): MapeamentoColunasExcel {
   const mapeamento: MapeamentoColunasExcel = {};
   const colunasNormalizadas = colunas.map((col) => ({
     original: col,
@@ -170,6 +247,9 @@ function sugerirMapeamento(colunas: string[]): MapeamentoColunasExcel {
 
     for (const col of colunasNormalizadas) {
       if (usadas.has(col.original) || !col.norm) continue;
+      if (regra.numerico && !colunaCompativelComNumerico(col.original, linhas)) {
+        continue;
+      }
 
       for (let i = 0; i < regra.termos.length; i++) {
         const termo = regra.termos[i];
@@ -290,40 +370,64 @@ function parseCsvParaMatriz(buffer: Buffer): string[][] {
   return linhas;
 }
 
-function extrairTextoCelulaExcel(valor: ExcelJS.CellValue): string {
-  if (valor === null || valor === undefined) return "";
+export function temFormatoPercentualExcelReal(numFmt?: string): boolean {
+  return Boolean(numFmt && numFmt.replace(/"[^"]*"|\\./g, "").includes("%"));
+}
 
-  if (typeof valor === "string") return valor.trim();
-  if (typeof valor === "boolean") return valor ? "true" : "false";
+function extrairTextoCelulaExcel(
+  valor: ExcelJS.CellValue,
+  numFmt?: string
+): { texto: string; normalizouPct: boolean } {
+  if (valor === null || valor === undefined) {
+    return { texto: "", normalizouPct: false };
+  }
+
+  if (typeof valor === "string") return { texto: valor.trim(), normalizouPct: false };
+  if (typeof valor === "boolean") {
+    return { texto: valor ? "true" : "false", normalizouPct: false };
+  }
   if (typeof valor === "number") {
-    return new Decimal(valor).toString();
+    const dec = new Decimal(valor);
+    if (temFormatoPercentualExcelReal(numFmt) && dec.isFinite()) {
+      const emPct = dec.times(100);
+      return {
+        texto: `${emPct.toString()}%`,
+        normalizouPct: dec.gt(0),
+      };
+    }
+    return { texto: dec.toString(), normalizouPct: false };
   }
   if (valor instanceof Date) {
-    return valor.toISOString();
+    return { texto: valor.toISOString(), normalizouPct: false };
   }
 
   if (typeof valor === "object") {
     if ("richText" in valor && Array.isArray(valor.richText)) {
-      return valor.richText
-        .map((parte) => parte.text ?? "")
-        .join("")
-        .trim();
+      return {
+        texto: valor.richText
+          .map((parte) => parte.text ?? "")
+          .join("")
+          .trim(),
+        normalizouPct: false,
+      };
     }
     if ("result" in valor && valor.result !== undefined) {
-      return extrairTextoCelulaExcel(valor.result as ExcelJS.CellValue);
+      return extrairTextoCelulaExcel(valor.result as ExcelJS.CellValue, numFmt);
     }
     if ("text" in valor && typeof valor.text === "string") {
-      return valor.text.trim();
+      return { texto: valor.text.trim(), normalizouPct: false };
     }
     if ("error" in valor) {
-      return String(valor.error);
+      return { texto: String(valor.error), normalizouPct: false };
     }
   }
 
-  return String(valor).trim();
+  return { texto: String(valor).trim(), normalizouPct: false };
 }
 
-async function parseXlsxParaMatriz(buffer: Buffer): Promise<string[][]> {
+async function parseXlsxParaMatriz(
+  buffer: Buffer
+): Promise<{ matriz: string[][]; normalizouFmtPct: boolean }> {
   const workbook = new ExcelJS.Workbook();
   const arrayBuffer = buffer.buffer.slice(
     buffer.byteOffset,
@@ -332,10 +436,11 @@ async function parseXlsxParaMatriz(buffer: Buffer): Promise<string[][]> {
   await workbook.xlsx.load(arrayBuffer);
 
   const planilha = workbook.worksheets[0];
-  if (!planilha) return [];
+  if (!planilha) return { matriz: [], normalizouFmtPct: false };
 
   const matriz: string[][] = [];
   let maxColunas = 0;
+  let normalizouFmtPct = false;
 
   planilha.eachRow({ includeEmpty: false }, (row) => {
     const valores: string[] = [];
@@ -344,7 +449,12 @@ async function parseXlsxParaMatriz(buffer: Buffer): Promise<string[][]> {
 
     for (let c = 1; c <= maxColunas; c++) {
       const cell = row.getCell(c);
-      valores.push(extrairTextoCelulaExcel(cell.value));
+      const { texto, normalizouPct } = extrairTextoCelulaExcel(
+        cell.value,
+        cell.numFmt
+      );
+      if (normalizouPct) normalizouFmtPct = true;
+      valores.push(texto);
     }
 
     if (valores.some((v) => v !== "")) {
@@ -361,16 +471,16 @@ async function parseXlsxParaMatriz(buffer: Buffer): Promise<string[][]> {
     }
   }
 
-  return matriz;
+  return { matriz, normalizouFmtPct };
 }
 
 async function lerMatrizPlanilha(
   buffer: Buffer,
   nomeArquivo: string
-): Promise<string[][]> {
+): Promise<{ matriz: string[][]; normalizouFmtPct: boolean }> {
   const nomeLower = nomeArquivo.toLowerCase();
   if (nomeLower.endsWith(".csv") || nomeLower.endsWith(".txt")) {
-    return parseCsvParaMatriz(buffer);
+    return { matriz: parseCsvParaMatriz(buffer), normalizouFmtPct: false };
   }
   return parseXlsxParaMatriz(buffer);
 }
@@ -579,30 +689,89 @@ export function detectarTipoOperacao(
   return "BEM";
 }
 
+/**
+ * Normaliza colunas percentuais: valores fracionarios (0 < v < 1) sem simbolo '%'
+ * sao convertidos para pontos percentuais (ex.: 0.18 -> "18", 0.01 -> "1").
+ * O inteiro puro 1 sem mascara '%' permanece "1" (1%), igual a 0.01.
+ */
+export function normalizarPercentualDecimalString(
+  valorBruto: string | undefined
+): { valor: string | undefined; normalizou: boolean } {
+  if (valorBruto === undefined) return { valor: undefined, normalizou: false };
+  const tinhaSimboloPct = valorBruto.includes("%");
+  const san = sanitizarNumeroDecimalString(valorBruto);
+  if (!san) return { valor: undefined, normalizou: false };
+
+  try {
+    const dec = new Decimal(san);
+    if (!tinhaSimboloPct && dec.isFinite() && dec.gt(0) && dec.lt(1)) {
+      return { valor: dec.times(100).toString(), normalizou: true };
+    }
+    return { valor: san, normalizou: false };
+  } catch {
+    return { valor: san, normalizou: false };
+  }
+}
+
+export function parseSimNaoOpcional(valor?: string): boolean | undefined {
+  if (!valor || !valor.trim()) return undefined;
+  const norm = normalizarCabecalho(valor);
+  if (norm === "sim" || norm === "s" || norm === "true" || norm === "1") {
+    return true;
+  }
+  if (norm === "nao" || norm === "n" || norm === "false" || norm === "0") {
+    return false;
+  }
+  return undefined;
+}
+
+const CAMPOS_PERCENTUAIS_MAPEAMENTO: ReadonlyArray<
+  keyof MapeamentoColunasExcel
+> = [
+  "aliquotaIcmsIssPct",
+  "reducaoSetorialPct",
+  "aliquotaDeclaradaCbsIbsPct",
+];
+
 export async function inspecionarPlanilha(
   buffer: Buffer,
   nomeArquivo: string
 ): Promise<ResultadoInspecaoPlanilha> {
-  const matriz = await lerMatrizPlanilha(buffer, nomeArquivo);
+  const { matriz, normalizouFmtPct } = await lerMatrizPlanilha(
+    buffer,
+    nomeArquivo
+  );
   const { colunas, linhas } = extrairColunasEDados(matriz);
-  const mapeamentoSugerido = sugerirMapeamento(colunas);
+  const mapeamentoSugerido = sugerirMapeamento(colunas, linhas);
+
+  let normalizouFracao = false;
+  for (const campo of CAMPOS_PERCENTUAIS_MAPEAMENTO) {
+    const col = mapeamentoSugerido[campo];
+    if (!col) continue;
+    if (
+      linhas.some(
+        (row) => normalizarPercentualDecimalString(row[col]).normalizou
+      )
+    ) {
+      normalizouFracao = true;
+      break;
+    }
+  }
 
   return {
     colunas,
     preview: linhas.slice(0, 5),
+    linhas,
     mapeamentoSugerido,
     totalLinhas: linhas.length,
+    percentuaisNormalizados: normalizouFmtPct || normalizouFracao,
   };
 }
 
-export async function converterLinhasParaInputs(
-  buffer: Buffer,
-  nomeArquivo: string,
+export function converterRegistrosParaInputs(
+  linhas: Record<string, string>[],
   mapeamento: MapeamentoColunasExcel
-): Promise<InputCalculoItem[]> {
-  const matriz = await lerMatrizPlanilha(buffer, nomeArquivo);
-  const { linhas } = extrairColunasEDados(matriz);
-
+): InputCalculoItem[] {
   return linhas.map((row, index) => {
     const lerCampo = (coluna?: string): string | undefined => {
       if (!coluna) return undefined;
@@ -614,6 +783,10 @@ export async function converterLinhasParaInputs(
     const codigoRaw = lerCampo(mapeamento.codigoNcmNbs);
     const tipoRaw = lerCampo(mapeamento.tipoOperacao);
     const regimeRaw = lerCampo(mapeamento.regimeTributario);
+    const porForaRaw = lerCampo(mapeamento.recolheCbsIbsPorFora);
+    const dispensaRaw = lerCampo(mapeamento.dispensaPresencial);
+    const monofasicoRaw = lerCampo(mapeamento.monofasico);
+    const reducaoSetorialRaw = lerCampo(mapeamento.reducaoSetorialPct);
     const quantidadeRaw = lerCampo(mapeamento.quantidade);
     const precoPropostoRaw = lerCampo(mapeamento.precoFinalProposto);
     const valorLiquidoRaw = lerCampo(mapeamento.valorLiquidoBase);
@@ -634,15 +807,32 @@ export async function converterLinhasParaInputs(
       codigoNcmNbs: codigoLimpo,
       tipoOperacao: detectarTipoOperacao(tipoRaw, codigoLimpo),
       quantidade: quantidadeSanitizada,
-      recolheCbsIbsPorFora: detectarRecolheCbsIbsPorFora(regimeRaw),
-      dispensaPresencial: false,
+      recolheCbsIbsPorFora:
+        parseSimNaoOpcional(porForaRaw) ??
+        detectarRecolheCbsIbsPorFora(regimeRaw),
+      dispensaPresencial: parseSimNaoOpcional(dispensaRaw) ?? false,
+      monofasico: parseSimNaoOpcional(monofasicoRaw),
+      reducaoSetorialPct:
+        normalizarPercentualDecimalString(reducaoSetorialRaw).valor,
       precoFinalProposto: sanitizarNumeroDecimalString(precoPropostoRaw),
       valorLiquidoBase: sanitizarNumeroDecimalString(valorLiquidoRaw),
-      aliquotaIcmsIssPct: sanitizarNumeroDecimalString(aliqIcmsIssRaw),
-      aliquotaDeclaradaCbsIbsPct: sanitizarNumeroDecimalString(aliqCbsIbsRaw),
+      aliquotaIcmsIssPct:
+        normalizarPercentualDecimalString(aliqIcmsIssRaw).valor,
+      aliquotaDeclaradaCbsIbsPct:
+        normalizarPercentualDecimalString(aliqCbsIbsRaw).valor,
       precoReferencia2026: sanitizarNumeroDecimalString(preco2026Raw),
     };
 
     return item;
   });
+}
+
+export async function converterLinhasParaInputs(
+  buffer: Buffer,
+  nomeArquivo: string,
+  mapeamento: MapeamentoColunasExcel
+): Promise<InputCalculoItem[]> {
+  const { matriz } = await lerMatrizPlanilha(buffer, nomeArquivo);
+  const { linhas } = extrairColunasEDados(matriz);
+  return converterRegistrosParaInputs(linhas, mapeamento);
 }

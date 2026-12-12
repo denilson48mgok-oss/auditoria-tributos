@@ -5,6 +5,8 @@ import {
   gerarPlanilhaModeloBuffer,
   inspecionarPlanilha,
   converterLinhasParaInputs,
+  converterRegistrosParaInputs,
+  normalizarPercentualDecimalString,
   sanitizarNumeroDecimalString,
   gerarRelatorioAuditoriaBuffer,
 } from "../index";
@@ -376,5 +378,113 @@ describe("Processamento Excel/CSV (Ingestão, Template e Exportação)", () => {
     expect(textoConsolidado).toContain("61/2026");
     expect(textoConsolidado).toContain("000001");
     expect(textoConsolidado).toContain("Nos termos do art. 472 da LC 214/2025");
+  });
+
+  it("normaliza percentuais do Excel (0.18 -> 18, 0.05 -> 5, 1.0 c/ % -> 100, 1 puro -> 1%, 18 -> 18) e sinaliza badge", async () => {
+    expect(normalizarPercentualDecimalString("0.18")).toEqual({
+      valor: "18",
+      normalizou: true,
+    });
+    expect(normalizarPercentualDecimalString("0.01")).toEqual({
+      valor: "1",
+      normalizou: true,
+    });
+    // Regra explicita: 1 puro sem mascara '%' permanece 1 (1%), igual a 0,01
+    expect(normalizarPercentualDecimalString("1")).toEqual({
+      valor: "1",
+      normalizou: false,
+    });
+    expect(normalizarPercentualDecimalString("18")).toEqual({
+      valor: "18",
+      normalizou: false,
+    });
+
+    const wb = new ExcelJS.Workbook();
+    const sheet = wb.addWorksheet("Itens");
+    sheet.addRow([
+      "Item",
+      "Descrição",
+      "NCM/NBS",
+      "Aliq_ICMS_ISS",
+      "Reducao_Setorial",
+      "Aliq_CBS_IBS_Declarada",
+      "Preco_Proposto",
+    ]);
+
+    const r1 = sheet.addRow(["1", "ICMS 18% (0.18)", "84713012", 0.18, 0, 0.0633, 100]);
+    r1.getCell(4).numFmt = "0%";
+    r1.getCell(6).numFmt = "0.00%";
+
+    const r2 = sheet.addRow(["2", "ISS 5% (0.05 sem fmt)", "01.07", 0.05, 0.6, 18, 200]);
+
+    const r3 = sheet.addRow(["3", "Cesta Básica 100% (1.0 c/ %)", "02011000", 0.01, 1.0, 0, 50]);
+    r3.getCell(5).numFmt = "0%";
+
+    const r4 = sheet.addRow(["4", "Alíquota 1% puro e 18 inteiro", "84713012", 1, 0, 18, 80]);
+
+    const buffer = Buffer.from(await wb.xlsx.writeBuffer());
+    const inspecao = await inspecionarPlanilha(buffer, "percentuais.xlsx");
+
+    expect(inspecao.percentuaisNormalizados).toBe(true);
+    expect(inspecao.mapeamentoSugerido.aliquotaIcmsIssPct).toBe("Aliq_ICMS_ISS");
+    expect(inspecao.mapeamentoSugerido.reducaoSetorialPct).toBe("Reducao_Setorial");
+    expect(inspecao.mapeamentoSugerido.aliquotaDeclaradaCbsIbsPct).toBe(
+      "Aliq_CBS_IBS_Declarada"
+    );
+
+    const inputs = await converterLinhasParaInputs(
+      buffer,
+      "percentuais.xlsx",
+      inspecao.mapeamentoSugerido
+    );
+    expect(inputs).toHaveLength(4);
+    expect(inputs[0].aliquotaIcmsIssPct).toBe("18");
+    expect(inputs[0].aliquotaDeclaradaCbsIbsPct).toBe("6.33");
+    expect(inputs[1].aliquotaIcmsIssPct).toBe("5");
+    expect(inputs[1].reducaoSetorialPct).toBe("60");
+    expect(inputs[1].aliquotaDeclaradaCbsIbsPct).toBe("18");
+    expect(inputs[2].aliquotaIcmsIssPct).toBe("1");
+    expect(inputs[2].reducaoSetorialPct).toBe("100");
+    expect(inputs[3].aliquotaIcmsIssPct).toBe("1");
+    expect(inputs[3].aliquotaDeclaradaCbsIbsPct).toBe("18");
+  });
+
+  it("auto-map tipado impede texto SIM/NAO em campo numérico e mapeia os 4 novos campos", async () => {
+    const csv = [
+      "Item;Descricao;NCM;Quantidade;Valor_Proposto;Recolhe_CBS_IBS_Por_Fora;Reducao_Setorial;Dispensa_Presencial;Monofasico",
+      "1;Óleo Diesel S-10;27101921;100;6.50;SIM;0;NAO;SIM",
+      "2;Serviço Simples;01.07;10;150.00;NAO;0;NAO;NAO",
+    ].join("\n");
+
+    const buffer = Buffer.from(csv, "utf8");
+    const inspecao = await inspecionarPlanilha(buffer, "auto_map_4_campos.csv");
+
+    expect(inspecao.mapeamentoSugerido.aliquotaDeclaradaCbsIbsPct).toBeUndefined();
+    expect(inspecao.mapeamentoSugerido.recolheCbsIbsPorFora).toBe(
+      "Recolhe_CBS_IBS_Por_Fora"
+    );
+    expect(inspecao.mapeamentoSugerido.reducaoSetorialPct).toBe(
+      "Reducao_Setorial"
+    );
+    expect(inspecao.mapeamentoSugerido.dispensaPresencial).toBe(
+      "Dispensa_Presencial"
+    );
+    expect(inspecao.mapeamentoSugerido.monofasico).toBe("Monofasico");
+
+    const inputs = converterRegistrosParaInputs(
+      inspecao.linhas,
+      inspecao.mapeamentoSugerido
+    );
+    expect(inputs[0]).toMatchObject({
+      recolheCbsIbsPorFora: true,
+      dispensaPresencial: false,
+      monofasico: true,
+      reducaoSetorialPct: "0",
+    });
+    expect(inputs[1]).toMatchObject({
+      recolheCbsIbsPorFora: false,
+      dispensaPresencial: false,
+      monofasico: false,
+    });
   });
 });

@@ -81,7 +81,12 @@ interface AuditorContextValue {
     novosInputs?: InputCalculoItem[],
     configOverride?: ConfigSessaoAuditoria
   ) => Promise<void>;
-  atualizarItemAuditado: (itemAtualizado: InputCalculoItem) => Promise<void>;
+  atualizarItemAuditado: (
+    itemAtualizado: InputCalculoItem,
+    preservarRegrasNcm?: boolean
+  ) => Promise<void>;
+  restaurarItemOriginal: (id: string) => Promise<void>;
+  itemFoiEditado: (id: string) => boolean;
   carregarLoteTeste12: () => Promise<void>;
   exportandoExcel: boolean;
   baixandoTemplate: boolean;
@@ -188,6 +193,9 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
   const [itensAuditados, setItensAuditados] = useState<
     ResultadoAuditoriaItem[]
   >([]);
+  const [originaisPorId, setOriginaisPorId] = useState<
+    Record<string, InputCalculoItem>
+  >({});
   const [resumoKpis, setResumoKpis] = useState<ResumoKpisAuditoria | null>(
     null
   );
@@ -403,6 +411,7 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
   const definirResultadoLote = useCallback(
     (itens: ResultadoAuditoriaItem[], resumo: ResumoKpisAuditoria) => {
       setItensAuditados(itens);
+      setOriginaisPorId({});
       setResumoKpis(resumo);
       setErroLote(null);
     },
@@ -492,13 +501,60 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
   }, [configSistema, itensAuditados.length, recalcularLote]);
 
   const atualizarItemAuditado = useCallback(
-    async (itemAtualizado: InputCalculoItem) => {
+    async (itemAtualizado: InputCalculoItem, preservarRegrasNcm = false) => {
+      const anterior = itensAuditados.find(
+        (item) => item.input.id === itemAtualizado.id
+      )?.input;
+
+      if (anterior) {
+        setOriginaisPorId((prev) =>
+          prev[anterior.id] ? prev : { ...prev, [anterior.id]: anterior }
+        );
+      }
+
+      const codigoOuTipoMudou =
+        Boolean(anterior) &&
+        (itemAtualizado.codigoNcmNbs !== anterior?.codigoNcmNbs ||
+          itemAtualizado.tipoOperacao !== anterior?.tipoOperacao);
+
+      const inputNormalizado: InputCalculoItem =
+        !preservarRegrasNcm && codigoOuTipoMudou
+          ? {
+              ...itemAtualizado,
+              estadoRegraNcm: undefined,
+              opcoesDisponiveisNcm: undefined,
+              opcaoClassificacao: undefined,
+            }
+          : itemAtualizado;
+
       const novosInputs = itensAuditados.map((item) =>
-        item.input.id === itemAtualizado.id ? itemAtualizado : item.input
+        item.input.id === inputNormalizado.id ? inputNormalizado : item.input
       );
       await recalcularLote(novosInputs);
     },
     [itensAuditados, recalcularLote]
+  );
+
+  const restaurarItemOriginal = useCallback(
+    async (id: string) => {
+      const original = originaisPorId[id];
+      if (!original) return;
+      const novosInputs = itensAuditados.map((item) =>
+        item.input.id === id ? original : item.input
+      );
+      setOriginaisPorId((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      await recalcularLote(novosInputs);
+    },
+    [itensAuditados, originaisPorId, recalcularLote]
+  );
+
+  const itemFoiEditado = useCallback(
+    (id: string) => Boolean(originaisPorId[id]),
+    [originaisPorId]
   );
 
   const carregarLoteTeste12 = useCallback(async () => {
@@ -519,6 +575,7 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
       }
       const data = (await res.json()) as LoteApiResponse;
       setItensAuditados(data.itens);
+      setOriginaisPorId({});
       setResumoKpis(data.resumoKpis);
       setAbaAtiva("auditoria");
     } catch (err) {
@@ -595,6 +652,7 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
 
   const limparLote = useCallback(() => {
     setItensAuditados([]);
+    setOriginaisPorId({});
     setResumoKpis(null);
     setErroLote(null);
   }, []);
@@ -644,6 +702,8 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
         definirResultadoLote,
         recalcularLote,
         atualizarItemAuditado,
+        restaurarItemOriginal,
+        itemFoiEditado,
         carregarLoteTeste12,
         exportandoExcel,
         baixandoTemplate,

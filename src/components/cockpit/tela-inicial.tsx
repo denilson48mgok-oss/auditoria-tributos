@@ -99,6 +99,8 @@ export function TelaInicial() {
     erro: erroUpload,
     arquivoSelecionado,
     dadosParse,
+    linhasEditaveis,
+    editarCelulaPreview,
     mapeamento,
     setMapeamento,
     processarArquivo,
@@ -259,15 +261,15 @@ export function TelaInicial() {
         className="obs-dot-grid pointer-events-none absolute inset-0"
       />
 
-      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-56px)] max-w-5xl flex-col justify-center gap-4 px-6 py-5 lg:gap-5">
+      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-56px)] max-w-5xl flex-col justify-center gap-3.5 px-6 py-4 lg:gap-4">
         {/* BLOCO 1 — Cabeçalho Compacto + Faixa Tributária Viva */}
-        <section className="space-y-3">
-          <div className="space-y-1.5">
+        <section className="space-y-2.5">
+          <div className="space-y-1">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
               LC 214/2025 · RES. SENADO 61/2026 · EXERCÍCIO{" "}
               <span className="tabular-nums">{configSessao.anoFiscal}</span>
             </p>
-            <h1 className="text-3xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-zinc-50 sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-zinc-50 sm:text-3xl">
               Auditoria Tributária de Licitações
             </h1>
           </div>
@@ -333,7 +335,7 @@ export function TelaInicial() {
           }}
           onDragLeave={() => setArrastando(false)}
           onDrop={handleDrop}
-          className={`relative rounded-2xl border px-6 py-7 text-center obs-hairline transition-all duration-150 sm:px-8 sm:py-8 ${
+          className={`relative rounded-2xl border px-6 py-5 text-center obs-hairline transition-all duration-150 sm:px-8 sm:py-6 ${
             arrastando
               ? "scale-[1.005] border-solid border-blue-400 bg-blue-500/[0.06]"
               : "border-dashed border-zinc-900/[0.16] bg-white hover:border-blue-500/40 dark:border-white/[0.15] dark:bg-[#111113] dark:hover:border-blue-500/40"
@@ -347,7 +349,7 @@ export function TelaInicial() {
             className="hidden"
           />
 
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400">
             {arrastando ? (
               <Upload className="h-5 w-5" />
             ) : (
@@ -355,7 +357,7 @@ export function TelaInicial() {
             )}
           </div>
 
-          <h2 className="mt-3.5 text-lg font-medium tracking-tight text-zinc-900 dark:text-zinc-100">
+          <h2 className="mt-2.5 text-base font-medium tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-lg">
             {carregandoParse
               ? "Interpretando colunas da planilha..."
               : arrastando
@@ -370,7 +372,7 @@ export function TelaInicial() {
           </p>
 
           {/* Barra de Ações (3 níveis) */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -396,7 +398,7 @@ export function TelaInicial() {
             </button>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-2">
             <button
               type="button"
               onClick={() => void baixarPlanilhaModelo()}
@@ -419,7 +421,7 @@ export function TelaInicial() {
         {/* BLOCO 3 — Linha Bento Inferior (2 Micro-Widgets Vivos) */}
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* Card Esquerdo — Teste Relâmpago */}
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-900/[0.08] bg-white p-5 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-zinc-900/[0.08] bg-white p-4 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
@@ -515,7 +517,7 @@ export function TelaInicial() {
           </div>
 
           {/* Card Direito — Radar NCM / NBS */}
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-900/[0.08] bg-white p-5 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
+          <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-zinc-900/[0.08] bg-white p-4 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Database className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
@@ -640,6 +642,8 @@ export function TelaInicial() {
         <DeParaModal
           arquivo={arquivoSelecionado}
           dadosParse={dadosParse}
+          linhasEditaveis={linhasEditaveis}
+          onEditarCelula={editarCelulaPreview}
           mapeamento={mapeamento}
           onMapeamentoChange={setMapeamento}
           enviando={enviandoAuditoria}

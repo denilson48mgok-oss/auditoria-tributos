@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { converterLinhasParaInputs } from '@/lib/excel';
+import { converterLinhasParaInputs, converterRegistrosParaInputs } from '@/lib/excel';
 import { auditarLote, CEM, d, fmt2, ZERO } from '@/lib/fiscal';
 import { consultarRegraFiscalPorCodigo } from '@/lib/receita-db';
 import type {
@@ -77,6 +77,8 @@ const InputCalculoItemSchema = z.object({
   quantidade: z.string(),
   recolheCbsIbsPorFora: z.boolean(),
   dispensaPresencial: z.boolean(),
+  monofasico: z.boolean().optional(),
+  reducaoSetorialPct: z.string().optional(),
   precoFinalProposto: z.string().optional(),
   valorLiquidoBase: z.string().optional(),
   freteEncargos: z.string().optional(),
@@ -99,6 +101,10 @@ const MapeamentoColunasExcelSchema = z.object({
   codigoNcmNbs: z.string().optional(),
   tipoOperacao: z.string().optional(),
   regimeTributario: z.string().optional(),
+  recolheCbsIbsPorFora: z.string().optional(),
+  dispensaPresencial: z.string().optional(),
+  monofasico: z.string().optional(),
+  reducaoSetorialPct: z.string().optional(),
   quantidade: z.string().optional(),
   precoFinalProposto: z.string().optional(),
   valorLiquidoBase: z.string().optional(),
@@ -106,6 +112,8 @@ const MapeamentoColunasExcelSchema = z.object({
   aliquotaDeclaradaCbsIbsPct: z.string().optional(),
   precoReferencia2026: z.string().optional(),
 });
+
+const LinhasOverrideSchema = z.array(z.record(z.string(), z.string()));
 
 const LoteJsonPayloadSchema = z.object({
   itens: z.array(InputCalculoItemSchema),
@@ -177,6 +185,7 @@ export async function POST(request: NextRequest) {
     const fileEntry = formData.get('file');
     const mapeamentoRaw = formData.get('mapeamento');
     const configRaw = formData.get('configSessao');
+    const linhasOverrideRaw = formData.get('linhasOverride');
 
     if (
       !fileEntry ||
@@ -244,15 +253,26 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      const arrayBuffer = await fileEntry.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
       const mapeamento: MapeamentoColunasExcel = validacaoMapeamento.data;
       configSessao = validacaoConfig.data;
-      itensEntrada = await converterLinhasParaInputs(
-        buffer,
-        validacaoArquivo.data.name,
-        mapeamento
-      );
+      if (typeof linhasOverrideRaw === 'string' && linhasOverrideRaw.trim()) {
+        const overrideParsed = LinhasOverrideSchema.safeParse(JSON.parse(linhasOverrideRaw));
+        if (!overrideParsed.success) {
+          return NextResponse.json(
+            { error: 'Dados inválidos em "linhasOverride".' },
+            { status: 400 }
+          );
+        }
+        itensEntrada = converterRegistrosParaInputs(overrideParsed.data, mapeamento);
+      } else {
+        const arrayBuffer = await fileEntry.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
+        itensEntrada = await converterLinhasParaInputs(
+          buffer,
+          validacaoArquivo.data.name,
+          mapeamento
+        );
+      }
     } catch {
       return NextResponse.json(
         { error: 'Erro interno ao converter planilha em itens de auditoria.' },

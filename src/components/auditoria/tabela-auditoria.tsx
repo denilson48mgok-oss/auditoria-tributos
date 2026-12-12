@@ -11,7 +11,7 @@ import {
   useLegacyTable,
   type LegacyColumnDef,
 } from "@tanstack/react-table/legacy";
-import { ArrowUpDown, Search } from "lucide-react";
+import { ArrowUpDown, Pencil, Search } from "lucide-react";
 import {
   formatarMoedaBRL,
   formatarPct,
@@ -28,6 +28,7 @@ interface TabelaAuditoriaProps {
   filtroAlerta: FiltroAlerta;
   itemSelecionadoId: string | null;
   onSelecionarItem: (item: ResultadoAuditoriaItem) => void;
+  onEditarItem: (item: ResultadoAuditoriaItem) => void;
   onFecharDrawer: () => void;
 }
 
@@ -43,10 +44,16 @@ export function TabelaAuditoria({
   filtroAlerta,
   itemSelecionadoId,
   onSelecionarItem,
+  onEditarItem,
   onFecharDrawer,
 }: TabelaAuditoriaProps) {
-  const { itensAuditados, compararLadoALado, configSessao, processandoLote } =
-    useAuditor();
+  const {
+    itensAuditados,
+    compararLadoALado,
+    configSessao,
+    processandoLote,
+    itemFoiEditado,
+  } = useAuditor();
   const [buscaTexto, setBuscaTexto] = useState("");
   const [sorting, setSorting] = useState<SortingState>([]);
   const [cursorId, setCursorId] = useState<string | null>(null);
@@ -82,12 +89,19 @@ export function TabelaAuditoria({
         header: "Descrição",
         cell: ({ row }) => (
           <div className="max-w-[270px]">
-            <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">
-              {row.original.input.descricao}
-            </p>
+            <div className="flex items-center gap-1.5">
+              <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                {row.original.input.descricao}
+              </p>
+              {itemFoiEditado(row.original.input.id) && (
+                <span className="shrink-0 rounded-full border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[9px] font-medium text-blue-700 dark:text-blue-300">
+                  Editado
+                </span>
+              )}
+            </div>
             <p className="truncate font-mono text-[11px] tabular-nums text-zinc-500">
               Qtd {row.original.input.quantidade} ·{" "}
-              {row.original.input.tipoOperacao}
+              {row.original.input.tipoOperacao === "BEM" ? "Mercadoria" : "Serviço"}
             </p>
           </div>
         ),
@@ -261,11 +275,30 @@ export function TabelaAuditoria({
             </span>
           );
         },
+      },
+      {
+        id: "acoes",
+        header: "",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEditarItem(row.original);
+            }}
+            title="Editar item"
+            aria-label={`Editar item ${row.original.input.numeroItem}`}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-zinc-400 transition-colors hover:border-zinc-900/[0.10] hover:bg-zinc-100 hover:text-zinc-800 dark:hover:border-white/[0.10] dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+        ),
       }
     );
 
     return baseCols;
-  }, [compararLadoALado, tolerancia]);
+  }, [compararLadoALado, itemFoiEditado, onEditarItem, tolerancia]);
 
   const table = useLegacyTable({
     data: dadosFiltradosPorAlerta,

@@ -100,6 +100,8 @@ export interface InputCalculoItem {
   quantidade: string;
   recolheCbsIbsPorFora: boolean;
   dispensaPresencial: boolean;
+  monofasico?: boolean;
+  reducaoSetorialPct?: string;
   precoFinalProposto?: string;
   valorLiquidoBase?: string;
   freteEncargos?: string;
@@ -179,6 +181,10 @@ export interface MapeamentoColunasExcel {
   codigoNcmNbs?: string;
   tipoOperacao?: string;
   regimeTributario?: string;
+  recolheCbsIbsPorFora?: string;
+  dispensaPresencial?: string;
+  monofasico?: string;
+  reducaoSetorialPct?: string;
   quantidade?: string;
   precoFinalProposto?: string;
   valorLiquidoBase?: string;

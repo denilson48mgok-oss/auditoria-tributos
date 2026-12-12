@@ -573,4 +573,49 @@ describe("Motor Fiscal ADR003 — 8 Testes Obrigatórios (SPECS §6) e Precisão
     expect(lote).toHaveLength(1);
     expect(lote[0].alerta).toBe("OK");
   });
+
+  it("Teste 9 (Bugfix Art. 472, II & Redução Setorial Manual): Monofásico trava redutor em Óleo Diesel S-10 (OK) e reducaoSetorialPct aplica desconto", () => {
+    const config = configSp2027();
+
+    // Sem flag monofasico no NCM 27101921 (alíquota cheia 10,50%): 100 / 0.82 + 10.50 = 132.45
+    const resDiesel = auditarItem(
+      {
+        id: "diesel-s10",
+        numeroItem: "10",
+        descricao: "Óleo Diesel S-10",
+        codigoNcmNbs: "27101921",
+        tipoOperacao: "BEM",
+        quantidade: "100",
+        recolheCbsIbsPorFora: true,
+        dispensaPresencial: false,
+        monofasico: true,
+        valorLiquidoBase: "100.00",
+        precoFinalProposto: "132.45",
+      },
+      config
+    );
+    expect(resDiesel.aplicaRedutorGov).toBe(false);
+    expect(resDiesel.motivoBloqueioRedutor).toContain("Art. 472, II");
+    expect(resDiesel.alerta).toBe("OK");
+
+    // Redução setorial manual 100% (cesta básica): CBS/IBS = 0.00, preço = 100 / 0.82 = 121.95
+    const resCestaManual = auditarItem(
+      {
+        id: "cesta-manual",
+        numeroItem: "11",
+        descricao: "Item Cesta Básica Manual",
+        tipoOperacao: "BEM",
+        quantidade: "1",
+        recolheCbsIbsPorFora: true,
+        dispensaPresencial: false,
+        reducaoSetorialPct: "100",
+        valorLiquidoBase: "100.00",
+        precoFinalProposto: "121.95",
+      },
+      config
+    );
+    expect(resCestaManual.cenarioAtivo.demonstrativoGov.vCbsEfetivo).toBe("0.00");
+    expect(resCestaManual.cenarioAtivo.demonstrativoGov.vIbsTotalEfetivo).toBe("0.00");
+    expect(resCestaManual.alerta).toBe("OK");
+  });
 });

@@ -80,6 +80,8 @@ const InputCalculoItemSchema = z.object({
   quantidade: z.string(),
   recolheCbsIbsPorFora: z.boolean(),
   dispensaPresencial: z.boolean(),
+  monofasico: z.boolean().optional(),
+  reducaoSetorialPct: z.string().optional(),
   precoFinalProposto: z.string().optional(),
   valorLiquidoBase: z.string().optional(),
   freteEncargos: z.string().optional(),
