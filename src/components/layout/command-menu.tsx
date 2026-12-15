@@ -113,10 +113,15 @@ export function CommandMenu() {
         }
         if (e.key === "3") {
           e.preventDefault();
-          setAbaAtiva("simulador");
+          setAbaAtiva("consulta");
           return;
         }
         if (e.key === "4") {
+          e.preventDefault();
+          setAbaAtiva("simulador");
+          return;
+        }
+        if (e.key === "5") {
           e.preventDefault();
           setAbaAtiva("parametros");
           return;
@@ -127,7 +132,9 @@ export function CommandMenu() {
         const searchIds: Record<typeof abaAtiva, string> = {
           inicio: "cockpit-radar-search",
           auditoria: "auditoria-table-search",
+          consulta: "consulta-ncm-search",
           simulador: "simulador-ncm-search",
+          equalizador: "eq-ncm",
           parametros: "parametros-uf-search",
         };
         const targetInput = document.getElementById(searchIds[abaAtiva]);
