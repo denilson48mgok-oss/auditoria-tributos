@@ -1,6 +1,6 @@
 # CODEBASE_INDEX — auditor-tributos-licitacoes
 > **Stack:** Next.js, React, TypeScript, Tailwind, Decimal.js, ExcelJS, Zod, Vitest
-> **Gerado em:** 2026-12-14 | **Arquivos mapeados:** 50
+> **Gerado em:** 2026-12-16 | **Arquivos mapeados:** 50
 
 ## Hubs Críticos
 - `src/types/auditoria.ts` (**Usado por:** 26 | **Usa:** 0) — auditoria.ts

@@ -6,10 +6,10 @@
     "semantic_hash": "1085cfba297219553e8700df483624e9"
   },
   "data/receita/metadata.json": {
-    "mtime": 1797087432.6931796,
-    "seen": 1797090372.7773743,
-    "ast_hash": "28a731ae9e4d84d9782920dbbb72038c",
-    "semantic_hash": "28a731ae9e4d84d9782920dbbb72038c"
+    "mtime": 1797451131.3152912,
+    "seen": 1797451191.9976947,
+    "ast_hash": "f7eab3cbdd78eaf5c471050c3f274503",
+    "semantic_hash": ""
   },
   "next.config.ts": {
     "mtime": 1797088334.3942628,
@@ -18,9 +18,9 @@
     "semantic_hash": "6d7da778ad008dba90b2453c37190bbb"
   },
   "package.json": {
-    "mtime": 1797286772.4587538,
-    "seen": 1797287548.0645454,
-    "ast_hash": "94bef0174e9aa3a0a65ab25d4b2adf18",
+    "mtime": 1797451376.063499,
+    "seen": 1797451384.489235,
+    "ast_hash": "eeb06030b40901a98d7d61030182f383",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1797287345.0026717,
-    "seen": 1797287548.0645454,
+    "mtime": 1797344127.0597694,
+    "seen": 1797451191.9976947,
     "ast_hash": "7bd0384025ebbebdbc0e82716f10777b",
     "semantic_hash": ""
   },
@@ -126,8 +126,8 @@
     "semantic_hash": ""
   },
   "src/components/layout/header-global.tsx": {
-    "mtime": 1797287344.9551234,
-    "seen": 1797287548.0645454,
+    "mtime": 1797344127.0617743,
+    "seen": 1797451191.9976947,
     "ast_hash": "f89cab7ad3d4aad05242f2594e47f591",
     "semantic_hash": ""
   },
@@ -138,14 +138,14 @@
     "semantic_hash": ""
   },
   "src/components/providers/auditor-context.tsx": {
-    "mtime": 1797287327.6875248,
-    "seen": 1797287548.0645454,
+    "mtime": 1797344127.0637784,
+    "seen": 1797451191.9976947,
     "ast_hash": "a2452a09472adc91a172ea9e158297ba",
     "semantic_hash": ""
   },
   "src/components/simulador/painel-simulador.tsx": {
-    "mtime": 1797287327.6334755,
-    "seen": 1797287548.0645454,
+    "mtime": 1797344127.0657835,
+    "seen": 1797451191.9976947,
     "ast_hash": "a101c980b162178f7b73020d37c7143b",
     "semantic_hash": ""
   },
@@ -354,21 +354,21 @@
     "semantic_hash": ""
   },
   "src/components/consulta/painel-consulta-rapida.tsx": {
-    "mtime": 1797287447.0265546,
-    "seen": 1797287548.0645454,
-    "ast_hash": "de69d097bd5618bd2c39cc87ca15f3bb",
+    "mtime": 1797344127.0597694,
+    "seen": 1797451191.9976947,
+    "ast_hash": "af3f1400bf0902b7a8f899646d02d574",
     "semantic_hash": ""
   },
   "src/components/layout/command-menu.tsx": {
-    "mtime": 1797287531.1978025,
-    "seen": 1797287548.0645454,
+    "mtime": 1797344127.0617743,
+    "seen": 1797451191.9976947,
     "ast_hash": "699b86f5ca80a668fdba8364bc26588f",
     "semantic_hash": ""
   },
   "src/components/modulos/painel-equalizador.tsx": {
-    "mtime": 1797287563.543775,
-    "seen": 1797287579.6510139,
-    "ast_hash": "9db8ef1a4a598d9f3b6004587453554d",
+    "mtime": 1797344127.0637784,
+    "seen": 1797451191.9976947,
+    "ast_hash": "871e780710caa04275456dd58a505078",
     "semantic_hash": ""
   },
   "src/components/ui/fiscal-badge.tsx": {
@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "src/lib/fiscal/__tests__/equalizador.test.ts": {
-    "mtime": 1797287397.1243012,
-    "seen": 1797287548.0645454,
-    "ast_hash": "18b43e4d9084c300a5084268f95fb6de",
+    "mtime": 1797344127.0657835,
+    "seen": 1797451191.9976947,
+    "ast_hash": "9b8ca21f1090b7941788b36ee2022d05",
     "semantic_hash": ""
   },
   "src/lib/fiscal/campos-fiscais-meta.ts": {
@@ -390,15 +390,15 @@
     "semantic_hash": ""
   },
   "src/lib/fiscal/equalizador.ts": {
-    "mtime": 1797287368.864975,
-    "seen": 1797287548.0645454,
-    "ast_hash": "42c796cbdc20d028e35f6e3266cf62bd",
+    "mtime": 1797344127.0677884,
+    "seen": 1797451191.9976947,
+    "ast_hash": "21bf6a096d752f37f6343001d43f7eb1",
     "semantic_hash": ""
   },
   "CODEBASE_INDEX.md": {
-    "mtime": 1797287548.2254155,
-    "seen": 1797287579.6510139,
-    "ast_hash": "9aee2071218820fd394756ae80aed909",
+    "mtime": 1797451384.6542656,
+    "seen": 1797451548.606247,
+    "ast_hash": "aceb73e18e9f4e77bb01dcdbe8048b44",
     "semantic_hash": ""
   },
   "TASK - OTIMIZACAO.md": {

@@ -8,7 +8,7 @@
     "start": "next start",
     "test": "vitest run",
     "db:build": "node scripts/build-receita-db.mjs",
-    "map": "graphify update . && node scripts/build-index.mjs",
+    "map": "graphify update && node scripts/build-index.mjs",
     "map:index": "node scripts/build-index.mjs"
   },
   "dependencies": {

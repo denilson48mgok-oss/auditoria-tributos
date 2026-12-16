@@ -1,7 +1,7 @@
-# Graph Report - auditoria-tributos  (2026-12-14)
+# Graph Report - auditoria-tributos  (2026-12-16)
 
 ## Corpus Check
-- 93 files · ~68,860 words
+- 93 files · ~68,894 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .bat 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `819eba36`
+- Built from commit: `a2cdebf9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,32 +48,32 @@
 - Relatório Task 10 — Cockpit Obsidian Dark & Refino UI/UX
 - Task Bugfix 01 — Normalização de Alíquotas Percentuais do Excel
 - Task Bugfix 02 — Dicionário Único FIELD_META e Rótulos Humanos na UI
-- Task Bugfix 04 — Toggle Monofásico (Art. 472, II) e Redução Setorial no Motor
+- page.tsx
 - Task Bugfix 05 — Correção de Overflow no Drawer e Altura do Cockpit Home
 - Task Bugfix 06 — Pré-Visualização Editável Inline no Modal De-Para
 - Task Bugfix 07 — Edição Completa de Item via Drawer e Restaurar Original
 - CHECKPOINT — Correções Críticas e QoL (/ponytail full)
-- Task 02 — Parâmetros Fiscais 2027–2033, 27 UFs e Script `iniciar-auditor.bat`
-- Task 03 — Compilador da Base SQLite Oficial da Receita Federal
+- command-menu.tsx
+- next
 - Task 04 — Módulo de Consulta SQLite Read-Only (`src/lib/receita-db/`)
 - Task 05 — Motor Fiscal ADR003 (`decimal.js`), Engenharia Reversa, Memória SEI/TCE e 8 Testes Obrigatórios
 - Task 06 — Processamento Excel/CSV: Ingestão De-Para, Planilha Modelo e Exportação Analítica 3 Abas
-- Task 01 — Scaffolding Next.js, Pacotes e Contratos Globais TypeScript
-- Task 08 — UI Funcional Parte 1: Header Global + Painel 1 (Auditoria em Lote, TanStack Table v8 e Drawer)
-- Task 10 — Refino Fino de Interface, Contraste Dark-Blue & Animações Fluidas
-- INDEX.md
-- page.tsx
-- command-menu.tsx
-- next
 - template.ts
 - TelaInicial
+- Task 10 — Refino Fino de Interface, Contraste Dark-Blue & Animações Fluidas
+- INDEX.md
 - MapeamentoColunasExcel
 - PainelEqualizador
 - excel/index.ts
 - useAuditor
 - header-global.tsx
 - inspecionarPlanilha
+- Task Bugfix 04 — Toggle Monofásico (Art. 472, II) e Redução Setorial no Motor
 - Task Bugfix 08 — Validação Final, Testes Unitários e Build
+- Task 02 — Parâmetros Fiscais 2027–2033, 27 UFs e Script `iniciar-auditor.bat`
+- Task 03 — Compilador da Base SQLite Oficial da Receita Federal
+- Task 01 — Scaffolding Next.js, Pacotes e Contratos Globais TypeScript
+- Task 08 — UI Funcional Parte 1: Header Global + Painel 1 (Auditoria em Lote, TanStack Table v8 e Drawer)
 - Task 09 — UI Funcional Parte 2: Simulador Rápido, Parâmetros, `page.tsx` e Validação Build/Testes
 
 ## God Nodes (most connected - your core abstractions)
@@ -83,14 +83,12 @@
 4. `d()` - 25 edges
 5. `auditarItem()` - 25 edges
 6. `ResultadoAuditoriaItem` - 24 edges
-7. `Dados, SQLite & Excel (`src/lib/receita-db`, `src/lib/excel`)` - 22 edges
-8. `TipoOperacao` - 22 edges
+7. `TipoOperacao` - 22 edges
+8. `Dados, SQLite & Excel (`src/lib/receita-db`, `src/lib/excel`)` - 22 edges
 9. `PainelConsultaRapida()` - 21 edges
 10. `PainelEqualizador()` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Componentes UI & Contexto (`src/components`)` --references--> `handleAdicionarFornecedor()`  [INFERRED]
-  CODEBASE_INDEX.md → src/components/modulos/painel-equalizador.tsx
 - `Telas & App Router (`src/app`)` --references--> `RootLayout()`  [INFERRED]
   CODEBASE_INDEX.md → src/app/layout.tsx
 - `Componentes UI & Contexto (`src/components`)` --references--> `handleToggleIvaNaBase()`  [INFERRED]
@@ -99,6 +97,8 @@
   CODEBASE_INDEX.md → src/components/layout/command-menu.tsx
 - `Componentes UI & Contexto (`src/components`)` --references--> `handleInputKeyDown()`  [INFERRED]
   CODEBASE_INDEX.md → src/components/layout/command-menu.tsx
+- `Componentes UI & Contexto (`src/components`)` --references--> `handleAdicionarFornecedor()`  [INFERRED]
+  CODEBASE_INDEX.md → src/components/modulos/painel-equalizador.tsx
 
 ## Import Cycles
 - None detected.
@@ -201,9 +201,9 @@ Nodes (4): Arquivos-Alvo, Decisões Aprovadas (/grill-me + Ajuste do Usuário + 
 Cohesion: 0.40
 Nodes (4): Arquivos-Alvo, Decisões Aprovadas (/grill-me + /ponytail full), Objetivo, Task Bugfix 02 — Dicionário Único FIELD_META e Rótulos Humanos na UI
 
-### Community 32 - "Task Bugfix 04 — Toggle Monofásico (Art. 472, II) e Redução Setorial no Motor"
-Cohesion: 0.40
-Nodes (4): Arquivos-Alvo, Decisões Aprovadas (/ponytail full), Objetivo, Task Bugfix 04 — Toggle Monofásico (Art. 472, II) e Redução Setorial no Motor
+### Community 32 - "page.tsx"
+Cohesion: 0.26
+Nodes (11): Telas & App Router (`src/app`), ConteudoAbas(), HomePage(), ShellAplicacao(), TelaEntrada(), HeaderGlobal(), PainelParametros(), AuditorProvider() (+3 more)
 
 ### Community 33 - "Task Bugfix 05 — Correção de Overflow no Drawer e Altura do Cockpit Home"
 Cohesion: 0.40
@@ -221,13 +221,13 @@ Nodes (4): Arquivos-Alvo, Decisões Aprovadas (/grill-me + /ponytail full), Obje
 Cohesion: 0.50
 Nodes (3): CHECKPOINT — Correções Críticas e QoL (/ponytail full), Decisões Vigentes, Progresso das Tasks Atômicas
 
-### Community 37 - "Task 02 — Parâmetros Fiscais 2027–2033, 27 UFs e Script `iniciar-auditor.bat`"
-Cohesion: 0.50
-Nodes (3): Critérios de Aceite, Especificação Técnica, Task 02 — Parâmetros Fiscais 2027–2033, 27 UFs e Script `iniciar-auditor.bat`
+### Community 37 - "command-menu.tsx"
+Cohesion: 0.18
+Nodes (12): lucide-react, ANOS_COMANDO, CommandItem, CommandMenu(), handleInputKeyDown(), isEditableElement(), ANOS_ORDENADOS, handleAplicarSessao() (+4 more)
 
-### Community 38 - "Task 03 — Compilador da Base SQLite Oficial da Receita Federal"
-Cohesion: 0.50
-Nodes (3): Critérios de Aceite, Especificação Técnica, Task 03 — Compilador da Base SQLite Oficial da Receita Federal
+### Community 38 - "next"
+Cohesion: 0.20
+Nodes (7): nextConfig, next@latest, next, geistMono, geistSans, metadata, RootLayout()
 
 ### Community 39 - "Task 04 — Módulo de Consulta SQLite Read-Only (`src/lib/receita-db/`)"
 Cohesion: 0.50
@@ -241,53 +241,53 @@ Nodes (3): Critérios de Aceite, Especificação Técnica, Task 05 — Motor Fis
 Cohesion: 0.50
 Nodes (3): Critérios de Aceite, Especificação Técnica, Task 06 — Processamento Excel/CSV: Ingestão De-Para, Planilha Modelo e Exportação Analítica 3 Abas
 
-### Community 46 - "page.tsx"
-Cohesion: 0.26
-Nodes (11): Telas & App Router (`src/app`), ConteudoAbas(), HomePage(), ShellAplicacao(), TelaEntrada(), HeaderGlobal(), PainelParametros(), AuditorProvider() (+3 more)
-
-### Community 47 - "command-menu.tsx"
-Cohesion: 0.18
-Nodes (12): lucide-react, ANOS_COMANDO, CommandItem, CommandMenu(), handleInputKeyDown(), isEditableElement(), ANOS_ORDENADOS, handleAplicarSessao() (+4 more)
-
-### Community 48 - "next"
-Cohesion: 0.20
-Nodes (7): nextConfig, next@latest, next, geistMono, geistSans, metadata, RootLayout()
-
-### Community 49 - "template.ts"
+### Community 42 - "template.ts"
 Cohesion: 0.24
 Nodes (8): exceljs, GET(), runtime, CABECALHOS_MODELO, gerarPlanilhaModeloBuffer(), LinhaExemploModelo, LINHAS_EXEMPLO, valorCelulaDecimal()
 
-### Community 50 - "TelaInicial"
+### Community 43 - "TelaInicial"
 Cohesion: 0.20
 Nodes (4): usePlanilhaUpload(), parseValorMonetario(), TelaInicial(), handleToggleIvaNaBase()
 
-### Community 51 - "MapeamentoColunasExcel"
+### Community 46 - "MapeamentoColunasExcel"
 Cohesion: 0.22
 Nodes (8): DeParaModalProps, ParseResponse, ResultadoInspecaoPlanilha, MapeamentoColunasExcel, Arquivos-Alvo, Decisões Aprovadas (/ponytail full), Objetivo, Task Bugfix 03 — Auto-Map Tipado e 4 Campos Faltantes no De-Para
 
-### Community 52 - "PainelEqualizador"
+### Community 47 - "PainelEqualizador"
 Cohesion: 0.22
 Nodes (4): criarFornecedoresIniciais(), normalizarDecimalPositivo(), PainelEqualizador(), handleAdicionarFornecedor()
 
-### Community 53 - "excel/index.ts"
+### Community 48 - "excel/index.ts"
 Cohesion: 0.61
 Nodes (6): converterLinhasParaInputs(), converterRegistrosParaInputs(), detectarRecolheCbsIbsPorFora(), normalizarPercentualDecimalString(), parseSimNaoOpcional(), sanitizarNumeroDecimalString()
 
-### Community 54 - "useAuditor"
+### Community 49 - "useAuditor"
 Cohesion: 0.52
 Nodes (4): KpiCards(), PainelLote(), UploadMapper(), useAuditor()
 
-### Community 55 - "header-global.tsx"
+### Community 50 - "header-global.tsx"
 Cohesion: 0.29
 Nodes (6): ANOS_FISCAIS, formatarDataCurta(), GUIAS_PRINCIPAIS, MODULOS_EM_BREVE, AbaNavegacao, **1\. Mapa Cirúrgico de Arquivos**
 
-### Community 56 - "inspecionarPlanilha"
+### Community 51 - "inspecionarPlanilha"
 Cohesion: 0.40
 Nodes (5): ArquivoUploadSchema, POST(), runtime, extrairColunasEDados(), inspecionarPlanilha()
 
-### Community 57 - "Task Bugfix 08 — Validação Final, Testes Unitários e Build"
+### Community 52 - "Task Bugfix 04 — Toggle Monofásico (Art. 472, II) e Redução Setorial no Motor"
+Cohesion: 0.40
+Nodes (4): Arquivos-Alvo, Decisões Aprovadas (/ponytail full), Objetivo, Task Bugfix 04 — Toggle Monofásico (Art. 472, II) e Redução Setorial no Motor
+
+### Community 53 - "Task Bugfix 08 — Validação Final, Testes Unitários e Build"
 Cohesion: 0.40
 Nodes (4): Arquivos-Alvo, Decisões Aprovadas (/ponytail full), Objetivo, Task Bugfix 08 — Validação Final, Testes Unitários e Build
+
+### Community 54 - "Task 02 — Parâmetros Fiscais 2027–2033, 27 UFs e Script `iniciar-auditor.bat`"
+Cohesion: 0.50
+Nodes (3): Critérios de Aceite, Especificação Técnica, Task 02 — Parâmetros Fiscais 2027–2033, 27 UFs e Script `iniciar-auditor.bat`
+
+### Community 55 - "Task 03 — Compilador da Base SQLite Oficial da Receita Federal"
+Cohesion: 0.50
+Nodes (3): Critérios de Aceite, Especificação Técnica, Task 03 — Compilador da Base SQLite Oficial da Receita Federal
 
 ## Knowledge Gaps
 - **32 isolated node(s):** `ADR-0003`, `ADR-0003`, `ADR-0003`, `ADR-0003`, `generate-agent-files.js` (+27 more)
@@ -297,7 +297,7 @@ Nodes (4): Arquivos-Alvo, Decisões Aprovadas (/ponytail full), Objetivo, Task B
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Componentes UI & Contexto (`src/components`)` connect `Componentes UI & Contexto (`src/components`)` to `auditoria.ts`, `Receita SQLite & Export API`, `upload-mapper.tsx`, `page.tsx`, `command-menu.tsx`, `TelaInicial`, `PainelEqualizador`, `useAuditor`, `header-global.tsx`?**
+- **Why does `Componentes UI & Contexto (`src/components`)` connect `Componentes UI & Contexto (`src/components`)` to `auditoria.ts`, `page.tsx`, `Receita SQLite & Export API`, `command-menu.tsx`, `upload-mapper.tsx`, `TelaInicial`, `PainelEqualizador`, `useAuditor`, `header-global.tsx`?**
   _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Are the 57 inferred relationships involving `Componentes UI & Contexto (`src/components`)` (e.g. with `DrawerDetalhe()` and `handleAplicarCodigoCatalogo()`) actually correct?**
   _`Componentes UI & Contexto (`src/components`)` has 57 INFERRED edges - model-reasoned connections that need verification._
@@ -305,7 +305,7 @@ _Questions this graph is uniquely positioned to answer:_
   _32 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `auditoria.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.07210031347962383 - nodes in this community are weakly interconnected._
-- **Why does `CODEBASE_INDEX — auditor-tributos-licitacoes` connect `Receita SQLite & Export API` to `auditoria.ts`, `Fiscal Engine & Batch API`, `build-index.mjs`, `Componentes UI & Contexto (`src/components`)`, `page.tsx`?**
+- **Why does `CODEBASE_INDEX — auditor-tributos-licitacoes` connect `Receita SQLite & Export API` to `page.tsx`, `Fiscal Engine & Batch API`, `auditoria.ts`, `build-index.mjs`, `Componentes UI & Contexto (`src/components`)`?**
   _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Are the 29 inferred relationships involving `Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)` (e.g. with `getParametrosAno()` and `getParametrosFiscais()`) actually correct?**
   _`Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)` has 29 INFERRED edges - model-reasoned connections that need verification._
