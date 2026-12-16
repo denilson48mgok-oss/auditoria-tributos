@@ -7,6 +7,7 @@ import { UploadMapper } from "@/components/auditoria/upload-mapper";
 import { KpiCards, type FiltroAlerta } from "@/components/auditoria/kpi-cards";
 import { TabelaAuditoria } from "@/components/auditoria/tabela-auditoria";
 import { DrawerDetalhe } from "@/components/auditoria/drawer-detalhe";
+import { BotaoComoUsar } from "@/components/ui/guia-tela";
 
 export function PainelLote() {
   const {
@@ -56,6 +57,7 @@ export function PainelLote() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <BotaoComoUsar tela="lote" />
           <button
             type="button"
             role="switch"

@@ -33,3 +33,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   3. **Validar (`qa-runner`):** delegue `npm run test`, `npm run build` e `npm run map` ao subagente `qa-runner` para manter logs fora da janela principal.
   4. **Revisar (`fiscal-reviewer`):** delegue a auditoria do `git diff` ao subagente `fiscal-reviewer` antes de encerrar a task.
 - **Micro-tasks (< 20 linhas em 1 arquivo já conhecido):** pule `scout` e `fiscal-reviewer`; edite direto e valide teste/build.
+- **Linguagem à Prova de Leigo (Obrigatório em UI):** Escrever títulos, subtítulos, badges e ações em português prático de balcão (responder *"o que é isso?"* e *"o que faço agora?"*). Termos jurídicos/técnicos (acórdãos, artigos, `%MAT`, `cClassTrib`, `Tabela B.1`) ficam em badges secundários, notas técnicas copiáveis ou dentro de `<DicaCampo />` / `<BotaoComoUsar />`. Toda nova tela deve incluir `<BotaoComoUsar />` no topo.

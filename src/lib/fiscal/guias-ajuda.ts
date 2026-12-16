@@ -1,0 +1,202 @@
+export type TelaAjudaId =
+  | "reequilibrio"
+  | "lote"
+  | "consulta"
+  | "equalizador"
+  | "simulador";
+
+export interface TermoDicionario {
+  termo: string;
+  traducao: string;
+}
+
+export interface GuiaTelaConteudo {
+  titulo: string;
+  paraQueServe: string;
+  oQueTerEmMaos: readonly [string, string, string];
+  passoAPasso: readonly [string, string, string];
+  dicionario: readonly TermoDicionario[];
+}
+
+export const GUIAS_AJUDA: Record<TelaAjudaId, GuiaTelaConteudo> = {
+  reequilibrio: {
+    titulo: "Reequilíbrio de Contratos Terceirizados",
+    paraQueServe:
+      "Mostra na hora se um contrato contínuo com mão de obra (limpeza, vigilância, apoio ou manutenção) deve baratear, subir ou ficar igual em 2027, gerando o texto pronto do despacho.",
+    oQueTerEmMaos: [
+      "Valor mensal atual do contrato e quantos meses ainda rodam em 2027.",
+      "Regime tributário da empresa (aba Tributos da planilha: 3,65% Presumido ou 9,25% Real, ou nota fiscal/CNPJ).",
+      "Planilha de custos (Módulos 1 a 6) ou apenas o tipo de serviço mais parecido.",
+    ],
+    passoAPasso: [
+      "Escolha o regime tributário atual da empresa contratada (Passo 1).",
+      "Informe o valor mensal pago hoje e os meses restantes em 2027 (Passo 2).",
+      "Selecione o perfil de materiais ou cole a planilha do Excel e copie a Nota Técnica pronta.",
+    ],
+    dicionario: [
+      {
+        termo: "Lucro Presumido (3,65%) vs. Lucro Real (9,25%)",
+        traducao:
+          "Define quanto a empresa paga de PIS/Cofins hoje; só quem está no Lucro Real abate créditos nas compras.",
+      },
+      {
+        termo: "Simples Nacional (DAS) vs. Simples Híbrido",
+        traducao:
+          "No DAS a empresa paga guia única (sem direito a reajuste em 2027); no Híbrido ela escolheu pagar o imposto novo por fora.",
+      },
+      {
+        termo: "Ponto de virada de materiais",
+        traducao:
+          "Percentual de produtos/insumos onde o desconto de imposto nas compras empata com o aumento sobre os salários.",
+      },
+      {
+        termo: "Cenário A vs. Cenário B (ISS)",
+        traducao:
+          "Cenário A deixa o novo imposto fora da base do ISS (mais seguro ao órgão); Cenário B inclui na base.",
+      },
+    ],
+  },
+  lote: {
+    titulo: "Auditoria de Planilhas em Lote",
+    paraQueServe:
+      "Confere de uma vez todos os itens de uma planilha Excel de licitação para 2027, apontando divergências de preço, redutor esquecido ou código fiscal incorreto.",
+    oQueTerEmMaos: [
+      "Planilha .xlsx com código NCM/NBS e preços propostos ou de referência.",
+      "Estado (UF) de entrega/execução e ano fiscal selecionado no topo da tela.",
+      "Regime tributário dos fornecedores (Regime Regular ou Simples Nacional).",
+    ],
+    passoAPasso: [
+      "Arraste ou selecione a planilha Excel na área de envio (ou baixe o modelo padrão).",
+      "Confirme o mapeamento das colunas (De/Para) caso o sistema peça algum ajuste.",
+      "Filtre os itens com alerta nos cards de resumo, ajuste detalhes no painel lateral e exporte o relatório.",
+    ],
+    dicionario: [
+      {
+        termo: "NCM / NBS",
+        traducao:
+          "Código oficial que identifica se o item é mercadoria (NCM) ou serviço (NBS) e define alíquotas e reduções.",
+      },
+      {
+        termo: "Redutor de compras públicas",
+        traducao:
+          "Desconto legal aplicado nas vendas para órgãos públicos, reduzindo a alíquota de CBS e IBS.",
+      },
+      {
+        termo: "Expurgo dos impostos antigos",
+        traducao:
+          "Retirada de PIS, Cofins, ICMS ou ISS antigos do preço de 2026 antes de calcular o preço de 2027.",
+      },
+      {
+        termo: "IVA na base",
+        traducao:
+          "Alterna se CBS e IBS entram ou não na conta do ICMS/ISS durante a transição tributária.",
+      },
+    ],
+  },
+  consulta: {
+    titulo: "Consulta Rápida de Pregão",
+    paraQueServe:
+      "Serve para o pregoeiro conferir um lance ao vivo durante a sessão ou descobrir o preço máximo aceitável, já gerando uma justificativa pronta para colar no chat.",
+    oQueTerEmMaos: [
+      "Código NCM/NBS ou o nome do produto/serviço licitado.",
+      "Valor do lance enviado pelo fornecedor (ou valor de referência do edital).",
+      "Regime tributário declarado pela empresa na proposta.",
+    ],
+    passoAPasso: [
+      "Escolha entre Conferir Proposta (validar um lance) ou Descobrir Teto (calcular o limite).",
+      "Busque o item no catálogo, digite o valor e marque o regime do licitante.",
+      "Leia o veredito imediato ao lado e clique para copiar o texto pronto para o chat do pregão.",
+    ],
+    dicionario: [
+      {
+        termo: "Conferir Proposta vs. Descobrir Teto",
+        traducao:
+          "Conferir avalia se o lance está dentro da regra; Descobrir Teto calcula o maior preço aceito a partir do valor líquido.",
+      },
+      {
+        termo: "CBS e IBS",
+        traducao:
+          "Os dois impostos novos sobre consumo (federal e estadual/municipal) que substituem PIS, Cofins, ICMS e ISS.",
+      },
+      {
+        termo: "Simples por dentro (DAS)",
+        traducao:
+          "Empresa do Simples paga guia única embutida no preço e não recebe destaque separado de CBS/IBS.",
+      },
+      {
+        termo: "Monofásico",
+        traducao:
+          "Item cuja tributação foi concentrada na fábrica ou importador (como combustíveis), com tratamento próprio no pregão.",
+      },
+    ],
+  },
+  equalizador: {
+    titulo: "Comparador de Propostas — Regular vs. Simples",
+    paraQueServe:
+      "Coloca lado a lado de 2 a 4 licitantes de regimes diferentes (Regime Regular e Simples Nacional) para mostrar qual proposta custa menos de verdade para o órgão.",
+    oQueTerEmMaos: [
+      "Código NCM/NBS ou descrição do item disputado.",
+      "Preço final ofertado por cada empresa participante.",
+      "Regime tributário de cada licitante (Regular, Simples DAS ou Simples Híbrido).",
+    ],
+    passoAPasso: [
+      "Selecione o item e o tipo (mercadoria ou serviço) no topo da tela.",
+      "Preencha os dados e preços de 2 a 4 propostas concorrentes.",
+      "Clique em Comparar para ver o ranking pelo custo efetivo real e copie o texto para a ata.",
+    ],
+    dicionario: [
+      {
+        termo: "Custo efetivo real",
+        traducao:
+          "Quanto o órgão realmente desembolsa ou compara após equalizar tributos que incidem de forma distinta entre regimes.",
+      },
+      {
+        termo: "Desempate fiscal",
+        traducao:
+          "Comparação justa entre quem cobra CBS/IBS com redutor público e quem recolhe imposto unificado no Simples.",
+      },
+      {
+        termo: "Simples DAS vs. Regime Regular",
+        traducao:
+          "DAS recolhe imposto único sem crédito padrão; Regime Regular apura CBS e IBS com alíquota reduzida para governo.",
+      },
+    ],
+  },
+  simulador: {
+    titulo: "Simulador Completo de Preço",
+    paraQueServe:
+      "Faz a conta detalhada de um único item de 2026 até 2033, exibindo cada imposto linha por linha e permitindo testar classificações fiscais e cenários.",
+    oQueTerEmMaos: [
+      "Código NCM/NBS do produto ou serviço.",
+      "Valor líquido desejado ou preço final proposto pelo fornecedor.",
+      "Alíquotas atuais de ICMS ou ISS caso precise ajustar fora do padrão da UF.",
+    ],
+    passoAPasso: [
+      "Busque o item (bem ou serviço) e escolha a classificação tributária aplicável.",
+      "Informe se parte do Valor Líquido ou do Preço Final e defina o regime da empresa.",
+      "Confira o detalhamento de CBS/IBS, compare Cenário A e B e copie a memória de cálculo.",
+    ],
+    dicionario: [
+      {
+        termo: "Valor Líquido vs. Preço Final",
+        traducao:
+          "Valor Líquido é o preço sem os tributos; Preço Final é o valor total pago na nota/proposta.",
+      },
+      {
+        termo: "Classificação Fiscal",
+        traducao:
+          "Enquadramento oficial da Receita que define se o item tem alíquota cheia, reduzida ou isenta.",
+      },
+      {
+        termo: "Redução Setorial",
+        traducao:
+          "Percentual de desconto na alíquota previsto em lei para setores específicos (ex.: saúde, educação, alimentos).",
+      },
+      {
+        termo: "Memória de Cálculo",
+        traducao:
+          "Passo a passo auditável de cada conta, pronto para anexar ao processo ou parecer técnico.",
+      },
+    ],
+  },
+};
