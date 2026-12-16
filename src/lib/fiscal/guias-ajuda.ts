@@ -164,39 +164,39 @@ export const GUIAS_AJUDA: Record<TelaAjudaId, GuiaTelaConteudo> = {
     ],
   },
   simulador: {
-    titulo: "Simulador Completo de Preço",
+    titulo: "Simulador Completo de Preço (2027)",
     paraQueServe:
-      "Faz a conta detalhada de um único item de 2026 até 2033, exibindo cada imposto linha por linha e permitindo testar classificações fiscais e cenários.",
+      "Monta o preço justo de um produto ou serviço já com o desconto de 39,7% para compras públicas — ou abre o valor de uma proposta para mostrar os impostos por dentro na hora.",
     oQueTerEmMaos: [
-      "Código NCM/NBS do produto ou serviço.",
-      "Valor líquido desejado ou preço final proposto pelo fornecedor.",
-      "Alíquotas atuais de ICMS ou ISS caso precise ajustar fora do padrão da UF.",
+      "Código NCM/NBS ou nome do produto ou serviço.",
+      "Preço base (sem impostos) ou preço final (com impostos) da proposta.",
+      "Regime da empresa fornecedora (Regime Regular/Simples Híbrido ou Simples DAS/MEI).",
     ],
     passoAPasso: [
-      "Busque o item (bem ou serviço) e escolha a classificação tributária aplicável.",
-      "Informe se parte do Valor Líquido ou do Preço Final e defina o regime da empresa.",
-      "Confira o detalhamento de CBS/IBS, compare Cenário A e B e copie a memória de cálculo.",
+      "Escolha Produto ou Serviço e busque pelo código ou nome para carregar o enquadramento fiscal.",
+      "Diga se tem o preço base ou o preço final, digite o valor e marque o regime da empresa.",
+      "Se necessário, abra as gavetas opcionais para frete, desconto, IPI, alíquota diferente ou confronto — depois copie o parecer pronto para o SEI.",
     ],
     dicionario: [
       {
-        termo: "Valor Líquido vs. Preço Final",
+        termo: "Imposto por dentro",
         traducao:
-          "Valor Líquido é o preço sem os tributos; Preço Final é o valor total pago na nota/proposta.",
+          "Imposto que entra na própria base de cálculo (ex.: 18% por dentro equivale a 21,95% sobre o preço líquido, ou Base ÷ 0,82).",
       },
       {
-        termo: "Classificação Fiscal",
+        termo: "Preço base vs. Preço final",
         traducao:
-          "Enquadramento oficial da Receita que define se o item tem alíquota cheia, reduzida ou isenta.",
+          "Preço base é o valor sem impostos; Preço final é o total da nota ou proposta já com todos os tributos.",
       },
       {
         termo: "Redução Setorial",
         traducao:
-          "Percentual de desconto na alíquota previsto em lei para setores específicos (ex.: saúde, educação, alimentos).",
+          "Desconto extra na alíquota previsto em lei para setores específicos (ex.: saúde, educação, alimentos).",
       },
       {
         termo: "Memória de Cálculo",
         traducao:
-          "Passo a passo auditável de cada conta, pronto para anexar ao processo ou parecer técnico.",
+          "Passo a passo auditável de cada conta, pronto para colar no SEI, ETP ou parecer técnico.",
       },
     ],
   },
