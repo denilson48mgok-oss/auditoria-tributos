@@ -42,3 +42,5 @@ Desktop.ini
 
 # Local Agent Plugins
 /.agents/
+
+graphify-out/
