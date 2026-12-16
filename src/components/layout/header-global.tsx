@@ -18,7 +18,6 @@ const GUIAS_PRINCIPAIS: Array<{ id: AbaNavegacao; rotulo: string; atalho: string
 ];
 
 const MODULOS_EM_BREVE = [
-  "Reequilíbrio IN 05/2017 · TCU",
   "Pesquisa 2026 → 2027",
   "BDI Obras",
 ];
@@ -218,7 +217,9 @@ export function HeaderGlobal() {
               aria-expanded={popoverModulosAberto}
               aria-haspopup="menu"
               className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
-                abaAtiva === "equalizador" || popoverModulosAberto
+                abaAtiva === "equalizador" ||
+                abaAtiva === "reequilibrio" ||
+                popoverModulosAberto
                   ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.10] dark:text-zinc-50"
                   : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
               }`}
@@ -272,6 +273,25 @@ export function HeaderGlobal() {
               >
                 <span>Equalizador de Propostas</span>
                 {abaAtiva === "equalizador" && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setAbaAtiva("reequilibrio");
+                  setPopoverModulosAberto(false);
+                }}
+                className={`mt-0.5 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors duration-150 ${
+                  abaAtiva === "reequilibrio"
+                    ? "bg-blue-500/12 font-medium text-blue-700 dark:text-blue-400"
+                    : "text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-[#18181B]"
+                }`}
+              >
+                <span>Reequilíbrio IN 05/2017 · TCU</span>
+                {abaAtiva === "reequilibrio" && (
                   <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                 )}
               </button>

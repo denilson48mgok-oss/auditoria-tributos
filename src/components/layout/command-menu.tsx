@@ -10,6 +10,7 @@ import {
   Home,
   Moon,
   Power,
+  Scale,
   Search,
   Settings,
   SlidersHorizontal,
@@ -135,6 +136,7 @@ export function CommandMenu() {
           consulta: "consulta-ncm-search",
           simulador: "simulador-ncm-search",
           equalizador: "eq-ncm",
+          reequilibrio: "reequilibrio-valor-input",
           parametros: "parametros-uf-search",
         };
         const targetInput = document.getElementById(searchIds[abaAtiva]);
@@ -244,6 +246,17 @@ export function CommandMenu() {
         icon: <Calculator className="h-3.5 w-3.5" />,
         onSelect: () => {
           setAbaAtiva("simulador");
+          setCommandMenuAberto(false);
+        },
+      },
+      {
+        id: "nav-reequilibrio",
+        grupo: "Navegação",
+        titulo: "Ir para Reequilíbrio IN 05/2017 · TCU",
+        subtitulo: "Acórdão 3.290/2026-TCU, scanner IN 05/2017 e despacho SEI",
+        icon: <Scale className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />,
+        onSelect: () => {
+          setAbaAtiva("reequilibrio");
           setCommandMenuAberto(false);
         },
       },
