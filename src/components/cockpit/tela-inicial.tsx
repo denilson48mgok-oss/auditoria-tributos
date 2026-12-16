@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import Decimal from "decimal.js";
 import {
   ArrowRight,
   Database,
@@ -19,10 +18,16 @@ import {
   usePlanilhaUpload,
 } from "@/components/auditoria/upload-mapper";
 import {
-  classificarRegraReceita,
   formatarCodigoCatalogo,
+  BADGES_FISCAIS,
 } from "@/components/ui/fiscal-badge";
+import { BotaoComoUsar, DicaCampo } from "@/components/ui/guia-tela";
 import { auditarItem, resolverParametrosAno } from "@/lib/fiscal";
+import {
+  d,
+  tentarConverterDecimal,
+  ZERO,
+} from "@/lib/fiscal/arredondamento";
 import type {
   ResultadoConsultaReceita,
   TipoOperacao,
@@ -45,24 +50,89 @@ const CHIPS_RADAR: Array<{
   { codigo: "40151200", codigoFormatado: "4015.12.00", rotulo: "Luva" },
 ];
 
-function parseValorMonetario(raw: string): string {
-  const limpo = raw.replace(/[^\d.,]/g, "").trim();
-  if (!limpo) return "0";
-  if (limpo.includes(",")) {
-    const semMilhar = limpo.replace(/\./g, "").replace(",", ".");
-    try {
-      const dec = new Decimal(semMilhar);
-      return dec.isFinite() && dec.gte(0) ? dec.toString() : "0";
-    } catch {
-      return "0";
-    }
+const ATALHOS_RODAPE: Array<{
+  aba: "consulta" | "equalizador" | "pesquisa" | "reequilibrio";
+  rotulo: string;
+}> = [
+  { aba: "consulta", rotulo: "Conferir 1 lance no pregão" },
+  { aba: "equalizador", rotulo: "Comparar fornecedores" },
+  { aba: "pesquisa", rotulo: "Converter pesquisa 2026" },
+  { aba: "reequilibrio", rotulo: "Reequilibrar contrato" },
+];
+
+function traduzirBadgeRadar(regra?: ResultadoConsultaReceita): {
+  rotulo: string;
+  classe: string;
+} {
+  if (!regra || regra.estado === "PADRAO_SEM_EXCECAO" || regra.opcoes.length === 0) {
+    return {
+      rotulo: "Regra Geral · Desconto de 39,7%",
+      classe: "bg-zinc-500/10 text-zinc-600 border-zinc-500/20 dark:text-zinc-400",
+    };
   }
+  if (regra.estado === "MULTIPLAS_REGRAS") {
+    return {
+      rotulo: "Mais de 1 regra · Escolher",
+      classe: BADGES_FISCAIS.REVISAO_MANUAL_NCM.classe,
+    };
+  }
+  const op = regra.opcoes[0];
+  if (op.aliquotaUniformeMonofasica) {
+    return {
+      rotulo: "Combustível · Sem desconto de 39,7%",
+      classe: BADGES_FISCAIS.DIVERGENCIA_BASE.classe,
+    };
+  }
+  let redCbs = ZERO;
   try {
-    const dec = new Decimal(limpo);
-    return dec.isFinite() && dec.gte(0) ? dec.toString() : "0";
+    redCbs = d(op.reducaoCbsPct || "0");
   } catch {
+    redCbs = ZERO;
+  }
+  const anexoLower = (op.anexo ?? "").toLowerCase();
+  const descLower = `${op.descricao} ${op.fundamentoLegal}`.toLowerCase();
+  if (redCbs.gte(100)) {
+    const isCesta =
+      anexoLower.includes("anexo i ") ||
+      anexoLower === "anexo i" ||
+      descLower.includes("cesta") ||
+      descLower.includes("alimenta");
+    return {
+      rotulo: isCesta
+        ? "Cesta Básica · Isento de CBS/IBS"
+        : "Isento de CBS/IBS · 0%",
+      classe: BADGES_FISCAIS.OK.classe,
+    };
+  }
+  if (redCbs.gt(0)) {
+    const isSaude =
+      descLower.includes("saúde") ||
+      descLower.includes("saude") ||
+      descLower.includes("médic") ||
+      descLower.includes("medic") ||
+      descLower.includes("dispositivo");
+    const redStr = redCbs.isInteger()
+      ? redCbs.toFixed(0)
+      : redCbs.toFixed(1).replace(".", ",");
+    return {
+      rotulo: isSaude
+        ? `Saúde · Redução de ${redStr}%`
+        : `Redução setorial · -${redStr}%`,
+      classe: BADGES_FISCAIS.OK.classe,
+    };
+  }
+  return {
+    rotulo: "Regra Geral · Desconto de 39,7%",
+    classe: "bg-zinc-500/10 text-zinc-600 border-zinc-500/20 dark:text-zinc-400",
+  };
+}
+
+function parseValorMonetario(raw: string): string {
+  const conv = tentarConverterDecimal(raw);
+  if (!conv.presente || !conv.valido || !conv.valor || conv.valor.lt(ZERO)) {
     return "0";
   }
+  return conv.valor.toString();
 }
 
 export function TelaInicial() {
@@ -70,6 +140,7 @@ export function TelaInicial() {
     metadata,
     configSessao,
     atualizarConfigSessao,
+    setAbaAtiva,
     carregarLoteTeste12,
     processandoLote,
     baixarPlanilhaModelo,
@@ -111,23 +182,24 @@ export function TelaInicial() {
   // Parâmetros fiscais dinâmicos do exercício ativo
   const equacaoViva = useMemo(() => {
     const paramsAno = resolverParametrosAno(configSessao);
-    const cbsPct = new Decimal(paramsAno?.cbsReferenciaPct ?? "10.4000");
-    const ibsPct = new Decimal(paramsAno?.ibsUfReferenciaPct ?? "0.0500").plus(
-      paramsAno?.ibsMunReferenciaPct ?? "0.0500"
+    const cbsPct = d(paramsAno?.cbsReferenciaPct ?? "10.4000");
+    const ibsPct = d(paramsAno?.ibsUfReferenciaPct ?? "0.0500").plus(
+      d(paramsAno?.ibsMunReferenciaPct ?? "0.0500")
     );
-    const redutorPct = new Decimal(paramsAno?.redutorComprasGovPct ?? "39.7000");
-    const fatorGov = new Decimal(1).minus(redutorPct.div(100));
-    const efetivoPct = cbsPct.plus(ibsPct).times(fatorGov);
+    const brutoPct = cbsPct.plus(ibsPct);
+    const redutorPct = d(paramsAno?.redutorComprasGovPct ?? "39.7000");
+    const fatorGov = d("1").minus(redutorPct.div(d("100")));
+    const efetivoPct = brutoPct.times(fatorGov);
 
     return {
-      cbsStr: cbsPct.toFixed(2).replace(".", ","),
-      ibsStr: ibsPct.toFixed(2).replace(".", ","),
-      redutorStr: redutorPct.toFixed(2).replace(".", ","),
-      efetivoStr: efetivoPct.toFixed(4).replace(".", ","),
+      brutoStr: brutoPct.toFixed(1).replace(".", ","),
+      bruto2Str: brutoPct.toFixed(2).replace(".", ","),
+      redutorStr: redutorPct.toFixed(1).replace(".", ","),
+      efetivoStr: efetivoPct.toFixed(2).replace(".", ","),
     };
   }, [configSessao]);
 
-  // Cálculo instantâneo via motor real decimal.js (sem network latency)
+  // Cálculo instantâneo via motor real (sem network latency)
   const simulacaoRelampago = useMemo(() => {
     const vLiqStr = parseValorMonetario(valorInput);
 
@@ -160,15 +232,8 @@ export function TelaInicial() {
     );
 
     const gov = comRedutor.cenarioAtivo.demonstrativoGov;
-    const aliqComRed = new Decimal(gov.aliqCbsEfetivaPct || "0")
-      .plus(gov.aliqIbsUfEfetivaPct || "0")
-      .plus(gov.aliqIbsMunEfetivaPct || "0");
-    const aliqSemRed = new Decimal(gov.aliqCbsSemRedutorPct || "0")
-      .plus(gov.aliqIbsUfSemRedutorPct || "0")
-      .plus(gov.aliqIbsMunSemRedutorPct || "0");
-
     const paramsAno = resolverParametrosAno(configSessao);
-    const redutorPct = new Decimal(paramsAno?.redutorComprasGovPct ?? "39.70")
+    const redutorPct = d(paramsAno?.redutorComprasGovPct ?? "39.70")
       .toFixed(1)
       .replace(".", ",");
 
@@ -177,8 +242,6 @@ export function TelaInicial() {
       precoComRedutor: comRedutor.cenarioAtivo.precoTotalAuditado,
       precoSemRedutor: semRedutor.cenarioAtivo.precoTotalAuditado,
       economiaRedutor: gov.economiaRedutorGov,
-      aliqComRedStr: aliqComRed.toFixed(2).replace(".", ","),
-      aliqSemRedStr: aliqSemRed.toFixed(2).replace(".", ","),
       redutorLabel: redutorPct,
     };
   }, [configSessao, tipoTeste, valorInput]);
@@ -261,52 +324,70 @@ export function TelaInicial() {
         className="obs-dot-grid pointer-events-none absolute inset-0"
       />
 
-      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-56px)] max-w-5xl flex-col justify-center gap-3.5 px-6 py-4 lg:gap-4">
-        {/* BLOCO 1 — Cabeçalho Compacto + Faixa Tributária Viva */}
+      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-56px)] max-w-5xl flex-col justify-center gap-3 px-6 py-3 lg:gap-3.5">
+        {/* BLOCO 1 — Cabeçalho Acolhedor + Faixa de Parâmetros Traduzida */}
         <section className="space-y-2.5">
-          <div className="space-y-1">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
-              LC 214/2025 · RES. SENADO 61/2026 · EXERCÍCIO{" "}
-              <span className="tabular-nums">{configSessao.anoFiscal}</span>
-            </p>
-            <h1 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-zinc-50 sm:text-3xl">
-              Auditoria Tributária de Licitações
-            </h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-zinc-50 sm:text-[26px]">
+                Auditoria Tributária de Licitações
+              </h1>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm">
+                Confira planilhas de fornecedores, descubra preços justos com o
+                desconto público de {equacaoViva.redutorStr}% e gere textos
+                prontos para o processo.
+              </p>
+            </div>
+            <div className="shrink-0 pt-0.5">
+              <BotaoComoUsar tela="inicio" />
+            </div>
           </div>
 
-          {/* Live Fiscal Ticker */}
+          {/* Faixa de Parâmetros Traduzida */}
           <div
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-900/[0.08] bg-white px-4 py-2.5 obs-hairline transition-colors duration-150 dark:border-white/[0.08] dark:bg-[#111113] ${
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-900/[0.08] bg-white px-4 py-2 obs-hairline transition-colors duration-150 dark:border-white/[0.08] dark:bg-[#111113] ${
               tickerFlash ? "animate-ticker-flash" : ""
             }`}
           >
-            <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums text-zinc-700 dark:text-zinc-300">
-              <span>CBS {equacaoViva.cbsStr}%</span>
-              <span className="text-zinc-500">+</span>
-              <span>IBS {equacaoViva.ibsStr}%</span>
-              <span className="text-zinc-500">→</span>
-              <span>Redutor Gov. -{equacaoViva.redutorStr}%</span>
-              <span className="text-zinc-500">=</span>
-              <span className="inline-flex items-center rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-blue-700 dark:text-blue-300">
-                {equacaoViva.efetivoStr}% efetivo
+            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
+              <span className="font-medium text-zinc-600 dark:text-zinc-400">
+                Regra{" "}
+                <span className="font-mono tabular-nums">
+                  {configSessao.anoFiscal}
+                </span>{" "}
+                ({configSessao.uf}):
               </span>
+              <span className="inline-flex items-center rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-blue-700 dark:text-blue-300">
+                Imposto Público: {equacaoViva.efetivoStr}%
+              </span>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                (<span className="font-mono tabular-nums">{equacaoViva.brutoStr}%</span> menos{" "}
+                <span className="font-mono tabular-nums">{equacaoViva.redutorStr}%</span> de
+                desconto gov.)
+              </span>
+              <DicaCampo
+                texto={`Em compras públicas (Art. 472, LC 214/2025), a alíquota de ${equacaoViva.bruto2Str}% (CBS+IBS) cai ${equacaoViva.redutorStr}% e vira ${equacaoViva.efetivoStr}% efetivos.`}
+              />
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                {configSessao.ivaNaBaseIcmsIss
-                  ? "Cenário B: IVA na base"
-                  : "Cenário A: Conservador"}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                Cálculo do ICMS/ISS:{" "}
+                <strong className="font-medium text-zinc-800 dark:text-zinc-200">
+                  {configSessao.ivaNaBaseIcmsIss
+                    ? "Cenário B (IVA na base)"
+                    : "Cenário A (Mais seguro)"}
+                </strong>
               </span>
               <button
                 type="button"
                 role="switch"
                 aria-checked={configSessao.ivaNaBaseIcmsIss}
-                aria-label="Alternar IVA na base ICMS/ISS"
+                aria-label="Alternar IVA na base do ICMS/ISS"
                 onClick={handleToggleIvaNaBase}
                 className="inline-flex items-center gap-2 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-800 transition-colors duration-150 hover:border-blue-500/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:border-blue-500/40"
               >
-                <span>IVA na base ICMS/ISS</span>
+                <span>IVA na base</span>
                 <span
                   className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors duration-150 ${
                     configSessao.ivaNaBaseIcmsIss
@@ -323,6 +404,7 @@ export function TelaInicial() {
                   />
                 </span>
               </button>
+              <DicaCampo texto="Define se o novo imposto entra na base do ICMS/ISS. Na dúvida, mantenha desligado (Cenário A — mais seguro para o órgão)." />
             </div>
           </div>
         </section>
@@ -335,7 +417,7 @@ export function TelaInicial() {
           }}
           onDragLeave={() => setArrastando(false)}
           onDrop={handleDrop}
-          className={`relative rounded-2xl border px-6 py-5 text-center obs-hairline transition-all duration-150 sm:px-8 sm:py-6 ${
+          className={`relative rounded-2xl border px-6 py-4 text-center obs-hairline transition-all duration-150 sm:px-8 sm:py-5 ${
             arrastando
               ? "scale-[1.005] border-solid border-blue-400 bg-blue-500/[0.06]"
               : "border-dashed border-zinc-900/[0.16] bg-white hover:border-blue-500/40 dark:border-white/[0.15] dark:bg-[#111113] dark:hover:border-blue-500/40"
@@ -349,30 +431,29 @@ export function TelaInicial() {
             className="hidden"
           />
 
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400">
+          <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400">
             {arrastando ? (
-              <Upload className="h-5 w-5" />
+              <Upload className="h-4 w-4" />
             ) : (
-              <FileSpreadsheet className="h-5 w-5" />
+              <FileSpreadsheet className="h-4 w-4" />
             )}
           </div>
 
-          <h2 className="mt-2.5 text-base font-medium tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-lg">
+          <h2 className="mt-2 text-base font-medium tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-lg">
             {carregandoParse
-              ? "Interpretando colunas da planilha..."
+              ? "Lendo colunas da planilha..."
               : arrastando
-                ? "Solte o arquivo para iniciar a auditoria imediata"
-                : "Arraste a planilha da proposta para auditar"}
+                ? "Solte o arquivo para conferir os preços"
+                : "Auditar planilha de proposta (Excel ou CSV)"}
           </h2>
 
           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Aceita <span className="font-mono">.xlsx</span> e{" "}
-            <span className="font-mono">.csv</span> · Processamento 100% local via
-            motor <span className="font-mono">decimal.js</span> + base SQLite RFB
+            Arraste o arquivo do fornecedor aqui. Tudo funciona no seu
+            computador, sem enviar dados para fora.
           </p>
 
           {/* Barra de Ações (3 níveis) */}
-          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -380,7 +461,7 @@ export function TelaInicial() {
               className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
             >
               <Upload className="h-3.5 w-3.5" />
-              <span>Selecionar arquivo</span>
+              <span>Selecionar planilha</span>
             </button>
 
             <button
@@ -392,18 +473,16 @@ export function TelaInicial() {
               <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
               <span>
                 {processandoLote
-                  ? "Auditando 12 cenários..."
-                  : "Carregar lote de teste (12 cenários)"}
+                  ? "Auditando 12 itens..."
+                  : "Testar com exemplo pronto (12 itens)"}
               </span>
             </button>
-          </div>
 
-          <div className="mt-2">
             <button
               type="button"
               onClick={() => void baixarPlanilhaModelo()}
               disabled={baixandoTemplate}
-              className="text-xs text-zinc-500 underline-offset-4 transition-colors duration-150 hover:text-blue-600 hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:hover:text-blue-400"
+              className="px-1.5 text-xs text-zinc-500 underline-offset-4 transition-colors duration-150 hover:text-blue-600 hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:hover:text-blue-400"
             >
               {baixandoTemplate
                 ? "Gerando planilha modelo..."
@@ -412,21 +491,21 @@ export function TelaInicial() {
           </div>
 
           {(erroUpload || erroLote) && !dadosParse && (
-            <p className="mt-3 text-xs text-rose-600 dark:text-rose-400">
+            <p className="mt-2.5 text-xs text-rose-600 dark:text-rose-400">
               {erroUpload || erroLote}
             </p>
           )}
         </section>
 
         {/* BLOCO 3 — Linha Bento Inferior (2 Micro-Widgets Vivos) */}
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {/* Card Esquerdo — Teste Relâmpago */}
+        <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          {/* Card Esquerdo — Simulação Rápida */}
           <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-zinc-900/[0.08] bg-white p-4 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                <h3 className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                  Teste Relâmpago
+                <h3 className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                  Simulação Rápida (10 segundos)
                 </h3>
               </div>
               <button
@@ -435,7 +514,7 @@ export function TelaInicial() {
                   abrirNoSimulador({
                     valorLiquidoBase: simulacaoRelampago.vLiqStr,
                     tipoOperacao: tipoTeste,
-                    descricao: "Item do Teste Relâmpago",
+                    descricao: "Item da Simulação Rápida",
                   })
                 }
                 className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition-colors duration-150 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:text-zinc-400 dark:hover:text-blue-400"
@@ -446,60 +525,68 @@ export function TelaInicial() {
             </div>
 
             {/* Controle Compacto */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative min-w-[160px] flex-1">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-zinc-500">
-                  R$
-                </span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  aria-label="Valor líquido para teste relâmpago"
-                  value={valorInput}
-                  onChange={(e) => setValorInput(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 py-2 pl-9 pr-3 font-mono text-base font-medium tabular-nums text-zinc-950 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
-                />
-              </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="cockpit-simulacao-valor"
+                className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
+              >
+                Preço base sem impostos (R$)
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative min-w-[140px] flex-1">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-zinc-500">
+                    R$
+                  </span>
+                  <input
+                    id="cockpit-simulacao-valor"
+                    type="text"
+                    inputMode="decimal"
+                    value={valorInput}
+                    onChange={(e) => setValorInput(e.target.value)}
+                    className="w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 py-1.5 pl-9 pr-3 font-mono text-sm font-medium tabular-nums text-zinc-950 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
+                  />
+                </div>
 
-              <div className="flex rounded-lg border border-zinc-900/[0.08] bg-zinc-100 p-0.5 dark:border-white/[0.08] dark:bg-[#18181B]">
-                <button
-                  type="button"
-                  onClick={() => setTipoTeste("BEM")}
-                  className={`rounded-md px-2.5 py-1.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ${
-                    tipoTeste === "BEM"
-                      ? "bg-blue-600/15 text-blue-700 shadow-xs dark:bg-blue-500/15 dark:text-blue-300"
-                      : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-                  }`}
-                >
-                  Mercadoria {configSessao.icmsPct.replace(".", ",")}%
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTipoTeste("SERVICO")}
-                  className={`rounded-md px-2.5 py-1.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ${
-                    tipoTeste === "SERVICO"
-                      ? "bg-blue-600/15 text-blue-700 shadow-xs dark:bg-blue-500/15 dark:text-blue-300"
-                      : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-                  }`}
-                >
-                  Serviço {configSessao.issPct.replace(".", ",")}%
-                </button>
+                <div className="flex rounded-lg border border-zinc-900/[0.08] bg-zinc-100 p-0.5 dark:border-white/[0.08] dark:bg-[#18181B]">
+                  <button
+                    type="button"
+                    onClick={() => setTipoTeste("BEM")}
+                    className={`rounded-md px-2 py-1 text-[11px] font-medium tabular-nums transition-colors duration-150 ${
+                      tipoTeste === "BEM"
+                        ? "bg-blue-600/15 text-blue-700 shadow-xs dark:bg-blue-500/15 dark:text-blue-300"
+                        : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                    }`}
+                  >
+                    Produto (ICMS {configSessao.icmsPct.replace(".", ",")}%)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTipoTeste("SERVICO")}
+                    className={`rounded-md px-2 py-1 text-[11px] font-medium tabular-nums transition-colors duration-150 ${
+                      tipoTeste === "SERVICO"
+                        ? "bg-blue-600/15 text-blue-700 shadow-xs dark:bg-blue-500/15 dark:text-blue-300"
+                        : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                    }`}
+                  >
+                    Serviço (ISS {configSessao.issPct.replace(".", ",")}%)
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Saída Instantânea */}
-            <div className="grid grid-cols-2 gap-3 pt-0.5 font-mono tabular-nums">
-              <div className="rounded-lg border border-zinc-900/[0.06] bg-zinc-50 px-3 py-2 dark:border-white/[0.06] dark:bg-[#18181B]/70">
-                <p className="text-[11px] text-zinc-500">
-                  Com redutor ({simulacaoRelampago.aliqComRedStr}%)
+            <div className="grid grid-cols-2 gap-2.5 font-mono tabular-nums">
+              <div className="rounded-lg border border-blue-500/20 bg-blue-500/[0.05] px-3 py-2 dark:border-blue-500/20 dark:bg-blue-500/[0.06]">
+                <p className="font-sans text-[11px] text-zinc-600 dark:text-zinc-300">
+                  Para o Governo (desconto {simulacaoRelampago.redutorLabel}%)
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                <p className="mt-0.5 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
                   {formatarMoedaBRL(simulacaoRelampago.precoComRedutor)}
                 </p>
               </div>
               <div className="rounded-lg border border-zinc-900/[0.06] bg-zinc-50 px-3 py-2 dark:border-white/[0.06] dark:bg-[#18181B]/70">
-                <p className="text-[11px] text-zinc-500">
-                  Sem redutor ({simulacaoRelampago.aliqSemRedStr}%)
+                <p className="font-sans text-[11px] text-zinc-500">
+                  Mercado Privado (sem desconto)
                 </p>
                 <p className="mt-0.5 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                   {formatarMoedaBRL(simulacaoRelampago.precoSemRedutor)}
@@ -507,26 +594,26 @@ export function TelaInicial() {
               </div>
             </div>
 
-            {/* Economia financeira positiva: preservada em verde semântico */}
-            <div className="flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/[0.08] px-3 py-1.5 font-mono text-xs tabular-nums text-emerald-700 dark:text-emerald-400">
-              <span>Economia do redutor ({simulacaoRelampago.redutorLabel}%)</span>
-              <span className="font-semibold">
-                - {formatarMoedaBRL(simulacaoRelampago.economiaRedutor)}
+            {/* Economia financeira positiva */}
+            <div className="flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/[0.08] px-3 py-1.5 text-xs text-emerald-700 dark:text-emerald-400">
+              <span>Economia para o órgão</span>
+              <span className="font-mono font-semibold tabular-nums">
+                {formatarMoedaBRL(simulacaoRelampago.economiaRedutor)}
               </span>
             </div>
           </div>
 
-          {/* Card Direito — Radar NCM / NBS */}
+          {/* Card Direito — Consultar Produto ou Serviço (NCM / NBS) */}
           <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-zinc-900/[0.08] bg-white p-4 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Database className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
-                <h3 className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                  Radar NCM / NBS
+                <h3 className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                  Consultar Produto ou Serviço (NCM / NBS)
                 </h3>
               </div>
               <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                {totalRegrasLocais} regras locais
+                {totalRegrasLocais} regras offline
               </span>
             </div>
 
@@ -537,9 +624,9 @@ export function TelaInicial() {
                 type="text"
                 value={buscaRadar}
                 onChange={(e) => setBuscaRadar(e.target.value)}
-                placeholder="Buscar NCM ou produto... (ex: 1006, diesel, luva)"
-                aria-label="Buscar NCM ou produto no SQLite da Receita"
-                className="w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 py-2 pl-9 pr-14 text-sm text-zinc-950 placeholder:text-zinc-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                placeholder="Digite o nome ou código (ex.: arroz, diesel, luva, limpeza)..."
+                aria-label="Consultar produto ou serviço pelo nome ou código NCM ou NBS"
+                className="w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 py-1.5 pl-9 pr-14 text-sm text-zinc-950 placeholder:text-zinc-500 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
               />
               {buscaRadar ? (
                 <button
@@ -559,8 +646,8 @@ export function TelaInicial() {
             {buscaRadar.trim().length < 2 ? (
               <div className="flex flex-1 flex-col justify-between gap-2.5">
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Consulta direta ao SQLite oficial da Receita Federal. Teste um
-                  código frequente:
+                  Veja se o item tem isenção, redução ou é combustível (tabela
+                  oficial da Receita).
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {CHIPS_RADAR.map((chip) => (
@@ -584,7 +671,7 @@ export function TelaInicial() {
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}
-                    className="h-9 animate-pulse rounded-lg bg-zinc-100 dark:bg-[#18181B]"
+                    className="h-8 animate-pulse rounded-lg bg-zinc-100 dark:bg-[#18181B]"
                   />
                 ))}
               </div>
@@ -595,13 +682,7 @@ export function TelaInicial() {
             ) : (
               <ul className="divide-y divide-zinc-900/[0.06] dark:divide-white/[0.06]">
                 {resultadosRadar.map((item) => {
-                  const badge = item.regra
-                    ? classificarRegraReceita(item.regra)
-                    : {
-                        rotulo: "Padrão",
-                        classe:
-                          "bg-zinc-500/10 text-zinc-500 border-zinc-500/20",
-                      };
+                  const badge = traduzirBadgeRadar(item.regra);
                   return (
                     <li key={`${item.tipo}-${item.codigo}`}>
                       <button
@@ -613,9 +694,9 @@ export function TelaInicial() {
                             descricao: item.descricao,
                           })
                         }
-                        className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:hover:bg-[#18181B]"
+                        className="flex w-full items-center justify-between gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors duration-150 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:hover:bg-[#18181B]"
                       >
-                        <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="flex min-w-0 items-center gap-2">
                           <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-zinc-900 dark:text-zinc-200">
                             {formatarCodigoCatalogo(item.codigo, item.tipo)}
                           </span>
@@ -624,7 +705,7 @@ export function TelaInicial() {
                           </span>
                         </div>
                         <span
-                          className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums ${badge.classe}`}
+                          className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${badge.classe}`}
                         >
                           {badge.rotulo}
                         </span>
@@ -636,6 +717,25 @@ export function TelaInicial() {
             )}
           </div>
         </section>
+
+        {/* BLOCO 4 — Barra Ultra-Compacta de Atalhos no Rodapé */}
+        <nav
+          aria-label="Atalhos rápidos para ferramentas"
+          className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-xs text-zinc-500 dark:text-zinc-400"
+        >
+          <span>Ou ir direto para:</span>
+          {ATALHOS_RODAPE.map((item) => (
+            <button
+              key={item.aba}
+              type="button"
+              onClick={() => setAbaAtiva(item.aba)}
+              className="inline-flex items-center gap-1 rounded-full border border-zinc-900/[0.08] bg-white px-3 py-1 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-blue-500/40 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400"
+            >
+              <span>{item.rotulo}</span>
+              <ArrowRight className="h-3 w-3 opacity-60" />
+            </button>
+          ))}
+        </nav>
       </div>
 
       {dadosParse && arquivoSelecionado && (

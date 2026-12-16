@@ -1,4 +1,5 @@
 export type TelaAjudaId =
+  | "inicio"
   | "reequilibrio"
   | "lote"
   | "consulta"
@@ -20,6 +21,38 @@ export interface GuiaTelaConteudo {
 }
 
 export const GUIAS_AJUDA: Record<TelaAjudaId, GuiaTelaConteudo> = {
+  inicio: {
+    titulo: "Por onde começar no Auditor 2027",
+    paraQueServe:
+      "É o ponto de partida do sistema: envie uma planilha de proposta para conferir vários itens de uma vez, faça uma simulação rápida em 10 segundos ou consulte se um produto tem isenção.",
+    oQueTerEmMaos: [
+      "Planilha da proposta (.xlsx ou .csv) se quiser auditar vários itens de uma vez.",
+      "Um preço base ou código NCM/NBS se quiser testar um único produto ou serviço.",
+      "O estado (UF) e o exercício selecionados no topo da tela.",
+    ],
+    passoAPasso: [
+      "Arraste a planilha do fornecedor na área central — ou clique em Testar com exemplo pronto (12 itens) para conhecer.",
+      "Para um teste rápido, digite um valor no card Simulação Rápida ou busque um produto em Consultar Produto ou Serviço.",
+      "Use os atalhos no rodapé para ir direto ao pregão (Consulta Rápida), comparar empresas, converter pesquisa 2026 ou reequilibrar contrato.",
+    ],
+    dicionario: [
+      {
+        termo: "Desconto público de 39,7%",
+        traducao:
+          "Nas vendas para órgãos públicos (Art. 472, LC 214/2025), a alíquota de 10,50% de CBS+IBS cai 39,7% e vira 6,33% efetivos.",
+      },
+      {
+        termo: "Cenário A (Mais seguro) vs. Cenário B (IVA na base)",
+        traducao:
+          "Cenário A deixa o novo imposto fora da base do ICMS/ISS (mais seguro para o órgão); Cenário B inclui CBS/IBS na base. Na dúvida, mantenha o Cenário A.",
+      },
+      {
+        termo: "NCM / NBS",
+        traducao:
+          "Código oficial do produto (NCM) ou serviço (NBS) usado para saber se o item tem isenção, redução ou é combustível.",
+      },
+    ],
+  },
   reequilibrio: {
     titulo: "Reequilíbrio de Contratos Terceirizados",
     paraQueServe:
@@ -97,37 +130,37 @@ export const GUIAS_AJUDA: Record<TelaAjudaId, GuiaTelaConteudo> = {
   consulta: {
     titulo: "Consulta Rápida de Pregão",
     paraQueServe:
-      "Serve para o pregoeiro conferir um lance ao vivo durante a sessão ou descobrir o preço máximo aceitável, já gerando uma justificativa pronta para colar no chat.",
+      "Conferência instantânea durante a sessão de pregão: mostra na hora se o lance do fornecedor está justo para 2027 ou qual é o preço máximo aceitável, já gerando a mensagem pronta para o chat.",
     oQueTerEmMaos: [
-      "Código NCM/NBS ou o nome do produto/serviço licitado.",
-      "Valor do lance enviado pelo fornecedor (ou valor de referência do edital).",
-      "Regime tributário declarado pela empresa na proposta.",
+      "Preço base sem impostos e, no modo Conferir lance, o valor ofertado pelo fornecedor.",
+      "Regime da empresa (Regime Regular/Híbrido ou Simples Nacional DAS/MEI).",
+      "Opcional: nome ou código NCM/NBS se o item puder ter isenção, redução ou for combustível.",
     ],
     passoAPasso: [
-      "Escolha entre Conferir Proposta (validar um lance) ou Descobrir Teto (calcular o limite).",
-      "Busque o item no catálogo, digite o valor e marque o regime do licitante.",
-      "Leia o veredito imediato ao lado e clique para copiar o texto pronto para o chat do pregão.",
+      "Escolha Conferir lance do fornecedor ou Descobrir preço justo e marque Produto ou Serviço.",
+      "Digite os valores e escolha o regime da empresa — o veredito e a cascata de cálculo atualizam na hora.",
+      "Leia o quadro O que fazer agora no pregão e clique em Copiar mensagem p/ chat do pregão (ou compare no Equalizador).",
     ],
     dicionario: [
       {
-        termo: "Conferir Proposta vs. Descobrir Teto",
+        termo: "Conferir lance vs. Descobrir preço justo",
         traducao:
-          "Conferir avalia se o lance está dentro da regra; Descobrir Teto calcula o maior preço aceito a partir do valor líquido.",
+          "Conferir compara o valor pedido pelo fornecedor com o teto legal; Descobrir preço justo calcula o máximo aceitável a partir do preço base.",
       },
       {
-        termo: "CBS e IBS",
+        termo: "Desconto governamental (39,7%)",
         traducao:
-          "Os dois impostos novos sobre consumo (federal e estadual/municipal) que substituem PIS, Cofins, ICMS e ISS.",
+          "Redução obrigatória na alíquota de CBS e IBS em compras públicas para empresas do Regime Regular ou Simples Híbrido.",
       },
       {
-        termo: "Simples por dentro (DAS)",
+        termo: "Simples Nacional (DAS) / MEI",
         traducao:
-          "Empresa do Simples paga guia única embutida no preço e não recebe destaque separado de CBS/IBS.",
+          "Empresa paga guia única embutida no preço, sem destaque separado de CBS/IBS e sem desconto de 39,7%.",
       },
       {
-        termo: "Monofásico",
+        termo: "Combustível / Monofásico",
         traducao:
-          "Item cuja tributação foi concentrada na fábrica ou importador (como combustíveis), com tratamento próprio no pregão.",
+          "Item com tributação concentrada na fábrica ou distribuidora, que não recebe o desconto de 39,7% nas compras públicas.",
       },
     ],
   },
