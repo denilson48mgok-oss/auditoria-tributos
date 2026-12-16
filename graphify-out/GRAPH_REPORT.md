@@ -1,35 +1,35 @@
-# Graph Report - auditoria-tributos  (2026-12-14)
+# Graph Report - auditoria-tributos  (2026-12-16)
 
 ## Corpus Check
-- 93 files · ~68,860 words
+- 98 files · ~77,945 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .bat 1)
 
 ## Summary
-- 721 nodes · 1594 edges · 59 communities (44 shown, 15 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 178 edges (avg confidence: 0.95)
+- 784 nodes · 1743 edges · 59 communities (44 shown, 15 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 184 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `819eba36`
+- Built from commit: `3858cc95`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - auditoria.ts
-- Fiscal Engine & Batch API
-- Receita SQLite & Export API
+- calculadora.ts
+- consultarRegraFiscalPorCodigo
 - Package Dependencies & Test Config
 - Task Implementation Reports
-- ingestor.ts
+- reequilibrio-tcu.ts
 - upload-mapper.tsx
 - Tax Reform Domain & Rules
 - SPEC DE DIREÇÃO DE ARTE & UI/UX — OBSIDIAN DARK
 - TypeScript Compiler Configuration
-- Excel Report Exporter
+- ingestor.ts
 - build-index.mjs
 - Project Stack & Agent Rules
-- Componentes UI & Contexto (`src/components`)
+- Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)
 - PostCSS Configuration
 - System Fiscal Parameters
 - Task 2 Report Summary
@@ -54,51 +54,51 @@
 - Task Bugfix 07 — Edição Completa de Item via Drawer e Restaurar Original
 - CHECKPOINT — Correções Críticas e QoL (/ponytail full)
 - Task 02 — Parâmetros Fiscais 2027–2033, 27 UFs e Script `iniciar-auditor.bat`
-- Task 03 — Compilador da Base SQLite Oficial da Receita Federal
+- ReceitaDbMetadata
 - Task 04 — Módulo de Consulta SQLite Read-Only (`src/lib/receita-db/`)
 - Task 05 — Motor Fiscal ADR003 (`decimal.js`), Engenharia Reversa, Memória SEI/TCE e 8 Testes Obrigatórios
 - Task 06 — Processamento Excel/CSV: Ingestão De-Para, Planilha Modelo e Exportação Analítica 3 Abas
 - Task 01 — Scaffolding Next.js, Pacotes e Contratos Globais TypeScript
-- Task 08 — UI Funcional Parte 1: Header Global + Painel 1 (Auditoria em Lote, TanStack Table v8 e Drawer)
+- base-calculo.ts
 - Task 10 — Refino Fino de Interface, Contraste Dark-Blue & Animações Fluidas
 - INDEX.md
-- page.tsx
-- command-menu.tsx
+- exportar/route.ts
+- painel-parametros.tsx
 - next
-- template.ts
-- TelaInicial
-- MapeamentoColunasExcel
-- PainelEqualizador
-- excel/index.ts
-- useAuditor
-- header-global.tsx
-- inspecionarPlanilha
-- Task Bugfix 08 — Validação Final, Testes Unitários e Build
+- fmt2
+- parametros.ts
+- queries.ts
+- ArquiteturaSubagentes.md
+- simular/route.ts
+- Especificação Técnica
+- CODEBASE_INDEX — auditor-tributos-licitacoes
+- SPEC TASK 02 — Módulo Reequilíbrio IN 05/2017 (Acórdão 3.290/2026-TCU)
+- vitest
 - Task 09 — UI Funcional Parte 2: Simulador Rápido, Parâmetros, `page.tsx` e Validação Build/Testes
 
 ## God Nodes (most connected - your core abstractions)
 1. `Componentes UI & Contexto (`src/components`)` - 58 edges
-2. `useAuditor()` - 31 edges
-3. `Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)` - 30 edges
-4. `d()` - 25 edges
-5. `auditarItem()` - 25 edges
+2. `useAuditor()` - 33 edges
+3. `d()` - 32 edges
+4. `Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)` - 30 edges
+5. `fmt2()` - 26 edges
 6. `ResultadoAuditoriaItem` - 24 edges
-7. `Dados, SQLite & Excel (`src/lib/receita-db`, `src/lib/excel`)` - 22 edges
-8. `TipoOperacao` - 22 edges
-9. `PainelConsultaRapida()` - 21 edges
-10. `PainelEqualizador()` - 19 edges
+7. `auditarItem()` - 24 edges
+8. `Dados, SQLite & Excel (`src/lib/receita-db`, `src/lib/excel`)` - 22 edges
+9. `TipoOperacao` - 22 edges
+10. `PainelConsultaRapida()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Componentes UI & Contexto (`src/components`)` --references--> `handleAdicionarFornecedor()`  [INFERRED]
-  CODEBASE_INDEX.md → src/components/modulos/painel-equalizador.tsx
 - `Telas & App Router (`src/app`)` --references--> `RootLayout()`  [INFERRED]
   CODEBASE_INDEX.md → src/app/layout.tsx
-- `Componentes UI & Contexto (`src/components`)` --references--> `handleToggleIvaNaBase()`  [INFERRED]
-  CODEBASE_INDEX.md → src/components/cockpit/tela-inicial.tsx
-- `Componentes UI & Contexto (`src/components`)` --references--> `CommandItem`  [INFERRED]
-  CODEBASE_INDEX.md → src/components/layout/command-menu.tsx
-- `Componentes UI & Contexto (`src/components`)` --references--> `handleInputKeyDown()`  [INFERRED]
-  CODEBASE_INDEX.md → src/components/layout/command-menu.tsx
+- `Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)` --references--> `CampoFiscalKey`  [INFERRED]
+  CODEBASE_INDEX.md → src/lib/fiscal/campos-fiscais-meta.ts
+- `Especificação Técnica` --references--> `ConfiguracaoFiscalSistema`  [INFERRED]
+  tasks/DONE/task-02.md → src/types/auditoria.ts
+- `Decisões Aprovadas (/ponytail full)` --references--> `InputCalculoItem`  [INFERRED]
+  tasks/DONE/task-bugfix-04-monofasico-reducao-motor.md → src/types/auditoria.ts
+- `2. Principais Implementações` --references--> `auditarItem()`  [INFERRED]
+  relatorios-tasks/relatorio-task10.md → src/lib/fiscal/calculadora.ts
 
 ## Import Cycles
 - None detected.
@@ -114,32 +114,32 @@
 ## Communities (59 total, 15 thin omitted)
 
 ### Community 0 - "auditoria.ts"
-Cohesion: 0.07
-Nodes (66): Tipos & Contratos (`src/types`), decimal.js, react, DrawerDetalheProps, ItemCatalogoReceita, FiltroAlerta, FILTROS_BADGE, LOTE_TESTE_12_CENARIOS (+58 more)
+Cohesion: 0.05
+Nodes (96): Componentes UI & Contexto (`src/components`), Telas & App Router (`src/app`), Tipos & Contratos (`src/types`), lucide-react, react, ConteudoAbas(), HomePage(), ShellAplicacao() (+88 more)
 
-### Community 1 - "Fiscal Engine & Batch API"
-Cohesion: 0.08
-Nodes (64): Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`), POST(), arredondarAliquotaPublicada(), arredondarValorFiscal(), CEM, d(), DecimalFiscal, EntradaDecimal (+56 more)
+### Community 1 - "calculadora.ts"
+Cohesion: 0.17
+Nodes (22): POST(), arredondarAliquotaPublicada(), d(), DecimalFiscal, calcularBaseUnificada(), calcularProjecao2026Para2027(), expurgarPrecoReferencia2026(), auditarItem() (+14 more)
 
-### Community 2 - "Receita SQLite & Export API"
-Cohesion: 0.06
-Nodes (51): CODEBASE_INDEX — auditor-tributos-licitacoes, Dados, SQLite & Excel (`src/lib/receita-db`, `src/lib/excel`), Hubs Críticos, Rotas de API (`src/app/api`), zod@latest, zod, resolverRegraItem(), GET() (+43 more)
+### Community 2 - "consultarRegraFiscalPorCodigo"
+Cohesion: 0.22
+Nodes (14): GET(), QueryCatalogoSchema, runtime, TipoOperacaoSchema, POST(), getReceitaDb(), buscarCatalogoNcmNbs(), buscarRegrasNbs() (+6 more)
 
 ### Community 3 - "Package Dependencies & Test Config"
 Cohesion: 0.06
-Nodes (41): dependencies, clsx@latest, decimal.js@latest, exceljs@latest, lucide-react@latest, react@latest, react-dom@latest, tailwind-merge@latest (+33 more)
+Nodes (40): dependencies, clsx@latest, decimal.js@latest, exceljs@latest, lucide-react@latest, react@latest, react-dom@latest, tailwind-merge@latest (+32 more)
 
 ### Community 4 - "Task Implementation Reports"
 Cohesion: 0.07
 Nodes (34): src/types/auditoria.ts (Contratos Globais TypeScript), next.config.ts, package.json (auditor-tributos-licitacoes), Task 01: Scaffolding Next.js e Contratos Globais, iniciar-auditor.bat, config/parametros_fiscais.json, src/lib/config/parametros.ts, Cronograma da Reforma Tributária 2027-2033 (+26 more)
 
-### Community 5 - "ingestor.ts"
-Cohesion: 0.22
-Nodes (14): CampoMapeamento, CAMPOS_PERCENTUAIS_MAPEAMENTO, codigoPareceNbsOuLc116(), colunaCompativelComNumerico(), detectarDelimitadorCsv(), detectarTipoOperacao(), extrairTextoCelulaExcel(), lerMatrizPlanilha() (+6 more)
+### Community 5 - "reequilibrio-tcu.ts"
+Cohesion: 0.09
+Nodes (35): BADGE_PEDIDO, BADGE_VEREDITO, clampSliderMateriais(), obterBadgePrincipal(), PainelReequilibrioTcu(), handleColarPlanilha(), handleCopiar(), PRESETS_SERVICO (+27 more)
 
 ### Community 6 - "upload-mapper.tsx"
-Cohesion: 0.29
-Nodes (9): CampoMapeamentoKey, CAMPOS_BOOLEANOS, CAMPOS_MAPEAMENTO, CAMPOS_MONETARIOS, CAMPOS_PERCENTUAIS, DeParaModal(), normalizarTextoSimNao(), parseDecimalClient() (+1 more)
+Cohesion: 0.10
+Nodes (18): CampoMapeamentoKey, CAMPOS_BOOLEANOS, CAMPOS_MAPEAMENTO, CAMPOS_MONETARIOS, CAMPOS_PERCENTUAIS, DeParaModal(), DeParaModalProps, normalizarTextoSimNao() (+10 more)
 
 ### Community 7 - "Tax Reform Domain & Rules"
 Cohesion: 0.13
@@ -153,21 +153,21 @@ Nodes (18): 0. REGRAS DE SEGURANÇA E ESCOPO PARA O AGENTE, 1.1. Paleta de Super
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
-### Community 10 - "Excel Report Exporter"
-Cohesion: 0.10
-Nodes (30): AnoFiscalSchema, CodigoAlertaSchema, ConfigSessaoAuditoriaSchema, DemonstrativoCompraGovSchema, EstadoRegraReceitaSchema, ExportarPayloadSchema, InputCalculoItemSchema, OpcaoClassificacaoFiscalSchema (+22 more)
+### Community 10 - "ingestor.ts"
+Cohesion: 0.08
+Nodes (55): Dados, SQLite & Excel (`src/lib/receita-db`, `src/lib/excel`), decimal.js, exceljs, ArquivoUploadSchema, POST(), runtime, GET(), runtime (+47 more)
 
 ### Community 11 - "build-index.mjs"
-Cohesion: 0.10
-Nodes (28): Scripts & Config, DEP_RELATIONS, detectStack(), EXCLUDED_DIRS, GRAPH_PATH, INTERNAL_ROOT_FILES, isInternalFile(), isTestFile() (+20 more)
+Cohesion: 0.09
+Nodes (31): Scripts & Config, DEP_RELATIONS, detectStack(), EXCLUDED_DIRS, GRAPH_PATH, INTERNAL_ROOT_FILES, isInternalFile(), isTestFile() (+23 more)
 
 ### Community 12 - "Project Stack & Agent Rules"
 Cohesion: 0.25
 Nodes (7): Next.js experimental.agentUpgrade Workflow, generate-agent-files.js, Next.js Agent Rules, Next.js Local Docs (node_modules/next/dist/docs), Auditor Tributário de Licitações (MVP 2027), Backlog Fase 2+ (Fora do Escopo MVP), Next.js App Router Fullstack Stack
 
-### Community 13 - "Componentes UI & Contexto (`src/components`)"
-Cohesion: 0.17
-Nodes (13): Componentes UI & Contexto (`src/components`), DrawerDetalhe(), handleAplicarCodigoCatalogo(), handleBuscarCatalogo(), handleSalvarEdicaoCompleta(), handleSelecionarClassificacao(), handleTogglePorFora(), limparNumeroInput() (+5 more)
+### Community 13 - "Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)"
+Cohesion: 0.13
+Nodes (21): Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`), FiscalDecimal, ZERO, AliquotasEfetivasCalculadas, criarConfigSessaoPadrao(), obterAliquotaIcmsUf(), ParamsCalculoCenario, ValidacaoEntradaResultado (+13 more)
 
 ### Community 24 - "lote/route.ts"
 Cohesion: 0.15
@@ -225,9 +225,9 @@ Nodes (3): CHECKPOINT — Correções Críticas e QoL (/ponytail full), Decisõe
 Cohesion: 0.50
 Nodes (3): Critérios de Aceite, Especificação Técnica, Task 02 — Parâmetros Fiscais 2027–2033, 27 UFs e Script `iniciar-auditor.bat`
 
-### Community 38 - "Task 03 — Compilador da Base SQLite Oficial da Receita Federal"
-Cohesion: 0.50
-Nodes (3): Critérios de Aceite, Especificação Técnica, Task 03 — Compilador da Base SQLite Oficial da Receita Federal
+### Community 38 - "ReceitaDbMetadata"
+Cohesion: 0.20
+Nodes (9): StatusApiResponse, ConfiguracaoFiscalSistema, ReceitaDbMetadata, Critérios de Aceite, Especificação Técnica, Task 03 — Compilador da Base SQLite Oficial da Receita Federal, Critérios de Aceite, Especificação Técnica (+1 more)
 
 ### Community 39 - "Task 04 — Módulo de Consulta SQLite Read-Only (`src/lib/receita-db/`)"
 Cohesion: 0.50
@@ -241,73 +241,73 @@ Nodes (3): Critérios de Aceite, Especificação Técnica, Task 05 — Motor Fis
 Cohesion: 0.50
 Nodes (3): Critérios de Aceite, Especificação Técnica, Task 06 — Processamento Excel/CSV: Ingestão De-Para, Planilha Modelo e Exportação Analítica 3 Abas
 
-### Community 46 - "page.tsx"
-Cohesion: 0.26
-Nodes (11): Telas & App Router (`src/app`), ConteudoAbas(), HomePage(), ShellAplicacao(), TelaEntrada(), HeaderGlobal(), PainelParametros(), AuditorProvider() (+3 more)
+### Community 43 - "base-calculo.ts"
+Cohesion: 0.12
+Nodes (17): CEM, EntradaDecimal, sanitizarStringNumerica(), ADR-0003, UM, AVISO_NAO_CUMULATIVIDADE_2026_2027, CBS_REF_2027_PCT, ComponentesBaseUnificada (+9 more)
 
-### Community 47 - "command-menu.tsx"
-Cohesion: 0.18
-Nodes (12): lucide-react, ANOS_COMANDO, CommandItem, CommandMenu(), handleInputKeyDown(), isEditableElement(), ANOS_ORDENADOS, handleAplicarSessao() (+4 more)
+### Community 46 - "exportar/route.ts"
+Cohesion: 0.12
+Nodes (16): zod@latest, zod, AnoFiscalSchema, CodigoAlertaSchema, ConfigSessaoAuditoriaSchema, DemonstrativoCompraGovSchema, EstadoRegraReceitaSchema, ExportarPayloadSchema (+8 more)
+
+### Community 47 - "painel-parametros.tsx"
+Cohesion: 0.33
+Nodes (5): ANOS_ORDENADOS, handleAplicarSessao(), parseDecimalSeguro(), NOME_OPERADOR_PADRAO, AnoFiscal
 
 ### Community 48 - "next"
 Cohesion: 0.20
 Nodes (7): nextConfig, next@latest, next, geistMono, geistSans, metadata, RootLayout()
 
-### Community 49 - "template.ts"
+### Community 49 - "fmt2"
 Cohesion: 0.24
-Nodes (8): exceljs, GET(), runtime, CABECALHOS_MODELO, gerarPlanilhaModeloBuffer(), LinhaExemploModelo, LINHAS_EXEMPLO, valorCelulaDecimal()
+Nodes (14): arredondarValorFiscal(), fmt2(), fmt4(), calcularCenario(), auditarPedido(), calcularReequilibrioTcu(), montarCenario(), **Ranking e Processamento (`equalizador.ts`)** (+6 more)
 
-### Community 50 - "TelaInicial"
+### Community 50 - "parametros.ts"
+Cohesion: 0.25
+Nodes (9): POST(), GET(), runtime, ConfiguracaoFiscalSistemaSchema, getParametrosAno(), getParametrosFiscais(), ParametrosAnoFiscalSchema, UfAliquotaSchema (+1 more)
+
+### Community 51 - "queries.ts"
+Cohesion: 0.27
+Nodes (10): buscarFundamentacaoClassificacao(), buscarReducoesClassificacao(), consolidarOpcoes(), formatarAnexo(), formatarPercentualReducao(), OPCAO_PADRAO_SINTETICA, RawFundamentacaoRow, RawReducaoRow (+2 more)
+
+### Community 52 - "ArquiteturaSubagentes.md"
+Cohesion: 0.18
+Nodes (10): **1\. Visão Geral da Arquitetura (Fluxo de 4 Fases)**, **2\. Arquivo 1 — `.agents/agents/scout.md` (Explorador de Contexto)**, **3\. Arquivo 2 — `.agents/agents/qa-runner.md` (Isolador de Logs de Testes, Build e Mapa)**, **4\. Arquivo 3 — `.agents/agents/fiscal-reviewer.md` (Revisor Ponytail & Guardião Fiscal)**, **5\. Bloco Único para o `AGENTS.md` (Fonte Única da Verdade)**, **6\. Prompt Pronto de Instalação no Antigravity (1 Tiro — Zero Risco)**, **7\. Como Acionar na Próxima Melhoria (Reequilíbrio IN 05/2017 · TCU)**, **Decisões de Engenharia Específicas do Antigravity** (+2 more)
+
+### Community 53 - "simular/route.ts"
 Cohesion: 0.20
-Nodes (4): usePlanilhaUpload(), parseValorMonetario(), TelaInicial(), handleToggleIvaNaBase()
+Nodes (9): AnoFiscalSchema, ConfigSessaoAuditoriaSchema, EstadoRegraReceitaSchema, InputCalculoItemSchema, OpcaoClassificacaoFiscalSchema, ParametrosAnoFiscalSchema, runtime, SimularPayloadSchema (+1 more)
 
-### Community 51 - "MapeamentoColunasExcel"
-Cohesion: 0.22
-Nodes (8): DeParaModalProps, ParseResponse, ResultadoInspecaoPlanilha, MapeamentoColunasExcel, Arquivos-Alvo, Decisões Aprovadas (/ponytail full), Objetivo, Task Bugfix 03 — Auto-Map Tipado e 4 Campos Faltantes no De-Para
-
-### Community 52 - "PainelEqualizador"
-Cohesion: 0.22
-Nodes (4): criarFornecedoresIniciais(), normalizarDecimalPositivo(), PainelEqualizador(), handleAdicionarFornecedor()
-
-### Community 53 - "excel/index.ts"
-Cohesion: 0.61
-Nodes (6): converterLinhasParaInputs(), converterRegistrosParaInputs(), detectarRecolheCbsIbsPorFora(), normalizarPercentualDecimalString(), parseSimNaoOpcional(), sanitizarNumeroDecimalString()
-
-### Community 54 - "useAuditor"
-Cohesion: 0.52
-Nodes (4): KpiCards(), PainelLote(), UploadMapper(), useAuditor()
-
-### Community 55 - "header-global.tsx"
-Cohesion: 0.29
-Nodes (6): ANOS_FISCAIS, formatarDataCurta(), GUIAS_PRINCIPAIS, MODULOS_EM_BREVE, AbaNavegacao, **1\. Mapa Cirúrgico de Arquivos**
-
-### Community 56 - "inspecionarPlanilha"
+### Community 54 - "Especificação Técnica"
 Cohesion: 0.40
-Nodes (5): ArquivoUploadSchema, POST(), runtime, extrairColunasEDados(), inspecionarPlanilha()
+Nodes (9): ContextoMemoriaCalculo, CodigoAlerta, ConfigSessaoAuditoria, EstadoRegraReceita, ParametrosAnoFiscal, Projecao2026Para2027, ResultadoCenarioCalculo, UfAliquota (+1 more)
 
-### Community 57 - "Task Bugfix 08 — Validação Final, Testes Unitários e Build"
+### Community 55 - "CODEBASE_INDEX — auditor-tributos-licitacoes"
 Cohesion: 0.40
-Nodes (4): Arquivos-Alvo, Decisões Aprovadas (/ponytail full), Objetivo, Task Bugfix 08 — Validação Final, Testes Unitários e Build
+Nodes (4): CODEBASE_INDEX — auditor-tributos-licitacoes, Hubs Críticos, Rotas de API (`src/app/api`), resolverRegraItem()
+
+### Community 56 - "SPEC TASK 02 — Módulo Reequilíbrio IN 05/2017 (Acórdão 3.290/2026-TCU)"
+Cohesion: 0.50
+Nodes (3): 1. Mapa Cirúrgico (Apenas 3 Criados + 4 Edições Mínimas), 3. Interface (`src/components/modulos/painel-reequilibrio-tcu.tsx`), SPEC TASK 02 — Módulo Reequilíbrio IN 05/2017 (Acórdão 3.290/2026-TCU)
 
 ## Knowledge Gaps
 - **32 isolated node(s):** `ADR-0003`, `ADR-0003`, `ADR-0003`, `ADR-0003`, `generate-agent-files.js` (+27 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 309 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 343 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Componentes UI & Contexto (`src/components`)` connect `Componentes UI & Contexto (`src/components`)` to `auditoria.ts`, `Receita SQLite & Export API`, `upload-mapper.tsx`, `page.tsx`, `command-menu.tsx`, `TelaInicial`, `PainelEqualizador`, `useAuditor`, `header-global.tsx`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `Componentes UI & Contexto (`src/components`)` connect `auditoria.ts` to `painel-parametros.tsx`, `upload-mapper.tsx`, `CODEBASE_INDEX — auditor-tributos-licitacoes`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Are the 57 inferred relationships involving `Componentes UI & Contexto (`src/components`)` (e.g. with `DrawerDetalhe()` and `handleAplicarCodigoCatalogo()`) actually correct?**
   _`Componentes UI & Contexto (`src/components`)` has 57 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `ADR-0003`, `ADR-0003`, `ADR-0003` to the rest of the system?**
   _32 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `auditoria.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07210031347962383 - nodes in this community are weakly interconnected._
-- **Why does `CODEBASE_INDEX — auditor-tributos-licitacoes` connect `Receita SQLite & Export API` to `auditoria.ts`, `Fiscal Engine & Batch API`, `build-index.mjs`, `Componentes UI & Contexto (`src/components`)`, `page.tsx`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
-- **Are the 29 inferred relationships involving `Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)` (e.g. with `getParametrosAno()` and `getParametrosFiscais()`) actually correct?**
-  _`Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)` has 29 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Fiscal Engine & Batch API` be split into smaller, more focused modules?**
-  _Cohesion score 0.07902973395931143 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05077492482072635 - nodes in this community are weakly interconnected._
+- **Why does `decimal.js` connect `ingestor.ts` to `auditoria.ts`, `Package Dependencies & Test Config`, `upload-mapper.tsx`, `base-calculo.ts`, `painel-parametros.tsx`, `queries.ts`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `d()` (e.g. with `Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)` and `**Ranking e Processamento (`equalizador.ts`)**`) actually correct?**
+  _`d()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Package Dependencies & Test Config` be split into smaller, more focused modules?**
+  _Cohesion score 0.06219512195121951 - nodes in this community are weakly interconnected._

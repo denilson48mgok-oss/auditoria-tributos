@@ -6,10 +6,10 @@
     "semantic_hash": "1085cfba297219553e8700df483624e9"
   },
   "data/receita/metadata.json": {
-    "mtime": 1797087432.6931796,
-    "seen": 1797090372.7773743,
-    "ast_hash": "28a731ae9e4d84d9782920dbbb72038c",
-    "semantic_hash": "28a731ae9e4d84d9782920dbbb72038c"
+    "mtime": 1797451131.3152912,
+    "seen": 1797451804.2540483,
+    "ast_hash": "f7eab3cbdd78eaf5c471050c3f274503",
+    "semantic_hash": ""
   },
   "next.config.ts": {
     "mtime": 1797088334.3942628,
@@ -18,8 +18,8 @@
     "semantic_hash": "6d7da778ad008dba90b2453c37190bbb"
   },
   "package.json": {
-    "mtime": 1797286772.4587538,
-    "seen": 1797287548.0645454,
+    "mtime": 1797451773.3943741,
+    "seen": 1797451804.2540483,
     "ast_hash": "94bef0174e9aa3a0a65ab25d4b2adf18",
     "semantic_hash": ""
   },
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "src/app/page.tsx": {
-    "mtime": 1797287345.0026717,
-    "seen": 1797287548.0645454,
-    "ast_hash": "7bd0384025ebbebdbc0e82716f10777b",
+    "mtime": 1797451773.3953764,
+    "seen": 1797451804.2540483,
+    "ast_hash": "2611d6e5e696b01b36459d5c4bafd2ca",
     "semantic_hash": ""
   },
   "src/components/auditoria/drawer-detalhe.tsx": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "src/components/layout/header-global.tsx": {
-    "mtime": 1797287344.9551234,
-    "seen": 1797287548.0645454,
-    "ast_hash": "f89cab7ad3d4aad05242f2594e47f591",
+    "mtime": 1797451773.3983748,
+    "seen": 1797451804.2540483,
+    "ast_hash": "5055bc3306f196d8a18c20a9e7f8390a",
     "semantic_hash": ""
   },
   "src/components/parametros/painel-parametros.tsx": {
@@ -138,14 +138,14 @@
     "semantic_hash": ""
   },
   "src/components/providers/auditor-context.tsx": {
-    "mtime": 1797287327.6875248,
-    "seen": 1797287548.0645454,
-    "ast_hash": "a2452a09472adc91a172ea9e158297ba",
+    "mtime": 1797451773.401374,
+    "seen": 1797451804.2540483,
+    "ast_hash": "93421c100478187e6f74c8eb7677826a",
     "semantic_hash": ""
   },
   "src/components/simulador/painel-simulador.tsx": {
-    "mtime": 1797287327.6334755,
-    "seen": 1797287548.0645454,
+    "mtime": 1797344127.0657835,
+    "seen": 1797451804.2540483,
     "ast_hash": "a101c980b162178f7b73020d37c7143b",
     "semantic_hash": ""
   },
@@ -264,9 +264,9 @@
     "semantic_hash": "a8281e38b94aa4e37fe8e9984e86e524"
   },
   "AGENTS.md": {
-    "mtime": 1797286772.4557579,
-    "seen": 1797287548.0645454,
-    "ast_hash": "1c54c8b6b1f217b52d0d35d7d0ce0205",
+    "mtime": 1797451773.3773768,
+    "seen": 1797451804.2540483,
+    "ast_hash": "ecb2b7d218fe968028b7b0eedc03b649",
     "semantic_hash": ""
   },
   "SPECS.md": {
@@ -354,21 +354,21 @@
     "semantic_hash": ""
   },
   "src/components/consulta/painel-consulta-rapida.tsx": {
-    "mtime": 1797287447.0265546,
-    "seen": 1797287548.0645454,
-    "ast_hash": "de69d097bd5618bd2c39cc87ca15f3bb",
+    "mtime": 1797344127.0597694,
+    "seen": 1797451804.2540483,
+    "ast_hash": "af3f1400bf0902b7a8f899646d02d574",
     "semantic_hash": ""
   },
   "src/components/layout/command-menu.tsx": {
-    "mtime": 1797287531.1978025,
-    "seen": 1797287548.0645454,
-    "ast_hash": "699b86f5ca80a668fdba8364bc26588f",
+    "mtime": 1797451773.397374,
+    "seen": 1797451804.2540483,
+    "ast_hash": "d41658967864bb18baa32e521613932b",
     "semantic_hash": ""
   },
   "src/components/modulos/painel-equalizador.tsx": {
-    "mtime": 1797287563.543775,
-    "seen": 1797287579.6510139,
-    "ast_hash": "9db8ef1a4a598d9f3b6004587453554d",
+    "mtime": 1797344127.0637784,
+    "seen": 1797451804.2540483,
+    "ast_hash": "871e780710caa04275456dd58a505078",
     "semantic_hash": ""
   },
   "src/components/ui/fiscal-badge.tsx": {
@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "src/lib/fiscal/__tests__/equalizador.test.ts": {
-    "mtime": 1797287397.1243012,
-    "seen": 1797287548.0645454,
-    "ast_hash": "18b43e4d9084c300a5084268f95fb6de",
+    "mtime": 1797344127.0657835,
+    "seen": 1797451804.2540483,
+    "ast_hash": "9b8ca21f1090b7941788b36ee2022d05",
     "semantic_hash": ""
   },
   "src/lib/fiscal/campos-fiscais-meta.ts": {
@@ -390,15 +390,15 @@
     "semantic_hash": ""
   },
   "src/lib/fiscal/equalizador.ts": {
-    "mtime": 1797287368.864975,
-    "seen": 1797287548.0645454,
-    "ast_hash": "42c796cbdc20d028e35f6e3266cf62bd",
+    "mtime": 1797344127.0677884,
+    "seen": 1797451804.2540483,
+    "ast_hash": "21bf6a096d752f37f6343001d43f7eb1",
     "semantic_hash": ""
   },
   "CODEBASE_INDEX.md": {
-    "mtime": 1797287548.2254155,
-    "seen": 1797287579.6510139,
-    "ast_hash": "9aee2071218820fd394756ae80aed909",
+    "mtime": 1797451548.7436235,
+    "seen": 1797451804.2540483,
+    "ast_hash": "aceb73e18e9f4e77bb01dcdbe8048b44",
     "semantic_hash": ""
   },
   "TASK - OTIMIZACAO.md": {
@@ -555,6 +555,36 @@
     "mtime": 1797286772.4957538,
     "seen": 1797287548.0645454,
     "ast_hash": "a99334e38b12ccef98c57ff416098e2a",
+    "semantic_hash": ""
+  },
+  "src/components/modulos/painel-reequilibrio-tcu.tsx": {
+    "mtime": 1797451773.3993745,
+    "seen": 1797451804.2540483,
+    "ast_hash": "239f4f0f8755227b9ebeed8b8ac4bd35",
+    "semantic_hash": ""
+  },
+  "src/lib/fiscal/__tests__/reequilibrio-tcu.test.ts": {
+    "mtime": 1797451773.4033744,
+    "seen": 1797451804.2540483,
+    "ast_hash": "5bd57e3297751d37188d9e79829ee4bb",
+    "semantic_hash": ""
+  },
+  "src/lib/fiscal/reequilibrio-tcu.ts": {
+    "mtime": 1797451773.4043744,
+    "seen": 1797451804.2540483,
+    "ast_hash": "0078ee6f9950f3e262d53a2c9817c591",
+    "semantic_hash": ""
+  },
+  "tasks/ArquiteturaSubagentes.md": {
+    "mtime": 1797451773.4053748,
+    "seen": 1797451804.2540483,
+    "ast_hash": "90b153381c25ba2b438225b21e9b6e4c",
+    "semantic_hash": ""
+  },
+  "tasks/MELHORIAS/MELHORIA-02-REEQUILIBRIO_TCU.md": {
+    "mtime": 1797451773.4063802,
+    "seen": 1797451804.2540483,
+    "ast_hash": "9aaf8a0fdc3eeef6c7fa1118e3993725",
     "semantic_hash": ""
   },
   "package-lock.json": {
