@@ -3,7 +3,8 @@ export type TelaAjudaId =
   | "lote"
   | "consulta"
   | "equalizador"
-  | "simulador";
+  | "simulador"
+  | "pesquisa";
 
 export interface TermoDicionario {
   termo: string;
@@ -196,6 +197,43 @@ export const GUIAS_AJUDA: Record<TelaAjudaId, GuiaTelaConteudo> = {
         termo: "Memória de Cálculo",
         traducao:
           "Passo a passo auditável de cada conta, pronto para anexar ao processo ou parecer técnico.",
+      },
+    ],
+  },
+  pesquisa: {
+    titulo: "Pesquisa de Preços 2026 → 2027 (ETP/TR)",
+    paraQueServe:
+      "Atualiza preços colhidos em 2026 (PNCP, atas e orçamentos) para a regra tributária de 2027, retira valores muito altos ou muito baixos e gera o texto pronto do ETP/TR.",
+    oQueTerEmMaos: [
+      "Descrição do item ou serviço e quantidade estimada para a licitação.",
+      "Cotações encontradas (atas do PNCP, painel de preços ou orçamentos de fornecedores).",
+      "Regime aproximado de cada fonte (empresa comum, Simples Nacional/MEI ou já cotado em 2027).",
+    ],
+    passoAPasso: [
+      "Escolha o tipo de compra (Mercadoria, Serviço, Cesta Básica ou Combustível) e informe a quantidade.",
+      "Digite ou cole as cotações na tabela e clique em Limpar fora da curva se houver preço muito distante.",
+      "Copie o texto pronto da justificativa para o ETP/TR ou a tabela pronta para o Excel.",
+    ],
+    dicionario: [
+      {
+        termo: "Expurgo de PIS/Cofins antes da conta",
+        traducao:
+          "Retira os impostos antigos embutidos no preço de 2026 antes de calcular o imposto novo de 2027, evitando pagar imposto sobre imposto.",
+      },
+      {
+        termo: "Variação (CV%) — Homogênea vs. Heterogênea",
+        traducao:
+          "Mede se os preços são parecidos. Até 25% usa-se a Média; acima de 25% os preços estão espalhados e recomenda-se a Mediana.",
+      },
+      {
+        termo: "Valores fora da curva (Outliers)",
+        traducao:
+          "Preços acima de 130% da mediana (muito altos) ou abaixo de 70% (muito baixos), que podem ser descartados com justificativa.",
+      },
+      {
+        termo: "Simples Nacional / MEI neutro",
+        traducao:
+          "Empresas do Simples recolhem guia única (DAS), então seus preços de referência não recebem o ajuste do Regime Regular.",
       },
     ],
   },

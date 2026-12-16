@@ -137,6 +137,7 @@ export function CommandMenu() {
           simulador: "simulador-ncm-search",
           equalizador: "eq-ncm",
           reequilibrio: "reequilibrio-valor-input",
+          pesquisa: "pesquisa-descricao-input",
           parametros: "parametros-uf-search",
         };
         const targetInput = document.getElementById(searchIds[abaAtiva]);
@@ -257,6 +258,17 @@ export function CommandMenu() {
         icon: <Scale className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />,
         onSelect: () => {
           setAbaAtiva("reequilibrio");
+          setCommandMenuAberto(false);
+        },
+      },
+      {
+        id: "nav-pesquisa",
+        grupo: "Navegação",
+        titulo: "Ir para Pesquisa de Preços 2026 → 2027",
+        subtitulo: "Conversor e saneador de cesta ETP/TR com estatísticas IN 65/2021",
+        icon: <Calculator className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />,
+        onSelect: () => {
+          setAbaAtiva("pesquisa");
           setCommandMenuAberto(false);
         },
       },
