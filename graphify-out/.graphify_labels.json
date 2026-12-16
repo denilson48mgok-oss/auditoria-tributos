@@ -1,11 +1,8 @@
 {
-  "1": "Fiscal Engine & Batch API",
-  "2": "Receita SQLite & Export API",
   "3": "Package Dependencies & Test Config",
   "4": "Task Implementation Reports",
   "7": "Tax Reform Domain & Rules",
   "9": "TypeScript Compiler Configuration",
-  "10": "Excel Report Exporter",
   "12": "Project Stack & Agent Rules",
   "14": "PostCSS Configuration",
   "15": "System Fiscal Parameters",

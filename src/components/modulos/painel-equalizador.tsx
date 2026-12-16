@@ -25,6 +25,7 @@ import {
   formatarCodigoCatalogo,
   obterBadgeAlerta,
 } from "@/components/ui/fiscal-badge";
+import { BotaoComoUsar } from "@/components/ui/guia-tela";
 import {
   tentarConverterDecimal,
   ZERO,
@@ -457,6 +458,7 @@ export function PainelEqualizador() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <BotaoComoUsar tela="equalizador" />
             <div className="flex items-center gap-2 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 py-1.5 dark:border-white/[0.08] dark:bg-[#18181B]">
               <span className="text-xs text-zinc-600 dark:text-zinc-400">
                 IVA na base ({configSessao.anoFiscal}/{configSessao.uf})

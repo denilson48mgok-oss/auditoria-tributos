@@ -17,6 +17,7 @@ import {
   formatarCodigoCatalogo,
   obterBadgeAlerta,
 } from "@/components/ui/fiscal-badge";
+import { BotaoComoUsar } from "@/components/ui/guia-tela";
 import {
   d,
   fmt2,
@@ -423,14 +424,17 @@ export function PainelConsultaRapida() {
                 Conferência instantânea durante a sessão de pregão.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleLimpar}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:text-zinc-100"
-            >
-              <RotateCcw className="h-3 w-3" />
-              <span>Limpar</span>
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <BotaoComoUsar tela="consulta" />
+              <button
+                type="button"
+                onClick={handleLimpar}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-2.5 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Limpar</span>
+              </button>
+            </div>
           </div>
 
           <form

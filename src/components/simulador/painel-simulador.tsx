@@ -12,6 +12,7 @@ import {
   formatarCodigoCatalogo,
   obterBadgeAlerta,
 } from "@/components/ui/fiscal-badge";
+import { BotaoComoUsar } from "@/components/ui/guia-tela";
 import { FIELD_META } from "@/lib/fiscal/campos-fiscais-meta";
 import type {
   InputCalculoItem,
@@ -470,14 +471,17 @@ export function PainelSimulador() {
                 Cálculo instantâneo com redutor Art. 472 e base SQLite RFB.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => void executarSimulacao(inputSimulador)}
-              disabled={simulando}
-              className="h-8 shrink-0 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
-            >
-              {simulando ? "Calculando..." : "Recalcular"}
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <BotaoComoUsar tela="simulador" />
+              <button
+                type="button"
+                onClick={() => void executarSimulacao(inputSimulador)}
+                disabled={simulando}
+                className="h-8 shrink-0 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
+              >
+                {simulando ? "Calculando..." : "Recalcular"}
+              </button>
+            </div>
           </div>
 
           <form
