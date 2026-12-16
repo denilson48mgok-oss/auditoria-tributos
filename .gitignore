@@ -25,6 +25,7 @@ data/receita/*.db-shm
 data/receita/*.db-journal
 data/receita/.tmp-repo/
 data/app/*.db*
+data/cnpj-cache.sqlite*
 
 # Test Reports & Coverage
 /coverage/

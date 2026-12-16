@@ -19,6 +19,7 @@ import {
   formatarCodigoCatalogo,
   obterBadgeAlerta,
 } from "@/components/ui/fiscal-badge";
+import { CampoCnpj } from "@/components/ui/campo-cnpj";
 import { BotaoComoUsar, DicaCampo } from "@/components/ui/guia-tela";
 import {
   CEM,
@@ -1019,6 +1020,16 @@ export function PainelSimulador() {
 
               {/* Regime da empresa — 2 pills humanos */}
               <div>
+                <CampoCnpj
+                  ufSessao={configSessao.uf}
+                  onResultado={(dados) => {
+                    if (dados.regime2027 === "SIMPLES_DAS") {
+                      setRecolheCbsIbsPorFora(false);
+                    } else if (dados.regime2027 === "REGULAR") {
+                      setRecolheCbsIbsPorFora(true);
+                    }
+                  }}
+                />
                 <span className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   Regime da empresa fornecedora
                 </span>

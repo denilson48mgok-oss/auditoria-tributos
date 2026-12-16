@@ -25,6 +25,7 @@ import {
   formatarCodigoCatalogo,
   obterBadgeAlerta,
 } from "@/components/ui/fiscal-badge";
+import { CampoCnpj } from "@/components/ui/campo-cnpj";
 import { BotaoComoUsar } from "@/components/ui/guia-tela";
 import {
   tentarConverterDecimal,
@@ -787,6 +788,22 @@ export function PainelEqualizador() {
                       </button>
                     )}
                   </div>
+
+                  <CampoCnpj
+                    modo="compacto"
+                    ufSessao={configSessao.uf}
+                    onResultado={(dados) => {
+                      const patch: Partial<FornecedorCardState> = {
+                        nome: dados.nomeFantasia || dados.razaoSocial,
+                      };
+                      if (dados.regime2027 === "SIMPLES_DAS") {
+                        patch.recolheCbsIbsPorFora = false;
+                      } else if (dados.regime2027 === "REGULAR") {
+                        patch.recolheCbsIbsPorFora = true;
+                      }
+                      atualizarFornecedor(card.id, patch);
+                    }}
+                  />
 
                   <div className="grid grid-cols-2 gap-1.5">
                     <button

@@ -17,8 +17,12 @@ const GUIAS_PRINCIPAIS: Array<{ id: AbaNavegacao; rotulo: string; atalho: string
   { id: "simulador", rotulo: "Simulador", atalho: "Alt+4" },
 ];
 
-const MODULOS_EM_BREVE = [
-  "BDI Obras",
+const MODULOS_EM_BREVE: Array<{ titulo: string; subtitulo?: string }> = [
+  {
+    titulo: "Conferir Nota Fiscal (XML)",
+    subtitulo: "Audite NF-e 2027 item a item e faça triagem de DANFE",
+  },
+  { titulo: "BDI Obras" },
 ];
 
 function formatarDataCurta(iso?: string): string {
@@ -318,17 +322,24 @@ export function HeaderGlobal() {
               <div className="my-1 border-t border-zinc-900/[0.06] dark:border-white/[0.06]" />
 
               <div className="space-y-0.5">
-                {MODULOS_EM_BREVE.map((rotulo) => (
+                {MODULOS_EM_BREVE.map((item) => (
                   <button
-                    key={rotulo}
+                    key={item.titulo}
                     type="button"
                     role="menuitem"
                     disabled
                     aria-disabled="true"
-                    className="flex w-full cursor-not-allowed items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-zinc-400 dark:text-zinc-500"
+                    className="flex w-full cursor-not-allowed items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-zinc-400 dark:text-zinc-500"
                   >
-                    <span>{rotulo}</span>
-                    <span className="rounded-full border border-zinc-900/[0.08] bg-zinc-100 px-2 py-0.5 font-mono text-[10px] text-zinc-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400">
+                    <span className="min-w-0">
+                      <span className="block">{item.titulo}</span>
+                      {item.subtitulo && (
+                        <span className="mt-0.5 block text-[10px] leading-snug text-zinc-400/90 dark:text-zinc-500">
+                          {item.subtitulo}
+                        </span>
+                      )}
+                    </span>
+                    <span className="shrink-0 rounded-full border border-zinc-900/[0.08] bg-zinc-100 px-2 py-0.5 font-mono text-[10px] text-zinc-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400">
                       Em breve
                     </span>
                   </button>
