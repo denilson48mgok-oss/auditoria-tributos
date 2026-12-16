@@ -10,11 +10,17 @@ import type { AnoFiscal } from "@/types/auditoria";
 
 const ANOS_FISCAIS: AnoFiscal[] = [2027, 2028, 2029, 2030, 2031, 2032, 2033];
 
-const GUIAS: Array<{ id: AbaNavegacao; rotulo: string; atalho: string }> = [
+const GUIAS_PRINCIPAIS: Array<{ id: AbaNavegacao; rotulo: string; atalho: string }> = [
   { id: "inicio", rotulo: "Início", atalho: "Alt+1" },
   { id: "auditoria", rotulo: "Auditoria", atalho: "Alt+2" },
-  { id: "simulador", rotulo: "Simulador", atalho: "Alt+3" },
-  { id: "parametros", rotulo: "Parâmetros", atalho: "Alt+4" },
+  { id: "consulta", rotulo: "Consulta Rápida", atalho: "Alt+3" },
+  { id: "simulador", rotulo: "Simulador", atalho: "Alt+4" },
+];
+
+const MODULOS_EM_BREVE = [
+  "Reequilíbrio IN 05/2017 · TCU",
+  "Pesquisa 2026 → 2027",
+  "BDI Obras",
 ];
 
 function formatarDataCurta(iso?: string): string {
@@ -43,8 +49,10 @@ export function HeaderGlobal() {
 
   const [popoverAnoAberto, setPopoverAnoAberto] = useState(false);
   const [popoverRfbAberto, setPopoverRfbAberto] = useState(false);
+  const [popoverModulosAberto, setPopoverModulosAberto] = useState(false);
   const anoRef = useRef<HTMLDivElement | null>(null);
   const rfbRef = useRef<HTMLDivElement | null>(null);
+  const modulosRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -54,11 +62,15 @@ export function HeaderGlobal() {
       if (rfbRef.current && !rfbRef.current.contains(e.target as Node)) {
         setPopoverRfbAberto(false);
       }
+      if (modulosRef.current && !modulosRef.current.contains(e.target as Node)) {
+        setPopoverModulosAberto(false);
+      }
     };
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setPopoverAnoAberto(false);
         setPopoverRfbAberto(false);
+        setPopoverModulosAberto(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -166,36 +178,126 @@ export function HeaderGlobal() {
         </div>
 
         {/* Centro: Navegação por Guias Segmentadas */}
-        <nav
-          aria-label="Navegação Principal"
-          className="flex items-center gap-1 overflow-x-auto rounded-full border border-zinc-900/[0.06] bg-zinc-900/[0.04] p-1 dark:border-white/[0.06] dark:bg-white/[0.04]"
-        >
-          {GUIAS.map((guia) => {
-            const ativa = abaAtiva === guia.id;
-            const mostrarContador =
-              guia.id === "auditoria" && itensAuditados.length > 0;
-            return (
+        <div ref={modulosRef} className="relative min-w-0">
+          <nav
+            aria-label="Navegação Principal"
+            className="flex items-center gap-1 overflow-x-auto rounded-full border border-zinc-900/[0.06] bg-zinc-900/[0.04] p-1 dark:border-white/[0.06] dark:bg-white/[0.04]"
+          >
+            {GUIAS_PRINCIPAIS.map((guia) => {
+              const ativa = abaAtiva === guia.id;
+              const mostrarContador =
+                guia.id === "auditoria" && itensAuditados.length > 0;
+              return (
+                <button
+                  key={guia.id}
+                  type="button"
+                  onClick={() => {
+                    setPopoverModulosAberto(false);
+                    setAbaAtiva(guia.id);
+                  }}
+                  title={`${guia.rotulo} (${guia.atalho})`}
+                  className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
+                    ativa
+                      ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.10] dark:text-zinc-50"
+                      : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  }`}
+                >
+                  <span>{guia.rotulo}</span>
+                  {mostrarContador && (
+                    <span className="font-mono text-[11px] tabular-nums text-blue-600 dark:text-blue-400">
+                      · {itensAuditados.length}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setPopoverModulosAberto((v) => !v)}
+              aria-expanded={popoverModulosAberto}
+              aria-haspopup="menu"
+              className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
+                abaAtiva === "equalizador" || popoverModulosAberto
+                  ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.10] dark:text-zinc-50"
+                  : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+              }`}
+            >
+              <span>Módulos</span>
+              <ChevronDown
+                className={`h-3 w-3 transition-transform duration-150 ${
+                  popoverModulosAberto ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setPopoverModulosAberto(false);
+                setAbaAtiva("parametros");
+              }}
+              title="Parâmetros (Alt+5)"
+              className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
+                abaAtiva === "parametros"
+                  ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.10] dark:text-zinc-50"
+                  : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+              }`}
+            >
+              <span>Parâmetros</span>
+            </button>
+          </nav>
+
+          {popoverModulosAberto && (
+            <div
+              role="menu"
+              aria-label="Módulos especializados"
+              className="animate-dialog-in absolute right-0 top-10 z-50 w-72 rounded-xl border border-zinc-900/[0.09] bg-white p-1.5 shadow-sm obs-hairline dark:border-white/[0.08] dark:bg-[#111113]"
+            >
+              <p className="px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                Módulos Especializados
+              </p>
               <button
-                key={guia.id}
                 type="button"
-                onClick={() => setAbaAtiva(guia.id)}
-                title={`${guia.rotulo} (${guia.atalho})`}
-                className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
-                  ativa
-                    ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.10] dark:text-zinc-50"
-                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                role="menuitem"
+                onClick={() => {
+                  setAbaAtiva("equalizador");
+                  setPopoverModulosAberto(false);
+                }}
+                className={`mt-0.5 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors duration-150 ${
+                  abaAtiva === "equalizador"
+                    ? "bg-blue-500/12 font-medium text-blue-700 dark:text-blue-400"
+                    : "text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-[#18181B]"
                 }`}
               >
-                <span>{guia.rotulo}</span>
-                {mostrarContador && (
-                  <span className="font-mono text-[11px] tabular-nums text-blue-600 dark:text-blue-400">
-                    · {itensAuditados.length}
-                  </span>
+                <span>Equalizador de Propostas</span>
+                {abaAtiva === "equalizador" && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                 )}
               </button>
-            );
-          })}
-        </nav>
+
+              <div className="my-1 border-t border-zinc-900/[0.06] dark:border-white/[0.06]" />
+
+              <div className="space-y-0.5">
+                {MODULOS_EM_BREVE.map((rotulo) => (
+                  <button
+                    key={rotulo}
+                    type="button"
+                    role="menuitem"
+                    disabled
+                    aria-disabled="true"
+                    className="flex w-full cursor-not-allowed items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs text-zinc-400 dark:text-zinc-500"
+                  >
+                    <span>{rotulo}</span>
+                    <span className="rounded-full border border-zinc-900/[0.08] bg-zinc-100 px-2 py-0.5 font-mono text-[10px] text-zinc-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400">
+                      Em breve
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Direita: Base RFB (verde semântico online) + Ctrl K + Toggle Tema */}
         <div className="flex items-center gap-2">

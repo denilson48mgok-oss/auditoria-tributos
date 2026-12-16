@@ -24,14 +24,14 @@ import type {
 
 type ModoEntradaSimulador = "VALOR_LIQUIDO" | "PRECO_FINAL";
 
-interface CatalogoItemSugestao {
+export interface CatalogoItemSugestao {
   codigo: string;
   descricao: string;
   tipo: TipoOperacao;
   lc116?: string | null;
 }
 
-interface SimularApiResponse {
+export interface SimularApiResponse {
   resultado: ResultadoAuditoriaItem;
   consultaReceita: ResultadoConsultaReceita | null;
 }
@@ -52,7 +52,7 @@ function normalizarDecimalObrigatorio(valor: string, fallback: string): string {
   return normalizarDecimalOpcional(valor) ?? fallback;
 }
 
-function extrairSugestoesCatalogo(
+export function extrairSugestoesCatalogo(
   data: unknown,
   tipoPadrao: TipoOperacao
 ): CatalogoItemSugestao[] {
@@ -95,7 +95,7 @@ function extrairSugestoesCatalogo(
   return sugestoes;
 }
 
-function calcularTotaisCbsIbs(cenario: ResultadoCenarioCalculo) {
+export function calcularTotaisCbsIbs(cenario: ResultadoCenarioCalculo) {
   const gov = cenario.demonstrativoGov;
   const cbsSem = new Decimal(gov.vCbsSemRedutor || "0");
   const ibsUfSem = new Decimal(gov.vIbsUfSemRedutor || "0");

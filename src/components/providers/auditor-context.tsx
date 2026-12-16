@@ -15,13 +15,21 @@ import type {
   ConfigSessaoAuditoria,
   ConfiguracaoFiscalSistema,
   InputCalculoItem,
+  OpcaoClassificacaoFiscal,
   ReceitaDbMetadata,
   ResultadoAuditoriaItem,
+  ResultadoConsultaReceita,
   ResumoKpisAuditoria,
   TipoOperacao,
 } from "@/types/auditoria";
 
-export type AbaNavegacao = "inicio" | "auditoria" | "simulador" | "parametros";
+export type AbaNavegacao =
+  | "inicio"
+  | "auditoria"
+  | "consulta"
+  | "simulador"
+  | "equalizador"
+  | "parametros";
 export type TemaInterface = "dark" | "light";
 
 export interface SimuladorDraft {
@@ -30,6 +38,24 @@ export interface SimuladorDraft {
   codigoNcmNbs?: string;
   descricao?: string;
   valorLiquidoBase?: string;
+}
+
+export interface EqualizadorDraft {
+  version: number;
+  tipoOperacao: TipoOperacao;
+  codigoNcmNbs?: string;
+  descricao?: string;
+  aliquotaIcmsIssPct?: string;
+  dispensaPresencial?: boolean;
+  monofasico?: boolean;
+  opcaoClassificacao?: OpcaoClassificacaoFiscal | null;
+  consultaReceita?: ResultadoConsultaReceita | null;
+  fornecedorInicial?: {
+    recolheCbsIbsPorFora: boolean;
+    modoEntrada: "VALOR_LIQUIDO" | "PRECO_FINAL";
+    valorLiquidoBase?: string;
+    precoFinalProposto?: string;
+  };
 }
 
 interface StatusApiResponse {
@@ -95,6 +121,8 @@ interface AuditorContextValue {
   limparLote: () => void;
   simuladorDraft: SimuladorDraft | null;
   abrirNoSimulador: (draft: Omit<SimuladorDraft, "version">) => void;
+  equalizadorDraft: EqualizadorDraft | null;
+  abrirNoEqualizador: (draft: Omit<EqualizadorDraft, "version">) => void;
 }
 
 const STORAGE_KEY_SESSAO = "auditor_obsidian_sessao_v1";
@@ -119,7 +147,9 @@ function parseAbaFromLocation(): AbaNavegacao {
   if (typeof window === "undefined") return "inicio";
   const tab = new URLSearchParams(window.location.search).get("tab");
   if (tab === "auditoria" || tab === "lote") return "auditoria";
+  if (tab === "consulta") return "consulta";
   if (tab === "simulador") return "simulador";
+  if (tab === "equalizador") return "equalizador";
   if (tab === "parametros") return "parametros";
   return "inicio";
 }
@@ -206,6 +236,8 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
   const [simuladorDraft, setSimuladorDraft] = useState<SimuladorDraft | null>(
     null
   );
+  const [equalizadorDraft, setEqualizadorDraft] =
+    useState<EqualizadorDraft | null>(null);
 
   const draftVersionRef = useRef(0);
 
@@ -669,6 +701,18 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
     [setAbaAtiva]
   );
 
+  const abrirNoEqualizador = useCallback(
+    (draft: Omit<EqualizadorDraft, "version">) => {
+      draftVersionRef.current += 1;
+      setEqualizadorDraft({
+        ...draft,
+        version: draftVersionRef.current,
+      });
+      setAbaAtiva("equalizador");
+    },
+    [setAbaAtiva]
+  );
+
   return (
     <AuditorContext.Provider
       value={{
@@ -712,6 +756,8 @@ export function AuditorProvider({ children }: { children: ReactNode }) {
         limparLote,
         simuladorDraft,
         abrirNoSimulador,
+        equalizadorDraft,
+        abrirNoEqualizador,
       }}
     >
       {children}
