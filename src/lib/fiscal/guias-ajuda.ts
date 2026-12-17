@@ -100,9 +100,9 @@ export const GUIAS_AJUDA: Record<TelaAjudaId, GuiaTelaConteudo> = {
       "Regime tributário dos fornecedores (Regime Regular ou Simples Nacional).",
     ],
     passoAPasso: [
-      "Arraste ou selecione a planilha Excel na área de envio (ou baixe o modelo padrão).",
-      "Confirme o mapeamento das colunas (De/Para) caso o sistema peça algum ajuste.",
-      "Filtre os itens com alerta nos cards de resumo, ajuste detalhes no painel lateral e exporte o relatório.",
+      "Envie a planilha Excel ou CSV de proposta (ou baixe o modelo padrão para preencher).",
+      "Confira a prévia dos itens reconhecidos automaticamente e clique em Auditar.",
+      "Filtre os itens com alerta nos cards de resumo, ajuste detalhes no painel lateral e baixe o relatório auditado.",
     ],
     dicionario: [
       {
