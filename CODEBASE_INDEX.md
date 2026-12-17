@@ -3,17 +3,17 @@
 > **Gerado em:** 2026-12-17 | **Arquivos mapeados:** 68
 
 ## Hubs Críticos
-- `src/types/auditoria.ts` (**Usado por:** 26 | **Usa:** 0) — painel-simulador.tsx
-- `src/components/providers/auditor-context.tsx` (**Usado por:** 18 | **Usa:** 2) — ReceitaDbMetadata
-- `src/lib/fiscal/arredondamento.ts` (**Usado por:** 16 | **Usa:** 0) — calculadora.ts
-- `src/components/ui/fiscal-badge.tsx` (**Usado por:** 11 | **Usa:** 1) — TipoOperacao
-- `src/components/ui/guia-tela.tsx` (**Usado por:** 10 | **Usa:** 1) — tela-inicial.tsx
-- `src/components/simulador/painel-simulador.tsx` (**Usado por:** 5 | **Usa:** 7) — painel-simulador.tsx
-- `src/components/ui/campo-cnpj.tsx` (**Usado por:** 5 | **Usa:** 2) — campo-cnpj.tsx
+- `src/types/auditoria.ts` (**Usado por:** 26 | **Usa:** 0) — auditor-context.tsx
+- `src/components/providers/auditor-context.tsx` (**Usado por:** 18 | **Usa:** 2) — auditor-context.tsx
+- `src/lib/fiscal/arredondamento.ts` (**Usado por:** 16 | **Usa:** 0) — Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)
+- `src/components/ui/fiscal-badge.tsx` (**Usado por:** 11 | **Usa:** 1) — auditor-context.tsx
+- `src/components/ui/guia-tela.tsx` (**Usado por:** 10 | **Usa:** 1) — Componentes UI & Contexto (`src/components`)
+- `src/components/simulador/painel-simulador.tsx` (**Usado por:** 5 | **Usa:** 7) — PainelEqualizador
+- `src/components/ui/campo-cnpj.tsx` (**Usado por:** 5 | **Usa:** 2) — ConsultaCnpjResultado
 
 ## Telas & App Router (`src/app`)
 - `src/app/layout.tsx` — Layout raiz App Router
-  - **Contém:** `RootLayout`, `geistSans`, `geistMono`, `metadata`
+  - **Contém:** `RootLayout`, `geistSans`, `geistMono`, `newsreader`, `metadata`
 - `src/app/page.tsx` — Página principal App Router
   - **Contém:** `ConteudoAbas`, `ShellAplicacao`, `HomePage`
   - **Usa:** `components/auditoria/painel-lote.tsx`, `components/cockpit/tela-entrada.tsx`, `components/cockpit/tela-inicial.tsx`, `components/consulta/painel-consulta-rapida.tsx`, `components/layout/command-menu.tsx`, `components/layout/header-global.tsx`, `components/layout/seletor-tarefa.tsx`, `components/modulos/painel-equalizador.tsx`, `components/modulos/painel-pesquisa-precos.tsx`, `components/modulos/painel-recomposicao-contratos.tsx`, `components/modulos/painel-reequilibrio-tcu.tsx`, `components/parametros/painel-parametros.tsx`, `components/providers/auditor-context.tsx`, `components/simulador/painel-simulador.tsx`
@@ -48,19 +48,19 @@
   - **Usa:** `lib/config/parametros.ts`, `lib/receita-db/connection.ts`, `lib/receita-db/index.ts`
 
 ## Componentes UI & Contexto (`src/components`)
-- `src/components/auditoria/drawer-detalhe.tsx` — TipoOperacao
+- `src/components/auditoria/drawer-detalhe.tsx` — auditor-context.tsx
   - **Contém:** `DrawerDetalhe`, `limparNumeroInput`, `handleSelecionarClassificacao`, `handleBuscarCatalogo`, `handleAplicarCodigoCatalogo`, `handleTogglePorFora` (+6)
   - **Usa:** `components/providers/auditor-context.tsx`, `components/ui/fiscal-badge.tsx`, `lib/fiscal/campos-fiscais-meta.ts`, `types/auditoria.ts` | **Usado por:** `components/auditoria/painel-lote.tsx`
-- `src/components/auditoria/kpi-cards.tsx` — TipoOperacao
+- `src/components/auditoria/kpi-cards.tsx` — formatarCodigoCatalogo
   - **Contém:** `FiltroAlerta`, `KpiCards`, `KpiCardsProps`, `FILTROS_BADGE`
   - **Usa:** `components/providers/auditor-context.tsx`, `components/ui/fiscal-badge.tsx`, `types/auditoria.ts` | **Usado por:** `components/auditoria/painel-lote.tsx`, `components/auditoria/tabela-auditoria.tsx`
-- `src/components/auditoria/lote-teste-12.ts` — auditoria.ts
+- `src/components/auditoria/lote-teste-12.ts` — auditor-context.tsx
   - **Contém:** `LOTE_TESTE_12_CENARIOS`
   - **Usa:** `types/auditoria.ts` | **Usado por:** `components/providers/auditor-context.tsx`
-- `src/components/auditoria/painel-lote.tsx` — useAuditor
+- `src/components/auditoria/painel-lote.tsx` — formatarCodigoCatalogo
   - **Contém:** `PainelLote`
   - **Usa:** `components/auditoria/drawer-detalhe.tsx`, `components/auditoria/kpi-cards.tsx`, `components/auditoria/tabela-auditoria.tsx`, `components/auditoria/upload-mapper.tsx`, `components/providers/auditor-context.tsx`, `components/ui/guia-tela.tsx` | **Usado por:** `app/page.tsx`
-- `src/components/auditoria/tabela-auditoria.tsx` — TipoOperacao
+- `src/components/auditoria/tabela-auditoria.tsx` — formatarCodigoCatalogo
   - **Contém:** `TabelaAuditoria`, `compararDecimalStrings`, `ordenarPorDivergencia`, `TabelaAuditoriaProps`
   - **Usa:** `components/auditoria/kpi-cards.tsx`, `components/providers/auditor-context.tsx`, `components/ui/fiscal-badge.tsx`, `types/auditoria.ts` | **Usado por:** `components/auditoria/painel-lote.tsx`
 - `src/components/auditoria/upload-mapper.tsx` — upload-mapper.tsx
@@ -69,49 +69,49 @@
 - `src/components/cockpit/tela-entrada.tsx` — useAuditor
   - **Contém:** `TelaEntrada`, `salvarOperador`
   - **Usa:** `components/providers/auditor-context.tsx` | **Usado por:** `app/page.tsx`
-- `src/components/cockpit/tela-inicial.tsx` — TipoOperacao
+- `src/components/cockpit/tela-inicial.tsx` — auditor-context.tsx
   - **Contém:** `TelaInicial`, `traduzirBadgeRadar`, `handleToggleIvaNaBase`, `handleDrop`, `handleFileChange`, `CatalogoRadarResultado` (+1)
   - **Usa:** `components/auditoria/upload-mapper.tsx`, `components/layout/seletor-tarefa.tsx`, `components/providers/auditor-context.tsx`, `components/ui/fiscal-badge.tsx`, `components/ui/guia-tela.tsx`, `lib/fiscal/arredondamento.ts`, `lib/fiscal/index.ts`, `types/auditoria.ts` | **Usado por:** `app/page.tsx`
-- `src/components/consulta/painel-consulta-rapida.tsx` — painel-simulador.tsx
+- `src/components/consulta/painel-consulta-rapida.tsx` — auditor-context.tsx
   - **Contém:** `PainelConsultaRapida`, `fmtPctLimpo`, `normalizarDecimalPositivo`, `extrairSugestoesComRegra`, `obterVereditoHumano`, `gerarOrientacaoPratica` (+13)
   - **Usa:** `components/providers/auditor-context.tsx`, `components/simulador/painel-simulador.tsx`, `components/ui/campo-cnpj.tsx`, `components/ui/fiscal-badge.tsx`, `components/ui/guia-tela.tsx`, `lib/fiscal/arredondamento.ts`, `lib/fiscal/index.ts`, `types/auditoria.ts` | **Usado por:** `app/page.tsx`
-- `src/components/layout/command-menu.tsx` — TipoOperacao
+- `src/components/layout/command-menu.tsx` — auditor-context.tsx
   - **Contém:** `CommandMenu`, `isEditableElement`, `handleInputKeyDown`, `CatalogoComRegra`, `CommandItem`, `ANOS_COMANDO`
   - **Usa:** `components/providers/auditor-context.tsx`, `components/ui/fiscal-badge.tsx`, `types/auditoria.ts` | **Usado por:** `app/page.tsx`
-- `src/components/layout/header-global.tsx` — Componentes UI & Contexto (`src/components`)
+- `src/components/layout/header-global.tsx` — useAuditor
   - **Contém:** `HeaderGlobal`, `formatarDataCurta`, `HeaderGlobalProps`
   - **Usa:** `components/layout/seletor-tarefa.tsx`, `components/providers/auditor-context.tsx` | **Usado por:** `app/page.tsx`
-- `src/components/layout/seletor-tarefa.tsx` — AbaNavegacao
+- `src/components/layout/seletor-tarefa.tsx` — seletor-tarefa.tsx
   - **Contém:** `SeletorTarefa`, `BotaoFlutuanteTarefa`, `NOMES_HUMANOS_ABA`, `lerTarefasRecentes`, `registrarTarefaRecente`, `obterObjetoPorAba` (+8)
   - **Usa:** `components/providers/auditor-context.tsx` | **Usado por:** `app/page.tsx`, `components/cockpit/tela-inicial.tsx`, `components/layout/header-global.tsx`
-- `src/components/modulos/painel-equalizador.tsx` — painel-simulador.tsx
+- `src/components/modulos/painel-equalizador.tsx` — PainelEqualizador
   - **Contém:** `PainelEqualizador`, `normalizarDecimalPositivo`, `criarFornecedoresIniciais`, `handleTrocarTipo`, `handleSelecionarSugestao`, `handleAdicionarFornecedor` (+5)
   - **Usa:** `components/providers/auditor-context.tsx`, `components/simulador/painel-simulador.tsx`, `components/ui/campo-cnpj.tsx`, `components/ui/fiscal-badge.tsx`, `components/ui/guia-tela.tsx`, `lib/fiscal/arredondamento.ts`, `lib/fiscal/equalizador.ts`, `types/auditoria.ts` | **Usado por:** `app/page.tsx`
 - `src/components/modulos/painel-pesquisa-precos.tsx` — Componentes UI & Contexto (`src/components`)
   - **Contém:** `PainelPesquisaPrecos`, `badgeOutlier`, `selecionarCategoria`, `carregarExemploOutlier`, `adicionarCotacao`, `atualizarCotacao` (+8)
   - **Usa:** `components/providers/auditor-context.tsx`, `components/simulador/painel-simulador.tsx`, `components/ui/fiscal-badge.tsx`, `components/ui/guia-tela.tsx`, `lib/fiscal/pesquisa-precos.ts` | **Usado por:** `app/page.tsx`
-- `src/components/modulos/painel-recomposicao-contratos.tsx` — painel-simulador.tsx
+- `src/components/modulos/painel-recomposicao-contratos.tsx` — auditor-context.tsx
   - **Contém:** `PainelRecomposicaoContratos`, `obterEstiloVeredito`, `aplicarResultadoCnpj`, `selecionarItemCatalogo`, `limparItemCatalogo`, `copiarTexto` (+10)
   - **Usa:** `components/providers/auditor-context.tsx`, `components/simulador/painel-simulador.tsx`, `components/ui/campo-cnpj.tsx`, `components/ui/fiscal-badge.tsx`, `components/ui/guia-tela.tsx`, `lib/cnpj/consulta-cnpj.ts`, `lib/fiscal/arredondamento.ts`, `lib/fiscal/recomposicao-contratos.ts`, `types/auditoria.ts` | **Usado por:** `app/page.tsx`
-- `src/components/modulos/painel-reequilibrio-tcu.tsx` — reequilibrio-tcu.ts
+- `src/components/modulos/painel-reequilibrio-tcu.tsx` — Componentes UI & Contexto (`src/components`)
   - **Contém:** `PainelReequilibrioTcu`, `obterBadgePrincipal`, `clampSliderMateriais`, `marcarAjusteManualPosColagem`, `handleColarPlanilha`, `handleLimparPlanilha` (+6)
   - **Usa:** `components/providers/auditor-context.tsx`, `components/ui/campo-cnpj.tsx`, `components/ui/fiscal-badge.tsx`, `components/ui/guia-tela.tsx`, `lib/fiscal/arredondamento.ts`, `lib/fiscal/reequilibrio-tcu.ts` | **Usado por:** `app/page.tsx`
 - `src/components/parametros/painel-parametros.tsx` — useAuditor
   - **Contém:** `PainelParametros`, `parseDecimalSeguro`, `handleAplicarSessao`, `handleRestaurar`, `ANOS_ORDENADOS`
   - **Usa:** `components/providers/auditor-context.tsx`, `types/auditoria.ts` | **Usado por:** `app/page.tsx`
-- `src/components/providers/auditor-context.tsx` — ReceitaDbMetadata
+- `src/components/providers/auditor-context.tsx` — auditor-context.tsx
   - **Contém:** `useAuditor`, `formatarMoedaBRL`, `formatarPct`, `AuditorProvider`, `AbaNavegacao`, `NOME_OPERADOR_PADRAO` (+11)
   - **Usa:** `components/auditoria/lote-teste-12.ts`, `types/auditoria.ts` | **Usado por:** `app/page.tsx`, `components/auditoria/drawer-detalhe.tsx`, `components/auditoria/kpi-cards.tsx`, `components/auditoria/painel-lote.tsx`, `components/auditoria/tabela-auditoria.tsx`, `components/auditoria/upload-mapper.tsx`, `components/cockpit/tela-entrada.tsx`, `components/cockpit/tela-inicial.tsx`, `components/consulta/painel-consulta-rapida.tsx`, `components/layout/command-menu.tsx`, `components/layout/header-global.tsx`, `components/layout/seletor-tarefa.tsx`, `components/modulos/painel-equalizador.tsx`, `components/modulos/painel-pesquisa-precos.tsx`, `components/modulos/painel-recomposicao-contratos.tsx`, `components/modulos/painel-reequilibrio-tcu.tsx`, `components/parametros/painel-parametros.tsx`, `components/simulador/painel-simulador.tsx`
-- `src/components/simulador/painel-simulador.tsx` — painel-simulador.tsx
+- `src/components/simulador/painel-simulador.tsx` — PainelEqualizador
   - **Contém:** `extrairSugestoesCatalogo`, `CatalogoItemSugestao`, `calcularTotaisCbsIbs`, `PainelSimulador`, `SimularApiResponse`, `normalizarDecimalOpcional` (+12)
   - **Usa:** `components/providers/auditor-context.tsx`, `components/ui/campo-cnpj.tsx`, `components/ui/fiscal-badge.tsx`, `components/ui/guia-tela.tsx`, `lib/fiscal/arredondamento.ts`, `lib/fiscal/calculadora.ts`, `types/auditoria.ts` | **Usado por:** `app/page.tsx`, `components/consulta/painel-consulta-rapida.tsx`, `components/modulos/painel-equalizador.tsx`, `components/modulos/painel-pesquisa-precos.tsx`, `components/modulos/painel-recomposicao-contratos.tsx`
-- `src/components/ui/campo-cnpj.tsx` — campo-cnpj.tsx
+- `src/components/ui/campo-cnpj.tsx` — ConsultaCnpjResultado
   - **Contém:** `CampoCnpj`, `limparDigitosCnpj`, `mascararCnpj`, `validarCnpjLocal`, `obterBadgeRegime`, `handleChange` (+5)
   - **Usa:** `components/ui/guia-tela.tsx`, `lib/cnpj/consulta-cnpj.ts` | **Usado por:** `components/consulta/painel-consulta-rapida.tsx`, `components/modulos/painel-equalizador.tsx`, `components/modulos/painel-recomposicao-contratos.tsx`, `components/modulos/painel-reequilibrio-tcu.tsx`, `components/simulador/painel-simulador.tsx`
-- `src/components/ui/fiscal-badge.tsx` — TipoOperacao
+- `src/components/ui/fiscal-badge.tsx` — auditor-context.tsx
   - **Contém:** `formatarCodigoCatalogo`, `obterBadgeAlerta`, `BADGES_FISCAIS`, `classificarRegraReceita`, `BadgeConfig`
   - **Usa:** `types/auditoria.ts` | **Usado por:** `components/auditoria/drawer-detalhe.tsx`, `components/auditoria/kpi-cards.tsx`, `components/auditoria/tabela-auditoria.tsx`, `components/cockpit/tela-inicial.tsx`, `components/consulta/painel-consulta-rapida.tsx`, `components/layout/command-menu.tsx`, `components/modulos/painel-equalizador.tsx`, `components/modulos/painel-pesquisa-precos.tsx`, `components/modulos/painel-recomposicao-contratos.tsx`, `components/modulos/painel-reequilibrio-tcu.tsx`, `components/simulador/painel-simulador.tsx`
-- `src/components/ui/guia-tela.tsx` — tela-inicial.tsx
+- `src/components/ui/guia-tela.tsx` — Componentes UI & Contexto (`src/components`)
   - **Contém:** `DicaCampo`, `BotaoComoUsar`, `PosicaoPopover`
   - **Usa:** `lib/fiscal/guias-ajuda.ts` | **Usado por:** `components/auditoria/painel-lote.tsx`, `components/auditoria/upload-mapper.tsx`, `components/cockpit/tela-inicial.tsx`, `components/consulta/painel-consulta-rapida.tsx`, `components/modulos/painel-equalizador.tsx`, `components/modulos/painel-pesquisa-precos.tsx`, `components/modulos/painel-recomposicao-contratos.tsx`, `components/modulos/painel-reequilibrio-tcu.tsx`, `components/simulador/painel-simulador.tsx`, `components/ui/campo-cnpj.tsx`
 
@@ -133,27 +133,27 @@
 - `src/lib/fiscal/__tests__/reequilibrio-tcu.test.ts` — Suíte de testes automatizados
   - **Contém:** `BASE_SENADO_2026`
   - **Usa:** `lib/fiscal/reequilibrio-tcu.ts`
-- `src/lib/fiscal/arredondamento.ts` — calculadora.ts
+- `src/lib/fiscal/arredondamento.ts` — Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)
   - **Contém:** `d`, `tentarConverterDecimal`, `fmt2`, `arredondarValorFiscal`, `ZERO`, `FiscalDecimal` (+7)
   - **Usado por:** `app/api/auditoria/lote/route.ts`, `app/api/recomposicao/lote/route.ts`, `components/cockpit/tela-inicial.tsx`, `components/consulta/painel-consulta-rapida.tsx`, `components/modulos/painel-equalizador.tsx`, `components/modulos/painel-recomposicao-contratos.tsx`, `components/modulos/painel-reequilibrio-tcu.tsx`, `components/simulador/painel-simulador.tsx`, `lib/fiscal/base-calculo.ts`, `lib/fiscal/calculadora.ts`, `lib/fiscal/equalizador.ts`, `lib/fiscal/index.ts`, `lib/fiscal/pesquisa-precos.ts`, `lib/fiscal/recomposicao-contratos.ts`, `lib/fiscal/recomposicao-excel.ts`, `lib/fiscal/reequilibrio-tcu.ts`
 - `src/lib/fiscal/base-calculo.ts` — base-calculo.ts
   - **Contém:** `calcularBaseUnificada`, `expurgarPrecoReferencia2026`, `calcularProjecao2026Para2027`, `ComponentesBaseUnificada`, `ParametrosProjecao2026Para2027`, `PIS_COFINS_2026_BENS_PCT` (+6)
   - **Usa:** `lib/fiscal/arredondamento.ts`, `types/auditoria.ts` | **Usado por:** `lib/fiscal/calculadora.ts`, `lib/fiscal/index.ts`
-- `src/lib/fiscal/calculadora.ts` — calculadora.ts
+- `src/lib/fiscal/calculadora.ts` — Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)
   - **Contém:** `auditarItem`, `auditarLote`, `obterAliquotaIcmsUf`, `criarConfigSessaoPadrao`, `resolverParametrosAno`, `avaliarElegibilidadeRedutorGov` (+12)
   - **Usa:** `lib/fiscal/arredondamento.ts`, `lib/fiscal/base-calculo.ts`, `lib/fiscal/memoria-calculo.ts`, `types/auditoria.ts` | **Usado por:** `app/api/auditoria/lote/route.ts`, `app/api/simular/route.ts`, `components/simulador/painel-simulador.tsx`, `lib/fiscal/index.ts`
 - `src/lib/fiscal/campos-fiscais-meta.ts` — upload-mapper.tsx
   - **Contém:** `FIELD_META`, `CampoFiscalKey`
   - **Usado por:** `components/auditoria/drawer-detalhe.tsx`, `components/auditoria/upload-mapper.tsx`, `lib/fiscal/index.ts`
-- `src/lib/fiscal/equalizador.ts` — painel-simulador.tsx
+- `src/lib/fiscal/equalizador.ts` — Motor Fiscal & Configuração (`src/lib/fiscal`, `src/lib/config`)
   - **Contém:** `equalizarPropostas`, `ResultadoEqualizacao`, `formatarMoedaBrDec`, `formatarPctBrDec`, `gerarTextoAtaMarkdown`, `PropostaFornecedorInput` (+4)
   - **Usa:** `lib/fiscal/arredondamento.ts`, `types/auditoria.ts` | **Usado por:** `components/modulos/painel-equalizador.tsx`
-- `src/lib/fiscal/guias-ajuda.ts` — tela-inicial.tsx
+- `src/lib/fiscal/guias-ajuda.ts` — painel-consulta-rapida.tsx
   - **Contém:** `GUIAS_AJUDA`, `TermoDicionario`, `GuiaTelaConteudo`
   - **Usado por:** `components/ui/guia-tela.tsx`
 - `src/lib/fiscal/index.ts` — Barrel de exportações públicas do módulo
   - **Usa:** `lib/fiscal/arredondamento.ts`, `lib/fiscal/base-calculo.ts`, `lib/fiscal/calculadora.ts`, `lib/fiscal/campos-fiscais-meta.ts`, `lib/fiscal/memoria-calculo.ts` | **Usado por:** `app/api/auditoria/lote/route.ts`, `app/api/simular/route.ts`, `components/cockpit/tela-inicial.tsx`, `components/consulta/painel-consulta-rapida.tsx`
-- `src/lib/fiscal/memoria-calculo.ts` — auditoria.ts
+- `src/lib/fiscal/memoria-calculo.ts` — auditor-context.tsx
   - **Contém:** `gerarMemoriaCalculo`, `ContextoMemoriaCalculo`
   - **Usa:** `types/auditoria.ts` | **Usado por:** `lib/fiscal/calculadora.ts`, `lib/fiscal/index.ts`
 - `src/lib/fiscal/pesquisa-precos.ts` — pesquisa-precos.ts
@@ -172,7 +172,7 @@
 ## Dados, SQLite & Excel (`src/lib/receita-db`, `src/lib/excel`)
 - `src/lib/excel/__tests__/excel.test.ts` — Suíte de testes automatizados
   - **Usa:** `lib/excel/exporter.ts`, `lib/excel/index.ts`, `lib/excel/ingestor.ts`, `lib/excel/template.ts`, `types/auditoria.ts`
-- `src/lib/excel/exporter.ts` — Dados, SQLite & Excel (`src/lib/receita-db`, `src/lib/excel`)
+- `src/lib/excel/exporter.ts` — ingestor.ts
   - **Contém:** `gerarRelatorioAuditoriaBuffer`, `parseDecimalSeguro`, `celulaDecimalFormatada`, `celulaPercentualFormatada`, `estilizarCabecalhoTabela`, `estilizarLinhaDados` (+6)
   - **Usa:** `types/auditoria.ts` | **Usado por:** `app/api/auditoria/exportar/route.ts`, `lib/excel/index.ts`
 - `src/lib/excel/index.ts` — Barrel de exportações públicas do módulo
@@ -195,12 +195,12 @@
   - **Usa:** `lib/receita-db/connection.ts`, `types/auditoria.ts` | **Usado por:** `app/api/auditoria/lote/route.ts`, `app/api/catalogo/route.ts`, `app/api/recomposicao/lote/route.ts`, `app/api/simular/route.ts`, `lib/receita-db/index.ts`
 
 ## Tipos & Contratos (`src/types`)
-- `src/types/auditoria.ts` — painel-simulador.tsx
+- `src/types/auditoria.ts` — auditor-context.tsx
   - **Contém:** `ResultadoAuditoriaItem`, `TipoOperacao`, `ResultadoConsultaReceita`, `InputCalculoItem`, `ConfigSessaoAuditoria`, `CodigoAlerta` (+11)
   - **Usado por:** `app/api/auditoria/exportar/route.ts`, `app/api/auditoria/lote/route.ts`, `app/api/simular/route.ts`, `components/auditoria/drawer-detalhe.tsx`, `components/auditoria/kpi-cards.tsx`, `components/auditoria/lote-teste-12.ts`, `components/auditoria/tabela-auditoria.tsx`, `components/auditoria/upload-mapper.tsx`, `components/cockpit/tela-inicial.tsx`, `components/consulta/painel-consulta-rapida.tsx`, `components/layout/command-menu.tsx`, `components/modulos/painel-equalizador.tsx`, `components/modulos/painel-recomposicao-contratos.tsx`, `components/parametros/painel-parametros.tsx`, `components/providers/auditor-context.tsx`, `components/simulador/painel-simulador.tsx`, `components/ui/fiscal-badge.tsx`, `lib/config/parametros.ts`, `lib/excel/exporter.ts`, `lib/excel/ingestor.ts`, `lib/fiscal/base-calculo.ts`, `lib/fiscal/calculadora.ts`, `lib/fiscal/equalizador.ts`, `lib/fiscal/memoria-calculo.ts`, `lib/receita-db/connection.ts`, `lib/receita-db/queries.ts`
 
 ## Scripts & Config
-- `next.config.ts` — next
+- `next.config.ts` — simular/route.ts
   - **Contém:** `nextConfig`
 - `postcss.config.mjs` — PostCSS Configuration
 - `scripts/build-index.mjs` — build-index.mjs

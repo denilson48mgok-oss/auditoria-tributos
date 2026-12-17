@@ -4,43 +4,66 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), "Inter", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: var(--font-editorial), Georgia, serif;
 }
 
+/* ===== Tema Claro — Pergaminho & Azul Prússia ===== */
 :root {
-  --obs-canvas: #f5f4ef;
-  --obs-surface-1: #ffffff;
-  --obs-surface-2: #f0eee8;
-  --obs-surface-well: #f8f7f4;
-  --obs-border: rgba(24, 24, 27, 0.085);
-  --obs-border-hover: rgba(24, 24, 27, 0.18);
-  --obs-text-primary: #16161a;
-  --obs-text-secondary: #52525b;
-  --obs-text-tertiary: #71717a;
+  --color-blue-50: #eef4fa;
+  --color-blue-100: #dce8f5;
+  --color-blue-200: #bfd5ec;
+  --color-blue-300: #8cb2dc;
+  --color-blue-400: #2c5e96;
+  --color-blue-500: #214e82;
+  --color-blue-600: #1b4270;
+  --color-blue-700: #143359;
+  --color-blue-900: #0e223d;
+  --color-blue-950: #091629;
+
+  --obs-canvas: #f3f0ea;
+  --obs-surface-1: #fcfbf9;
+  --obs-surface-2: #ece8df;
+  --obs-surface-well: #f6f3ec;
+  --obs-border: rgba(22, 24, 29, 0.09);
+  --obs-border-hover: rgba(22, 24, 29, 0.2);
+  --obs-text-primary: #16181d;
+  --obs-text-secondary: #4e5563;
+  --obs-text-tertiary: #717887;
   --obs-hairline:
-    0 1px 2px rgba(15, 23, 42, 0.045),
-    0 8px 24px -12px rgba(15, 23, 42, 0.08);
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 10px 28px -14px rgba(15, 23, 42, 0.1);
   --obs-semantic-emerald: #047857;
-  --obs-semantic-cobalt: #1d4ed8;
+  --obs-semantic-cobalt: #1b4270;
   --obs-semantic-amber: #b45309;
   --obs-semantic-crimson: #be123c;
 }
 
+/* ===== Tema Escuro — Obsidiana Ardósia & Safira ===== */
 .dark {
-  --obs-canvas: #07080b;
-  --obs-surface-1: #101115;
-  --obs-surface-2: #18181b;
-  --obs-surface-well: #0a0b0e;
-  --obs-border: rgba(255, 255, 255, 0.08);
-  --obs-border-hover: rgba(255, 255, 255, 0.16);
-  --obs-text-primary: #fafafa;
-  --obs-text-secondary: #a1a1aa;
-  --obs-text-tertiary: #71717a;
+  --color-blue-200: #c3d8ff;
+  --color-blue-300: #99bfff;
+  --color-blue-400: #6e9ff5;
+  --color-blue-500: #467ce0;
+  --color-blue-600: #2d5db8;
+  --color-blue-700: #224894;
+  --color-blue-900: #15284b;
+  --color-blue-950: #0e1a33;
+
+  --obs-canvas: #090b10;
+  --obs-surface-1: #11151e;
+  --obs-surface-2: #181e2b;
+  --obs-surface-well: #181e2b;
+  --obs-border: rgba(226, 232, 240, 0.09);
+  --obs-border-hover: rgba(226, 232, 240, 0.18);
+  --obs-text-primary: #f1f4f9;
+  --obs-text-secondary: #9ca6b8;
+  --obs-text-tertiary: #6b7588;
   --obs-hairline:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.065),
-    0 10px 28px -18px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 32px -18px rgba(0, 0, 0, 0.9);
   --obs-semantic-emerald: #34d399;
-  --obs-semantic-cobalt: #60a5fa;
-  --obs-semantic-amber: #fbbf24;
+  --obs-semantic-cobalt: #6e9ff5;
+  --obs-semantic-amber: #f59e0b;
   --obs-semantic-crimson: #fb7185;
 }
 
@@ -54,8 +77,8 @@
   body {
     background-color: var(--obs-canvas);
     background-image: radial-gradient(
-      ellipse 75% 42% at 50% -12%,
-      rgba(29, 78, 216, 0.03),
+      ellipse 80% 42% at 50% -10%,
+      rgba(27, 66, 112, 0.04),
       transparent 72%
     );
     background-repeat: no-repeat;
@@ -66,13 +89,20 @@
   .dark body {
     background-color: var(--obs-canvas);
     background-image: radial-gradient(
-      ellipse 75% 42% at 50% -12%,
-      rgba(59, 130, 246, 0.1),
+      ellipse 80% 42% at 50% -10%,
+      rgba(70, 124, 224, 0.14),
+      rgba(45, 93, 184, 0.04) 45%,
       transparent 72%
     );
   }
 
-  h1,
+  h1 {
+    font-family: var(--font-editorial), Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
   h2 {
     letter-spacing: -0.025em;
   }
@@ -87,9 +117,17 @@
   }
 }
 
-/* ===== Superfícies & Relevo Global (Alabastro & Obsidiana) ===== */
+.font-editorial {
+  font-family: var(--font-editorial), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* ===== Superfícies & Relevo Global (Pergaminho & Obsidiana Quente) ===== */
 html:not(.dark) :is(section, article, div)[class*="bg-white"][class*="border-zinc-900"][class*="rounded-xl"],
 html:not(.dark) :is(section, article, div)[class*="bg-white"][class*="border-zinc-900"][class*="rounded-2xl"] {
+  background-color: var(--obs-surface-1);
   box-shadow: var(--obs-hairline);
 }
 
@@ -109,24 +147,28 @@ html:not(.dark) :is(section, article, div)[class*="bg-white"][class*="border-zin
   border-color: var(--obs-border);
 }
 
-/* Poços internos e cabeçalhos de tabela no Alabastro */
+/* Poços internos e cabeçalhos de tabela */
 html:not(.dark) thead[class*="bg-zinc-50"],
 html:not(.dark) thead[class*="bg-zinc-100"] {
   background-color: var(--obs-surface-2);
+}
+
+.dark thead[class*="dark:bg-"] {
+  background-color: var(--obs-surface-2);
+  color: var(--obs-text-secondary);
 }
 
 html:not(.dark) :is(div, section)[class*="bg-zinc-50"][class*="border-zinc-900"] {
   background-color: var(--obs-surface-well);
 }
 
-/* ===== Contraste Semântico Editorial no Alabastro ===== */
+/* ===== Contraste Semântico Editorial no Pergaminho ===== */
 html:not(.dark) .text-emerald-600,
 html:not(.dark) .text-emerald-700 {
   color: var(--obs-semantic-emerald);
 }
 
-html:not(.dark) .text-blue-600,
-html:not(.dark) .text-blue-700 {
+html:not(.dark) .text-blue-600 {
   color: var(--obs-semantic-cobalt);
 }
 
@@ -152,53 +194,72 @@ html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 
 html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([class*="bg-transparent"]):not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-violet-"]), select:not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-violet-"]), textarea:not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-violet-"])) {
   background-color: #ffffff;
-  color: #16161a;
+  color: #16181d;
 }
 
 html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([class*="bg-transparent"]):not([class*="border-rose-"]):not([class*="border-amber-"]):not([class*="border-violet-"]):not([class*="border-blue-"]), select:not([class*="border-rose-"]):not([class*="border-amber-"]):not([class*="border-violet-"]):not([class*="border-blue-"]), textarea:not([class*="border-rose-"]):not([class*="border-amber-"]):not([class*="border-violet-"]):not([class*="border-blue-"])) {
-  border-color: #ddd9d0;
+  border-color: #d6d1c6;
 }
 
 html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([class*="bg-transparent"]), select, textarea):focus {
-  border-color: #1d4ed8;
+  border-color: #1b4270;
   box-shadow:
     inset 0 1px 2px rgba(15, 23, 42, 0.04),
-    0 0 0 3px rgba(29, 78, 216, 0.12);
+    0 0 0 3px rgba(27, 66, 112, 0.14);
   outline: none;
 }
 
 .dark :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([class*="bg-transparent"]), select, textarea) {
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
   transition:
     border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dark :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([class*="bg-transparent"]):not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-violet-"]), select:not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-violet-"]), textarea:not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-violet-"])) {
-  background-color: #0a0b0e;
+  background-color: #0c0f16;
+  color: #f1f4f9;
+}
+
+.dark :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([class*="bg-transparent"]):not([class*="border-rose-"]):not([class*="border-amber-"]):not([class*="border-violet-"]):not([class*="border-blue-"]), select:not([class*="border-rose-"]):not([class*="border-amber-"]):not([class*="border-violet-"]):not([class*="border-blue-"]), textarea:not([class*="border-rose-"]):not([class*="border-amber-"]):not([class*="border-violet-"]):not([class*="border-blue-"])) {
+  border-color: rgba(226, 232, 240, 0.12);
 }
 
 .dark :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([class*="bg-transparent"]), select, textarea):focus {
-  border-color: rgba(59, 130, 246, 0.7);
+  border-color: #467ce0;
   box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.55),
-    0 0 0 3px rgba(59, 130, 246, 0.18);
+    inset 0 1px 2px rgba(0, 0, 0, 0.6),
+    0 0 0 3px rgba(70, 124, 224, 0.22);
   outline: none;
 }
 
-/* ===== CTAs Primários Acetinados (bg-blue-600) ===== */
-:is(button, a).bg-blue-600 {
-  background-image: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+/* ===== CTAs Primários Acetinados (Azul Prússia / Safira) ===== */
+html:not(.dark) :is(button, a).bg-blue-600 {
+  background-image: linear-gradient(180deg, #235085 0%, #173861 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 1px 2px rgba(15, 23, 42, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(15, 23, 42, 0.18);
 }
 
-:is(button, a).bg-blue-600:hover:not(:disabled) {
-  background-image: linear-gradient(180deg, #2b6bf0 0%, #1e40af 100%);
+html:not(.dark) :is(button, a).bg-blue-600:hover:not(:disabled) {
+  background-image: linear-gradient(180deg, #285a96 0%, #1b4270 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 6px 18px -6px rgba(37, 99, 235, 0.52);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 18px -6px rgba(27, 66, 112, 0.45);
+}
+
+.dark :is(button, a).bg-blue-600 {
+  background-image: linear-gradient(180deg, #3b6fd1 0%, #2652a6 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.42);
+}
+
+.dark :is(button, a).bg-blue-600:hover:not(:disabled) {
+  background-image: linear-gradient(180deg, #3f73d4 0%, #2958b0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 8px 20px -6px rgba(70, 124, 224, 0.44);
 }
 
 /* ===== Utilitários Reutilizáveis do Design System ===== */
@@ -213,29 +274,33 @@ html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
   border: 1px solid var(--obs-border);
 }
 
+.dark .ui-well {
+  border-color: rgba(226, 232, 240, 0.08);
+}
+
 .ui-segmented-track {
   background-color: var(--obs-surface-2);
   border: 1px solid var(--obs-border);
 }
 
 .dark .ui-segmented-track {
-  background-color: #0c0d10;
+  background-color: #0d1017;
 }
 
 .ui-segmented-active {
-  background-color: #18181b;
-  color: #ffffff;
+  background-color: #16181d;
+  color: #fcfbf9;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 1px 3px rgba(15, 23, 42, 0.18);
+    0 1px 3px rgba(15, 23, 42, 0.2);
 }
 
 .dark .ui-segmented-active {
-  background-color: #20222a;
-  color: #fafafa;
+  background-color: #1f2636;
+  color: #f1f4f9;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 1px 3px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 .ui-segmented-idle {
@@ -244,12 +309,12 @@ html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 
 .ui-segmented-idle:hover {
   color: var(--obs-text-primary);
-  background-color: rgba(24, 24, 27, 0.045);
+  background-color: rgba(22, 24, 29, 0.05);
 }
 
 .dark .ui-segmented-idle:hover {
-  color: #fafafa;
-  background-color: rgba(255, 255, 255, 0.05);
+  color: #f1f4f9;
+  background-color: rgba(226, 232, 240, 0.06);
 }
 
 .ui-kpi-card {
@@ -272,21 +337,21 @@ html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 }
 
 .ui-kpi-accent-neutral {
-  border-top-color: rgba(24, 24, 27, 0.22);
+  border-top-color: rgba(22, 24, 29, 0.22);
 }
 
 .dark .ui-kpi-accent-neutral {
-  border-top-color: rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(226, 232, 240, 0.2);
 }
 
 /* ===== Scrollbars Globais Finas (8px) ===== */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d4d0c5 #f5f4ef;
+  scrollbar-color: #cbc5b9 #f3f0ea;
 }
 
 .dark * {
-  scrollbar-color: #27272a #07080b;
+  scrollbar-color: #252d3d #090b10;
 }
 
 ::-webkit-scrollbar {
@@ -295,30 +360,30 @@ html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 }
 
 ::-webkit-scrollbar-track {
-  background: #f5f4ef;
+  background: #f3f0ea;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d0c5;
+  background: #cbc5b9;
   border-radius: 9999px;
-  border: 2px solid #f5f4ef;
+  border: 2px solid #f3f0ea;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #bdb8aa;
+  background: #b5afa2;
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: #07080b;
+  background: #090b10;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #27272a;
-  border-color: #07080b;
+  background: #252d3d;
+  border-color: #090b10;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #354157;
 }
 
 .tabular-nums {
@@ -334,7 +399,7 @@ html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 .obs-cockpit-glow {
   background: radial-gradient(
     ellipse 65% 40% at 50% -15%,
-    rgba(37, 99, 235, 0.1),
+    rgba(27, 66, 112, 0.08),
     transparent 70%
   );
 }
@@ -342,7 +407,7 @@ html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 .dark .obs-cockpit-glow {
   background: radial-gradient(
     ellipse 65% 40% at 50% -15%,
-    rgba(37, 99, 235, 0.14),
+    rgba(70, 124, 224, 0.15),
     transparent 70%
   );
 }
@@ -351,12 +416,12 @@ html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
   background:
     radial-gradient(
       circle 260px at 50% 50%,
-      rgba(59, 130, 246, 0.12),
+      rgba(70, 124, 224, 0.14),
       transparent 70%
     ),
     radial-gradient(
       circle 520px at 50% 50%,
-      rgba(37, 99, 235, 0.18),
+      rgba(45, 93, 184, 0.16),
       transparent 72%
     );
 }
@@ -421,8 +486,8 @@ html:not(.dark) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 
 @keyframes obs-ticker-flash {
   0% {
-    border-color: rgba(59, 130, 246, 0.6);
-    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.28);
+    border-color: rgba(70, 124, 224, 0.65);
+    box-shadow: 0 0 0 1px rgba(45, 93, 184, 0.28);
   }
   100% {
     border-color: var(--obs-border);

@@ -280,15 +280,15 @@ export function SeletorTarefa({
                 onClick={() => setObjetoSelecionado(obj.id)}
                 className={`group flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
                   ativo
-                    ? "border-zinc-900/20 bg-white text-[#16161A] shadow-[0_1px_2px_rgba(15,23,42,0.05),0_6px_16px_-10px_rgba(15,23,42,0.14)] ring-1 ring-blue-700/15 dark:border-blue-500/45 dark:bg-blue-500/[0.10] dark:text-zinc-50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:ring-0"
-                    : "border-zinc-900/[0.07] bg-[#F8F7F4]/90 text-zinc-700 hover:border-zinc-900/[0.18] hover:bg-white dark:border-white/[0.07] dark:bg-[#14151A]/75 dark:text-zinc-300 dark:hover:border-white/[0.16] dark:hover:bg-[#181A20]"
+                    ? "border-blue-600/45 bg-[#FCFBF9] text-[#16181D] shadow-[0_1px_2px_rgba(15,23,42,0.06),0_6px_16px_-10px_rgba(27,66,112,0.16)] ring-1 ring-blue-600/15 dark:border-blue-500/50 dark:bg-blue-500/12 dark:text-[#F1F4F9] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:ring-0"
+                    : "border-[#D6D1C6] bg-[#F6F3EC]/90 text-[#4E5563] hover:border-[#BEB8AA] hover:bg-[#FCFBF9] hover:text-[#16181D] dark:border-white/[0.08] dark:bg-[#161B26]/85 dark:text-[#9CA6B8] dark:hover:border-white/[0.16] dark:hover:bg-[#1D2433] dark:hover:text-[#F1F4F9]"
                 }`}
               >
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
                     ativo
-                      ? "border-zinc-900/15 bg-[#18181B] text-white dark:border-blue-400/40 dark:bg-blue-600 dark:text-white"
-                      : "border-zinc-900/[0.08] bg-white text-zinc-600 group-hover:border-zinc-900/[0.16] group-hover:text-zinc-950 dark:border-white/[0.08] dark:bg-[#101115] dark:text-zinc-400 dark:group-hover:text-blue-400"
+                      ? "border-[#143359]/25 bg-[#1B4270] text-white dark:border-blue-400/45 dark:bg-blue-600 dark:text-white"
+                      : "border-[#D6D1C6] bg-[#FCFBF9] text-[#4E5563] group-hover:border-blue-600/35 group-hover:text-blue-600 dark:border-white/[0.08] dark:bg-[#11151E] dark:text-[#9CA6B8] dark:group-hover:text-blue-400"
                   }`}
                 >
                   <Icone className="h-4 w-4" />
@@ -297,15 +297,15 @@ export function SeletorTarefa({
                   <span className="block text-sm font-medium leading-tight">
                     {obj.titulo}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="mt-0.5 block truncate text-xs text-[#4E5563] dark:text-[#9CA6B8]">
                     {obj.subtitulo}
                   </span>
                 </span>
                 <ArrowRight
                   className={`h-3.5 w-3.5 shrink-0 transition-all duration-150 ${
                     ativo
-                      ? "translate-x-0.5 text-zinc-900 dark:text-blue-400"
-                      : "text-zinc-400 opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100"
+                      ? "translate-x-0.5 text-blue-600 dark:text-blue-400"
+                      : "text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100"
                   }`}
                 />
               </button>
@@ -343,10 +343,10 @@ export function SeletorTarefa({
                 }}
                 className={`group flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
                   desabilitada
-                    ? "cursor-not-allowed border-zinc-900/[0.06] bg-[#F8F7F4]/70 opacity-70 dark:border-white/[0.06] dark:bg-[#14151A]/45"
+                    ? "cursor-not-allowed border-slate-900/[0.07] bg-[#F6F3EC]/70 opacity-70 dark:border-white/[0.06] dark:bg-[#161B26]/50"
                     : acao.destaque
-                      ? "border-blue-700/20 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-blue-700/45 hover:bg-[#FAFBFD] dark:border-blue-500/30 dark:bg-blue-500/[0.06] dark:hover:border-blue-400/65 dark:hover:bg-blue-500/[0.11]"
-                      : "border-zinc-900/[0.08] bg-white hover:border-zinc-900/[0.20] hover:bg-[#FAF9F6] dark:border-white/[0.08] dark:bg-[#101115] dark:hover:border-white/[0.18] dark:hover:bg-[#15171D]"
+                      ? "border-blue-600/25 bg-[#FCFBF9] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:border-blue-600/50 hover:bg-white dark:border-blue-500/35 dark:bg-blue-500/[0.07] dark:hover:border-blue-400/65 dark:hover:bg-blue-500/[0.12]"
+                      : "border-[#D6D1C6] bg-[#FCFBF9] hover:border-[#BEB8AA] hover:bg-white dark:border-white/[0.08] dark:bg-[#161B26] dark:hover:border-white/[0.18] dark:hover:bg-[#1D2433]"
                 }`}
               >
                 <div className="min-w-0 space-y-1">
@@ -376,7 +376,7 @@ export function SeletorTarefa({
                 </div>
 
                 {!desabilitada && (
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-900/[0.09] bg-[#F8F7F4] text-zinc-600 transition-all duration-150 group-hover:border-[#18181B] group-hover:bg-[#18181B] group-hover:text-white dark:border-white/[0.08] dark:bg-[#181920] dark:text-zinc-400 dark:group-hover:border-blue-500/50 dark:group-hover:bg-blue-600 dark:group-hover:text-white">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#D6D1C6] bg-[#F6F3EC] text-[#4E5563] transition-all duration-150 group-hover:border-[#16181D] group-hover:bg-[#16181D] group-hover:text-[#FCFBF9] dark:border-white/[0.09] dark:bg-[#11151E] dark:text-[#9CA6B8] dark:group-hover:border-blue-500/50 dark:group-hover:bg-blue-600 dark:group-hover:text-white">
                     <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </span>
                 )}
@@ -398,7 +398,7 @@ export function SeletorTarefa({
           <div>
             <h2
               id="seletor-mesa-titulo"
-              className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
+              className="font-editorial text-lg text-[#16181D] dark:text-[#F1F4F9]"
             >
               O que está na sua mesa agora?
             </h2>
@@ -433,7 +433,7 @@ export function SeletorTarefa({
           <div>
             <h2
               id="seletor-modal-titulo"
-              className="text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
+              className="font-editorial text-lg text-[#16181D] dark:text-[#F1F4F9]"
             >
               O que está na sua mesa?
             </h2>
@@ -521,11 +521,11 @@ export function BotaoFlutuanteTarefa({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       aria-label="Abrir seletor de tarefas (Alt+M)"
       title="Trocar tarefa (Alt+M)"
-      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-zinc-900/20 bg-[#18181B] px-4 py-2.5 text-xs font-medium text-white shadow-[0_12px_28px_-8px_rgba(24,24,27,0.35)] backdrop-blur-xl transition-all duration-150 hover:bg-[#27272A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 dark:border-blue-500/35 dark:bg-[#101115]/92 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_30px_-8px_rgba(0,0,0,0.75)] dark:hover:border-blue-400/70 dark:hover:bg-[#161820]"
+      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-slate-900/20 bg-[#16181D] px-4 py-2.5 text-xs font-medium text-[#FCFBF9] shadow-[0_12px_28px_-8px_rgba(22,24,29,0.38)] backdrop-blur-xl transition-all duration-150 hover:bg-[#232730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 dark:border-blue-500/45 dark:bg-[#11151E]/95 dark:text-[#F1F4F9] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_30px_-8px_rgba(0,0,0,0.8)] dark:hover:border-blue-400/75 dark:hover:bg-[#181E2B]"
     >
-      <Compass className="h-4 w-4 text-blue-300 dark:text-blue-400" />
+      <Compass className="h-4 w-4 text-[#6E9FF5] dark:text-blue-400" />
       <span>O que quer fazer?</span>
-      <kbd className="hidden rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-zinc-200 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-zinc-300 sm:inline-block">
+      <kbd className="hidden rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-200 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#9CA6B8] sm:inline-block">
         Alt+M
       </kbd>
     </button>

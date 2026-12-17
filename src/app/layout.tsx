@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -17,6 +17,14 @@ const geistMono = Geist_Mono({
   fallback: ["JetBrains Mono", "monospace"],
 });
 
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-editorial",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Auditor Tributário de Licitações | Reforma Tributária 2027",
   description:
@@ -31,7 +39,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`dark ${geistSans.variable} ${geistMono.variable}`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} ${newsreader.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[var(--obs-canvas)] font-sans text-[var(--obs-text-primary)] antialiased selection:bg-blue-500/25 selection:text-blue-700 dark:selection:text-blue-200">

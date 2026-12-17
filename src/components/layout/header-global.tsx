@@ -54,7 +54,7 @@ export function HeaderGlobal({ onAbrirSeletor }: HeaderGlobalProps) {
   const nomeTarefaAtual = NOMES_HUMANOS_ABA[abaAtiva];
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-zinc-900/[0.08] bg-[#F5F4EF]/80 shadow-[0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#07080B]/78 dark:shadow-[0_1px_0_rgba(255,255,255,0.03)]">
+    <header className="sticky top-0 z-40 h-14 border-b border-slate-900/[0.09] bg-[#F3F0EA]/85 shadow-[0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl dark:border-slate-200/[0.09] dark:bg-[#090B10]/85 dark:shadow-[0_1px_0_rgba(255,255,255,0.03)]">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Esquerda: Marca (volta ao Início) + Breadcrumb + Trocar tarefa */}
         <div className="flex min-w-0 items-center gap-2">
@@ -85,7 +85,7 @@ export function HeaderGlobal({ onAbrirSeletor }: HeaderGlobalProps) {
                 />
               </svg>
             </div>
-            <span className="hidden text-sm font-semibold tracking-tight text-zinc-900 transition-colors duration-150 group-hover:text-blue-600 dark:text-zinc-100 dark:group-hover:text-blue-400 sm:inline">
+            <span className="font-editorial hidden text-[17px] tracking-tight text-[#16181D] transition-colors duration-150 group-hover:text-blue-600 dark:text-[#F1F4F9] dark:group-hover:text-blue-400 sm:inline">
               Auditor 2027
             </span>
           </button>
@@ -205,7 +205,7 @@ export function HeaderGlobal({ onAbrirSeletor }: HeaderGlobalProps) {
             type="button"
             onClick={() => setCommandMenuAberto(true)}
             aria-label="Abrir menu de comandos (Ctrl+K)"
-            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-zinc-900/[0.10] bg-white/85 px-2 text-xs text-zinc-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:border-zinc-900/[0.20] hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.09] dark:bg-[#14151A] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18] dark:hover:text-zinc-100"
+            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-zinc-900/[0.10] bg-white/85 px-2 text-xs text-zinc-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:border-zinc-900/[0.20] hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.09] dark:bg-[#161B26] dark:text-[#9CA6B8] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18] dark:hover:text-[#F1F4F9]"
           >
             <kbd className="font-mono text-[11px] font-medium">Ctrl K</kbd>
           </button>

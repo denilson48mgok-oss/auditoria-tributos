@@ -568,7 +568,7 @@ export function PainelRecomposicaoContratos() {
                   className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
                     assinatura === "ATE_2026"
                       ? "border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-300"
-                      : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-zinc-400"
+                      : "border-[#D6D1C6] bg-[#F6F3EC] text-[#4E5563] hover:bg-[#ECE8DF] hover:text-[#16181D] dark:border-white/10 dark:bg-[#161B26] dark:text-[#9CA6B8] dark:hover:bg-[#1E2534] dark:hover:text-[#F1F4F9]"
                   }`}
                 >
                   <div className="font-semibold">Assinado até 2026</div>
@@ -580,7 +580,7 @@ export function PainelRecomposicaoContratos() {
                   className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
                     assinatura === "EM_2027"
                       ? "border-red-500 bg-red-500/10 text-red-700 dark:text-red-300"
-                      : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-zinc-400"
+                      : "border-[#D6D1C6] bg-[#F6F3EC] text-[#4E5563] hover:bg-[#ECE8DF] hover:text-[#16181D] dark:border-white/10 dark:bg-[#161B26] dark:text-[#9CA6B8] dark:hover:bg-[#1E2534] dark:hover:text-[#F1F4F9]"
                   }`}
                 >
                   <div className="font-semibold">Assinado já em 2027</div>
@@ -652,7 +652,7 @@ export function PainelRecomposicaoContratos() {
                       className={`rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
                         regime2026 === val
                           ? "border-blue-500 bg-blue-500/15 text-blue-700 dark:text-blue-300"
-                          : "border-zinc-900/[0.08] bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-zinc-400"
+                          : "border-[#D6D1C6] bg-[#F6F3EC] text-[#4E5563] hover:bg-[#ECE8DF] hover:text-[#16181D] dark:border-white/10 dark:bg-[#161B26] dark:text-[#9CA6B8] dark:hover:bg-[#1E2534] dark:hover:text-[#F1F4F9]"
                       }`}
                     >
                       {label}
@@ -1098,7 +1098,7 @@ export function PainelRecomposicaoContratos() {
                   className={`rounded-xl border p-3 text-left transition-colors ${
                     !ivaNaBase
                       ? "border-blue-500 bg-blue-500/10"
-                      : "border-zinc-900/[0.08] bg-white hover:bg-zinc-50 dark:border-white/[0.08] dark:bg-[#111113]"
+                      : "border-[#D6D1C6] bg-[#FCFBF9] hover:bg-[#F6F3EC] dark:border-white/10 dark:bg-[#161B26] dark:hover:bg-[#1E2534]"
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
@@ -1112,7 +1112,7 @@ export function PainelRecomposicaoContratos() {
                   <div className="mt-1 font-mono text-base font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                     {formatarMoedaPtBr(resultadoIndividual.precoTetoCenarioA)}
                   </div>
-                  <div className="text-[11px] text-zinc-500">
+                  <div className="text-[11px] text-zinc-500 dark:text-[#9CA6B8]">
                     Sem CBS/IBS na base do ICMS/ISS
                   </div>
                 </button>
@@ -1122,7 +1122,7 @@ export function PainelRecomposicaoContratos() {
                   className={`rounded-xl border p-3 text-left transition-colors ${
                     ivaNaBase
                       ? "border-blue-500 bg-blue-500/10"
-                      : "border-zinc-900/[0.08] bg-white hover:bg-zinc-50 dark:border-white/[0.08] dark:bg-[#111113]"
+                      : "border-[#D6D1C6] bg-[#FCFBF9] hover:bg-[#F6F3EC] dark:border-white/10 dark:bg-[#161B26] dark:hover:bg-[#1E2534]"
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
@@ -1136,7 +1136,7 @@ export function PainelRecomposicaoContratos() {
                   <div className="mt-1 font-mono text-base font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                     {formatarMoedaPtBr(resultadoIndividual.precoTetoCenarioB)}
                   </div>
-                  <div className="text-[11px] text-zinc-500">
+                  <div className="text-[11px] text-zinc-500 dark:text-[#9CA6B8]">
                     Inclui CBS/IBS na base do ICMS/ISS
                   </div>
                 </button>
@@ -1253,7 +1253,7 @@ export function PainelRecomposicaoContratos() {
                   type="button"
                   disabled={processandoLote}
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-900/[0.12] bg-zinc-50 px-4 py-2.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-zinc-100"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#D6D1C6] bg-[#F6F3EC] px-4 py-2.5 text-xs font-semibold text-[#16181D] hover:bg-[#ECE8DF] dark:border-white/12 dark:bg-[#161B26] dark:text-[#F1F4F9] dark:hover:bg-[#1E2534]"
                 >
                   <Upload className="h-4 w-4" />
                   Selecionar planilha preenchida
@@ -1354,7 +1354,7 @@ export function PainelRecomposicaoContratos() {
                       className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
                         filtroCarteira === val
                           ? "ui-segmented-active"
-                          : "bg-[#F0EEE8] text-zinc-700 hover:bg-[#E7E4DC] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]"
+                          : "bg-[#ECE8DF] text-[#4E5563] hover:bg-[#E1DCD0] hover:text-[#16181D] dark:bg-[#181E2B] dark:text-[#9CA6B8] dark:hover:bg-[#21293A] dark:hover:text-[#F1F4F9]"
                       }`}
                     >
                       {label}
