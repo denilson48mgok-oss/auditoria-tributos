@@ -24,16 +24,16 @@ export const GUIAS_AJUDA: Record<TelaAjudaId, GuiaTelaConteudo> = {
   inicio: {
     titulo: "Por onde começar no Auditor 2027",
     paraQueServe:
-      "É o ponto de partida do sistema: envie uma planilha de proposta para conferir vários itens de uma vez, faça uma simulação rápida em 10 segundos ou consulte se um produto tem isenção.",
+      "Escolha em 2 cliques o que está na sua mesa (um preço ou lance, uma planilha Excel, orçamentos de 2026 ou um contrato) para ir direto à ferramenta certa, sem precisar decorar nomes técnicos.",
     oQueTerEmMaos: [
-      "Planilha da proposta (.xlsx ou .csv) se quiser auditar vários itens de uma vez.",
-      "Um preço base ou código NCM/NBS se quiser testar um único produto ou serviço.",
-      "O estado (UF) e o exercício selecionados no topo da tela.",
+      "Um preço ou lance do pregão, ou a planilha Excel/CSV do fornecedor.",
+      "Cotações de 2026 (para ETP/TR) ou o contrato terceirizado se for avaliar reequilíbrio.",
+      "O estado (UF) e o ano-base ativos no canto superior direito (clique em 2027 · UF para ajustar).",
     ],
     passoAPasso: [
-      "Arraste a planilha do fornecedor na área central — ou clique em Testar com exemplo pronto (12 itens) para conhecer.",
-      "Para um teste rápido, digite um valor no card Simulação Rápida ou busque um produto em Consultar Produto ou Serviço.",
-      "Use os atalhos no rodapé para ir direto ao pregão (Consulta Rápida), comparar empresas, converter pesquisa 2026 ou reequilibrar contrato.",
+      "Na coluna da esquerda, escolha o que está na sua mesa agora (ex.: Um preço ou lance ou Uma planilha Excel).",
+      "Na coluna da direita, clique no que deseja fazer — o sistema abre a ferramenta na hora.",
+      "Dentro de qualquer tela, clique no botão flutuante 'O que quer fazer?' (ou em 'Trocar tarefa' no topo / Alt+M) para mudar de tarefa ou voltar às 3 recentes em 1 clique.",
     ],
     dicionario: [
       {

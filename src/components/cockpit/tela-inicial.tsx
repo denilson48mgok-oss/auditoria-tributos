@@ -2,32 +2,25 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowRight,
   Database,
   FileSpreadsheet,
   Search,
   Upload,
   Zap,
 } from "lucide-react";
-import {
-  formatarMoedaBRL,
-  useAuditor,
-} from "@/components/providers/auditor-context";
+import { useAuditor } from "@/components/providers/auditor-context";
 import {
   DeParaModal,
   usePlanilhaUpload,
 } from "@/components/auditoria/upload-mapper";
+import { SeletorTarefa } from "@/components/layout/seletor-tarefa";
 import {
   formatarCodigoCatalogo,
   BADGES_FISCAIS,
 } from "@/components/ui/fiscal-badge";
 import { BotaoComoUsar, DicaCampo } from "@/components/ui/guia-tela";
-import { auditarItem, resolverParametrosAno } from "@/lib/fiscal";
-import {
-  d,
-  tentarConverterDecimal,
-  ZERO,
-} from "@/lib/fiscal/arredondamento";
+import { resolverParametrosAno } from "@/lib/fiscal";
+import { d, ZERO } from "@/lib/fiscal/arredondamento";
 import type {
   ResultadoConsultaReceita,
   TipoOperacao,
@@ -48,16 +41,6 @@ const CHIPS_RADAR: Array<{
   { codigo: "10063021", codigoFormatado: "1006.30.21", rotulo: "Arroz" },
   { codigo: "27101921", codigoFormatado: "2710.19.21", rotulo: "Diesel" },
   { codigo: "40151200", codigoFormatado: "4015.12.00", rotulo: "Luva" },
-];
-
-const ATALHOS_RODAPE: Array<{
-  aba: "consulta" | "equalizador" | "pesquisa" | "reequilibrio";
-  rotulo: string;
-}> = [
-  { aba: "consulta", rotulo: "Conferir 1 lance no pregão" },
-  { aba: "equalizador", rotulo: "Comparar fornecedores" },
-  { aba: "pesquisa", rotulo: "Converter pesquisa 2026" },
-  { aba: "reequilibrio", rotulo: "Reequilibrar contrato" },
 ];
 
 function traduzirBadgeRadar(regra?: ResultadoConsultaReceita): {
@@ -127,20 +110,11 @@ function traduzirBadgeRadar(regra?: ResultadoConsultaReceita): {
   };
 }
 
-function parseValorMonetario(raw: string): string {
-  const conv = tentarConverterDecimal(raw);
-  if (!conv.presente || !conv.valido || !conv.valor || conv.valor.lt(ZERO)) {
-    return "0";
-  }
-  return conv.valor.toString();
-}
-
 export function TelaInicial() {
   const {
     metadata,
     configSessao,
     atualizarConfigSessao,
-    setAbaAtiva,
     carregarLoteTeste12,
     processandoLote,
     baixarPlanilhaModelo,
@@ -152,10 +126,6 @@ export function TelaInicial() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [arrastando, setArrastando] = useState(false);
   const [tickerFlash, setTickerFlash] = useState(false);
-
-  // Teste Relâmpago (Mini-Simulador Inline)
-  const [valorInput, setValorInput] = useState("10.000,00");
-  const [tipoTeste, setTipoTeste] = useState<TipoOperacao>("BEM");
 
   // Radar NCM / NBS
   const [buscaRadar, setBuscaRadar] = useState("");
@@ -198,53 +168,6 @@ export function TelaInicial() {
       efetivoStr: efetivoPct.toFixed(2).replace(".", ","),
     };
   }, [configSessao]);
-
-  // Cálculo instantâneo via motor real (sem network latency)
-  const simulacaoRelampago = useMemo(() => {
-    const vLiqStr = parseValorMonetario(valorInput);
-
-    const comRedutor = auditarItem(
-      {
-        id: "cockpit-relampago-com",
-        numeroItem: "01",
-        descricao: "Teste Relâmpago",
-        tipoOperacao: tipoTeste,
-        quantidade: "1",
-        recolheCbsIbsPorFora: true,
-        dispensaPresencial: false,
-        valorLiquidoBase: vLiqStr,
-      },
-      configSessao
-    );
-
-    const semRedutor = auditarItem(
-      {
-        id: "cockpit-relampago-sem",
-        numeroItem: "01",
-        descricao: "Teste Relâmpago Sem Redutor",
-        tipoOperacao: tipoTeste,
-        quantidade: "1",
-        recolheCbsIbsPorFora: true,
-        dispensaPresencial: true,
-        valorLiquidoBase: vLiqStr,
-      },
-      configSessao
-    );
-
-    const gov = comRedutor.cenarioAtivo.demonstrativoGov;
-    const paramsAno = resolverParametrosAno(configSessao);
-    const redutorPct = d(paramsAno?.redutorComprasGovPct ?? "39.70")
-      .toFixed(1)
-      .replace(".", ",");
-
-    return {
-      vLiqStr,
-      precoComRedutor: comRedutor.cenarioAtivo.precoTotalAuditado,
-      precoSemRedutor: semRedutor.cenarioAtivo.precoTotalAuditado,
-      economiaRedutor: gov.economiaRedutorGov,
-      redutorLabel: redutorPct,
-    };
-  }, [configSessao, tipoTeste, valorInput]);
 
   // Busca instantânea Radar NCM / NBS com debounce de 150ms
   useEffect(() => {
@@ -324,7 +247,7 @@ export function TelaInicial() {
         className="obs-dot-grid pointer-events-none absolute inset-0"
       />
 
-      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-56px)] max-w-5xl flex-col justify-center gap-3 px-6 py-3 lg:gap-3.5">
+      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-56px)] max-w-5xl flex-col justify-center gap-4 px-4 py-5 sm:px-6">
         {/* BLOCO 1 — Cabeçalho Acolhedor + Faixa de Parâmetros Traduzida */}
         <section className="space-y-2.5">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -333,9 +256,8 @@ export function TelaInicial() {
                 Auditoria Tributária de Licitações
               </h1>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm">
-                Confira planilhas de fornecedores, descubra preços justos com o
-                desconto público de {equacaoViva.redutorStr}% e gere textos
-                prontos para o processo.
+                Confira lances, planilhas e contratos com o desconto público de{" "}
+                {equacaoViva.redutorStr}% e gere textos prontos para o processo.
               </p>
             </div>
             <div className="shrink-0 pt-0.5">
@@ -409,206 +331,102 @@ export function TelaInicial() {
           </div>
         </section>
 
-        {/* BLOCO 2 — Palco Central: Dropzone Tátil */}
-        <section
-          onDragOver={(e) => {
-            e.preventDefault();
-            setArrastando(true);
-          }}
-          onDragLeave={() => setArrastando(false)}
-          onDrop={handleDrop}
-          className={`relative rounded-2xl border px-6 py-4 text-center obs-hairline transition-all duration-150 sm:px-8 sm:py-5 ${
-            arrastando
-              ? "scale-[1.005] border-solid border-blue-400 bg-blue-500/[0.06]"
-              : "border-dashed border-zinc-900/[0.16] bg-white hover:border-blue-500/40 dark:border-white/[0.15] dark:bg-[#111113] dark:hover:border-blue-500/40"
-          }`}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".xlsx,.xls,.csv"
-            onChange={handleFileChange}
-            className="hidden"
-          />
+        {/* BLOCO 2 — Destaque Principal: Navegação Guiada "O que está na sua mesa?" */}
+        <SeletorTarefa modo="inline" />
 
-          <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400">
-            {arrastando ? (
-              <Upload className="h-4 w-4" />
-            ) : (
-              <FileSpreadsheet className="h-4 w-4" />
-            )}
-          </div>
-
-          <h2 className="mt-2 text-base font-medium tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-lg">
-            {carregandoParse
-              ? "Lendo colunas da planilha..."
-              : arrastando
-                ? "Solte o arquivo para conferir os preços"
-                : "Auditar planilha de proposta (Excel ou CSV)"}
-          </h2>
-
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Arraste o arquivo do fornecedor aqui. Tudo funciona no seu
-            computador, sem enviar dados para fora.
-          </p>
-
-          {/* Barra de Ações (3 níveis) */}
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={carregandoParse}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white shadow-[0_0_20px_-4px_rgba(37,99,235,0.55)] transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              <span>Selecionar planilha</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void carregarLoteTeste12()}
-              disabled={processandoLote}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-900/[0.10] bg-zinc-50 px-4 text-xs font-medium text-zinc-800 transition-colors duration-150 hover:border-blue-500/40 hover:bg-zinc-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.10] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:border-blue-500/40 dark:hover:bg-white/[0.09]"
-            >
-              <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-              <span>
-                {processandoLote
-                  ? "Auditando 12 itens..."
-                  : "Testar com exemplo pronto (12 itens)"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void baixarPlanilhaModelo()}
-              disabled={baixandoTemplate}
-              className="px-1.5 text-xs text-zinc-500 underline-offset-4 transition-colors duration-150 hover:text-blue-600 hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:hover:text-blue-400"
-            >
-              {baixandoTemplate
-                ? "Gerando planilha modelo..."
-                : "Baixar planilha modelo (.xlsx)"}
-            </button>
-          </div>
-
-          {(erroUpload || erroLote) && !dadosParse && (
-            <p className="mt-2.5 text-xs text-rose-600 dark:text-rose-400">
-              {erroUpload || erroLote}
-            </p>
-          )}
-        </section>
-
-        {/* BLOCO 3 — Linha Bento Inferior (2 Micro-Widgets Vivos) */}
+        {/* BLOCO 3 — Linha Compacta de Utilitários (Dropzone Excel + Consulta NCM/NBS) */}
         <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-          {/* Card Esquerdo — Simulação Rápida */}
-          <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-zinc-900/[0.08] bg-white p-4 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                <h3 className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
-                  Simulação Rápida (10 segundos)
-                </h3>
+          {/* Esquerda — Dropzone rápida de Excel */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setArrastando(true);
+            }}
+            onDragLeave={() => setArrastando(false)}
+            onDrop={handleDrop}
+            className={`flex flex-col justify-between gap-3 rounded-xl border p-4 obs-hairline transition-all duration-150 ${
+              arrastando
+                ? "scale-[1.005] border-solid border-blue-400 bg-blue-500/[0.06]"
+                : "border-dashed border-zinc-900/[0.16] bg-white hover:border-blue-500/40 dark:border-white/[0.15] dark:bg-[#111113] dark:hover:border-blue-500/40"
+            }`}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                {arrastando ? (
+                  <Upload className="h-4 w-4" />
+                ) : (
+                  <FileSpreadsheet className="h-4 w-4" />
+                )}
               </div>
+              <div className="min-w-0 space-y-0.5">
+                <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  {carregandoParse
+                    ? "Lendo colunas da planilha..."
+                    : arrastando
+                      ? "Solte o arquivo para conferir os preços"
+                      : "Já está com a planilha pronta?"}
+                </h3>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Arraste o Excel ou CSV do fornecedor aqui para ir direto à
+                  auditoria (100% offline).
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  abrirNoSimulador({
-                    valorLiquidoBase: simulacaoRelampago.vLiqStr,
-                    tipoOperacao: tipoTeste,
-                    descricao: "Item da Simulação Rápida",
-                  })
-                }
-                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition-colors duration-150 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:text-zinc-400 dark:hover:text-blue-400"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={carregandoParse}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white transition-colors duration-150 hover:bg-blue-500 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60"
               >
-                <span>Simulador completo</span>
-                <ArrowRight className="h-3 w-3" />
+                <Upload className="h-3.5 w-3.5" />
+                <span>Selecionar planilha</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void carregarLoteTeste12()}
+                disabled={processandoLote}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-900/[0.10] bg-zinc-50 px-3 text-xs font-medium text-zinc-800 transition-colors duration-150 hover:border-blue-500/40 hover:bg-zinc-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.10] dark:bg-white/[0.05] dark:text-zinc-200 dark:hover:border-blue-500/40 dark:hover:bg-white/[0.09]"
+              >
+                <Zap className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                <span>
+                  {processandoLote ? "Auditando..." : "Exemplo (12 itens)"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void baixarPlanilhaModelo()}
+                disabled={baixandoTemplate}
+                className="px-1 text-xs text-zinc-500 underline-offset-4 transition-colors duration-150 hover:text-blue-600 hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:hover:text-blue-400"
+              >
+                {baixandoTemplate ? "Gerando..." : "Modelo (.xlsx)"}
               </button>
             </div>
 
-            {/* Controle Compacto */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="cockpit-simulacao-valor"
-                className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
-              >
-                Preço base sem impostos (R$)
-              </label>
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative min-w-[140px] flex-1">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-zinc-500">
-                    R$
-                  </span>
-                  <input
-                    id="cockpit-simulacao-valor"
-                    type="text"
-                    inputMode="decimal"
-                    value={valorInput}
-                    onChange={(e) => setValorInput(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-900/[0.08] bg-zinc-50 py-1.5 pl-9 pr-3 font-mono text-sm font-medium tabular-nums text-zinc-950 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-50"
-                  />
-                </div>
-
-                <div className="flex rounded-lg border border-zinc-900/[0.08] bg-zinc-100 p-0.5 dark:border-white/[0.08] dark:bg-[#18181B]">
-                  <button
-                    type="button"
-                    onClick={() => setTipoTeste("BEM")}
-                    className={`rounded-md px-2 py-1 text-[11px] font-medium tabular-nums transition-colors duration-150 ${
-                      tipoTeste === "BEM"
-                        ? "bg-blue-600/15 text-blue-700 shadow-xs dark:bg-blue-500/15 dark:text-blue-300"
-                        : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-                    }`}
-                  >
-                    Produto (ICMS {configSessao.icmsPct.replace(".", ",")}%)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTipoTeste("SERVICO")}
-                    className={`rounded-md px-2 py-1 text-[11px] font-medium tabular-nums transition-colors duration-150 ${
-                      tipoTeste === "SERVICO"
-                        ? "bg-blue-600/15 text-blue-700 shadow-xs dark:bg-blue-500/15 dark:text-blue-300"
-                        : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-                    }`}
-                  >
-                    Serviço (ISS {configSessao.issPct.replace(".", ",")}%)
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Saída Instantânea */}
-            <div className="grid grid-cols-2 gap-2.5 font-mono tabular-nums">
-              <div className="rounded-lg border border-blue-500/20 bg-blue-500/[0.05] px-3 py-2 dark:border-blue-500/20 dark:bg-blue-500/[0.06]">
-                <p className="font-sans text-[11px] text-zinc-600 dark:text-zinc-300">
-                  Para o Governo (desconto {simulacaoRelampago.redutorLabel}%)
-                </p>
-                <p className="mt-0.5 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                  {formatarMoedaBRL(simulacaoRelampago.precoComRedutor)}
-                </p>
-              </div>
-              <div className="rounded-lg border border-zinc-900/[0.06] bg-zinc-50 px-3 py-2 dark:border-white/[0.06] dark:bg-[#18181B]/70">
-                <p className="font-sans text-[11px] text-zinc-500">
-                  Mercado Privado (sem desconto)
-                </p>
-                <p className="mt-0.5 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                  {formatarMoedaBRL(simulacaoRelampago.precoSemRedutor)}
-                </p>
-              </div>
-            </div>
-
-            {/* Economia financeira positiva */}
-            <div className="flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/[0.08] px-3 py-1.5 text-xs text-emerald-700 dark:text-emerald-400">
-              <span>Economia para o órgão</span>
-              <span className="font-mono font-semibold tabular-nums">
-                {formatarMoedaBRL(simulacaoRelampago.economiaRedutor)}
-              </span>
-            </div>
+            {(erroUpload || erroLote) && !dadosParse && (
+              <p className="text-xs text-rose-600 dark:text-rose-400">
+                {erroUpload || erroLote}
+              </p>
+            )}
           </div>
 
-          {/* Card Direito — Consultar Produto ou Serviço (NCM / NBS) */}
+          {/* Direita — Consultar Produto ou Serviço (NCM / NBS) */}
           <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-zinc-900/[0.08] bg-white p-4 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Database className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
-                <h3 className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                   Consultar Produto ou Serviço (NCM / NBS)
                 </h3>
               </div>
@@ -717,25 +535,6 @@ export function TelaInicial() {
             )}
           </div>
         </section>
-
-        {/* BLOCO 4 — Barra Ultra-Compacta de Atalhos no Rodapé */}
-        <nav
-          aria-label="Atalhos rápidos para ferramentas"
-          className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-xs text-zinc-500 dark:text-zinc-400"
-        >
-          <span>Ou ir direto para:</span>
-          {ATALHOS_RODAPE.map((item) => (
-            <button
-              key={item.aba}
-              type="button"
-              onClick={() => setAbaAtiva(item.aba)}
-              className="inline-flex items-center gap-1 rounded-full border border-zinc-900/[0.08] bg-white px-3 py-1 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-blue-500/40 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400"
-            >
-              <span>{item.rotulo}</span>
-              <ArrowRight className="h-3 w-3 opacity-60" />
-            </button>
-          ))}
-        </nav>
       </div>
 
       {dadosParse && arquivoSelecionado && (
