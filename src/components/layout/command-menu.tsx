@@ -137,6 +137,7 @@ export function CommandMenu() {
           simulador: "simulador-ncm-search",
           equalizador: "eq-ncm",
           reequilibrio: "reequilibrio-valor-input",
+          recomposicao: "recomposicao-contrato-input",
           pesquisa: "pesquisa-descricao-input",
           parametros: "parametros-uf-search",
         };
@@ -258,6 +259,17 @@ export function CommandMenu() {
         icon: <Scale className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />,
         onSelect: () => {
           setAbaAtiva("reequilibrio");
+          setCommandMenuAberto(false);
+        },
+      },
+      {
+        id: "nav-recomposicao",
+        grupo: "Navegação",
+        titulo: "Ir para Recomposição: Bens e Serviços (Art. 374/375)",
+        subtitulo: "Pedidos de aumento, redução de ofício e revisão de carteira .xlsx",
+        icon: <Scale className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />,
+        onSelect: () => {
+          setAbaAtiva("recomposicao");
           setCommandMenuAberto(false);
         },
       },

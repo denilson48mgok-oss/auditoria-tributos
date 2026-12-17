@@ -30,6 +30,7 @@ export type AbaNavegacao =
   | "simulador"
   | "equalizador"
   | "reequilibrio"
+  | "recomposicao"
   | "pesquisa"
   | "parametros";
 export type TemaInterface = "dark" | "light";
@@ -153,6 +154,7 @@ function parseAbaFromLocation(): AbaNavegacao {
   if (tab === "simulador") return "simulador";
   if (tab === "equalizador") return "equalizador";
   if (tab === "reequilibrio") return "reequilibrio";
+  if (tab === "recomposicao") return "recomposicao";
   if (tab === "pesquisa") return "pesquisa";
   if (tab === "parametros") return "parametros";
   return "inicio";

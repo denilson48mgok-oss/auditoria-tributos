@@ -17,6 +17,7 @@ import { PainelLote } from "@/components/auditoria/painel-lote";
 import { PainelConsultaRapida } from "@/components/consulta/painel-consulta-rapida";
 import { PainelEqualizador } from "@/components/modulos/painel-equalizador";
 import { PainelPesquisaPrecos } from "@/components/modulos/painel-pesquisa-precos";
+import { PainelRecomposicaoContratos } from "@/components/modulos/painel-recomposicao-contratos";
 import { PainelReequilibrioTcu } from "@/components/modulos/painel-reequilibrio-tcu";
 import { PainelSimulador } from "@/components/simulador/painel-simulador";
 import { PainelParametros } from "@/components/parametros/painel-parametros";
@@ -37,6 +38,7 @@ function ConteudoAbas({ abaAtiva }: { abaAtiva: ReturnType<typeof useAuditor>["a
       {abaAtiva === "simulador" && <PainelSimulador />}
       {abaAtiva === "equalizador" && <PainelEqualizador />}
       {abaAtiva === "reequilibrio" && <PainelReequilibrioTcu />}
+      {abaAtiva === "recomposicao" && <PainelRecomposicaoContratos />}
       {abaAtiva === "pesquisa" && <PainelPesquisaPrecos />}
       {abaAtiva === "parametros" && <PainelParametros />}
     </main>

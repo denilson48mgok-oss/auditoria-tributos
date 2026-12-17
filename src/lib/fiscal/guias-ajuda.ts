@@ -1,6 +1,7 @@
 export type TelaAjudaId =
   | "inicio"
   | "reequilibrio"
+  | "recomposicao"
   | "lote"
   | "consulta"
   | "equalizador"
@@ -267,6 +268,43 @@ export const GUIAS_AJUDA: Record<TelaAjudaId, GuiaTelaConteudo> = {
         termo: "Simples Nacional / MEI neutro",
         traducao:
           "Empresas do Simples recolhem guia única (DAS), então seus preços de referência não recebem o ajuste do Regime Regular.",
+      },
+    ],
+  },
+  recomposicao: {
+    titulo: "Recomposição de Contratos e Atas (Bens e Serviços Gerais)",
+    paraQueServe:
+      "Analisa pedidos de reequilíbrio ou revisa contratos vigentes de fornecimento de mercadorias e serviços comuns assinados até 2026, dizendo na hora se o órgão deve Deferir, Cortar (Glosa), Indeferir ou Agir de Ofício para baixar o preço. Para terceirização com mão de obra exclusiva (limpeza, vigilância, apoio com postos), use o módulo IN 05/2017.",
+    oQueTerEmMaos: [
+      "O contrato ou Ata de Registro de Preços (ARP) vigente assinado até 2026 e o saldo restante para 2027.",
+      "O CNPJ ou regime tributário da empresa em 2026 (Lucro Real, Lucro Presumido ou Simples Nacional).",
+      "O valor pedido pela empresa (se houve requerimento) ou a planilha modelo preenchida para revisar vários contratos de uma vez.",
+    ],
+    passoAPasso: [
+      "Informe se o contrato foi assinado até 2026, cole o CNPJ da empresa e escolha se é Produto (NCM) ou Serviço comum (NBS).",
+      "Digite o preço atual de 2026, o saldo restante em 2027 e diga se é revisão preventiva ou se a empresa protocolou pedido.",
+      "Confira o veredito, a cascata 'De onde saiu cada número?' e copie o Parecer p/ SEI ou a Notificação p/ Empresa em 1 clique.",
+    ],
+    dicionario: [
+      {
+        termo: "Agir de Ofício (Art. 375, LC 214/2025)",
+        traducao:
+          "Quando o imposto cai em 2027 (muito comum em mercadorias de Lucro Real e Cesta Básica), a Administração deve notificar a empresa por iniciativa própria para baixar o preço e gerar economia.",
+      },
+      {
+        termo: "Diferença para o módulo IN 05/2017",
+        traducao:
+          "Use IN 05/2017 apenas para terceirização com mão de obra exclusiva (planilha de postos, salários e encargos). Use esta tela para compras de mercadorias, Atas (ARP) e serviços gerais sem postos dedicados.",
+      },
+      {
+        termo: "Proteção Anti-Ultra Petita",
+        traducao:
+          "Se a empresa pediu um aumento menor do que o teto calculado pela lei, o órgão aprova exatamente o que ela pediu — nunca concede a mais.",
+      },
+      {
+        termo: "Trava de 2027 / Simples / Monofásico",
+        traducao:
+          "Contratos assinados já em 2027, empresas do Simples Nacional/MEI, optantes do Simples Híbrido e combustíveis monofásicos não têm direito a recomposição pela Reforma.",
       },
     ],
   },

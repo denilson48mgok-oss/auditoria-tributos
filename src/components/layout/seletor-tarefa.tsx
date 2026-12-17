@@ -30,7 +30,8 @@ export const NOMES_HUMANOS_ABA: Record<AbaNavegacao, string> = {
   simulador: "Simular preço completo",
   auditoria: "Auditar planilha Excel",
   pesquisa: "Converter pesquisa 2026",
-  reequilibrio: "Reequilibrar contrato",
+  reequilibrio: "Reequilibrar contrato (IN 05/2017)",
+  recomposicao: "Recomposição: Bens e Serviços",
   parametros: "Parâmetros do sistema",
 };
 
@@ -40,7 +41,8 @@ const ROTULOS_CURTOS_RECENTES: Partial<Record<AbaNavegacao, string>> = {
   simulador: "Simular preço",
   auditoria: "Auditar planilha",
   pesquisa: "Pesquisa 2026",
-  reequilibrio: "Reequilibrar contrato",
+  reequilibrio: "Terceirização IN 05",
+  recomposicao: "Contratos e Atas",
 };
 
 type ObjetoMesaId = "preco" | "planilha" | "orcamentos" | "contrato" | "nota";
@@ -127,16 +129,23 @@ const OBJETOS_MESA: readonly ObjetoMesa[] = [
   },
   {
     id: "contrato",
-    titulo: "Um contrato de serviço",
-    subtitulo: "Terceirização contínua (limpeza, vigilância, apoio)",
+    titulo: "Um contrato vigente ou Ata (ARP)",
+    subtitulo: "Contratos assinados até 2026 — terceirização, fornecimento ou serviços",
     icone: Briefcase,
     acoes: [
       {
         id: "reequilibrar-contrato",
-        titulo: "Ver se o contrato sobe ou cai em 2027",
+        titulo: "Terceirização com mão de obra exclusiva (IN 05/2017)",
         descricao:
-          "Calcule o reequilíbrio da IN 05/2017 conforme o Acórdão 3.290/2026-TCU",
+          "Limpeza, vigilância, apoio administrativo com planilha de postos (Acórdão 3.290/2026-TCU)",
         aba: "reequilibrio",
+      },
+      {
+        id: "recompor-bens-servicos",
+        titulo: "Fornecimento de bens ou serviços gerais",
+        descricao:
+          "Pedidos de aumento, redução de ofício (Art. 375) e revisão de carteira em Excel",
+        aba: "recomposicao",
         destaque: true,
       },
     ],
@@ -165,6 +174,7 @@ const ABAS_RECENTES_VALIDAS = new Set<AbaNavegacao>([
   "auditoria",
   "pesquisa",
   "reequilibrio",
+  "recomposicao",
 ]);
 
 function lerTarefasRecentes(): AbaNavegacao[] {
