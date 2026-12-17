@@ -20,6 +20,7 @@ import {
   useAuditor,
 } from "@/components/providers/auditor-context";
 import { BADGES_FISCAIS } from "@/components/ui/fiscal-badge";
+import { CampoCnpj } from "@/components/ui/campo-cnpj";
 import { BotaoComoUsar, DicaCampo } from "@/components/ui/guia-tela";
 import {
   CEM,
@@ -449,6 +450,20 @@ export function PainelReequilibrioTcu() {
                 </span>{" "}
                 = Real) ou na nota fiscal/CNPJ.
               </p>
+              <div className="mt-2.5">
+                <CampoCnpj
+                  ufSessao={configSessao.uf}
+                  onResultado={(dados) => {
+                    if (dados.regime2026 === "SIMPLES_DAS") {
+                      setRegime2026("SIMPLES_DAS");
+                    } else if (dados.regime2026 === "LUCRO_REAL") {
+                      setRegime2026("NAO_CUMULATIVO");
+                    } else if (dados.regime2026 === "LUCRO_PRESUMIDO") {
+                      setRegime2026("CUMULATIVO");
+                    }
+                  }}
+                />
+              </div>
               <div className="mt-2.5 grid grid-cols-2 gap-1.5">
                 {REGIMES_2026.map((item) => {
                   const ativo = regime2026 === item.id;
