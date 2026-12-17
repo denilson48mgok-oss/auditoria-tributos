@@ -503,14 +503,14 @@ export function PainelRecomposicaoContratos() {
       </div>
 
       {/* Seletor de 2 modos */}
-      <div className="inline-flex rounded-xl border border-zinc-900/[0.08] bg-zinc-100/80 p-1 dark:border-white/[0.08] dark:bg-[#111113]">
+      <div className="ui-segmented-track inline-flex rounded-xl p-1">
         <button
           type="button"
           onClick={() => setModoTela("individual")}
-          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all ${
             modoTela === "individual"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              ? "ui-segmented-active"
+              : "ui-segmented-idle"
           }`}
         >
           <FileText className="h-3.5 w-3.5" />
@@ -519,16 +519,22 @@ export function PainelRecomposicaoContratos() {
         <button
           type="button"
           onClick={() => setModoTela("lote")}
-          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all ${
             modoTela === "lote"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              ? "ui-segmented-active"
+              : "ui-segmented-idle"
           }`}
         >
           <FileSpreadsheet className="h-3.5 w-3.5" />
           Revisar Carteira em Lote (.xlsx)
           {itensLote.length > 0 && (
-            <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px]">
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                modoTela === "lote"
+                  ? "bg-white/20 text-white"
+                  : "bg-zinc-900/[0.08] text-zinc-700 dark:bg-white/10 dark:text-zinc-200"
+              }`}
+            >
               {itensLote.length}
             </span>
           )}
@@ -1002,8 +1008,8 @@ export function PainelRecomposicaoContratos() {
 
               {/* Placar de 3 KPIs */}
               <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-lg border border-zinc-900/[0.08] bg-zinc-50 p-3 dark:border-white/[0.08] dark:bg-[#09090B]">
-                  <div className="text-[11px] font-medium text-zinc-500">
+                <div className="ui-well rounded-lg p-3">
+                  <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                     {resultadoIndividual.houvePedido
                       ? "Preço Aprovado 2027"
                       : "Preço Justo 2027"}
@@ -1011,13 +1017,13 @@ export function PainelRecomposicaoContratos() {
                   <div className="mt-1 font-mono text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
                     {formatarMoedaPtBr(resultadoIndividual.precoAprovado2027)}
                   </div>
-                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
                     Teto legal: {formatarMoedaPtBr(resultadoIndividual.precoTeto2027)}
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-zinc-900/[0.08] bg-zinc-50 p-3 dark:border-white/[0.08] dark:bg-[#09090B]">
-                  <div className="text-[11px] font-medium text-zinc-500">
+                <div className="ui-well rounded-lg p-3">
+                  <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                     Variação Tributária
                   </div>
                   <div
@@ -1037,14 +1043,14 @@ export function PainelRecomposicaoContratos() {
                     {Number(resultadoIndividual.variacaoPct) > 0 ? "+" : ""}
                     {formatarNumeroPtBr(resultadoIndividual.variacaoPct)}%
                   </div>
-                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
                     {Number(resultadoIndividual.deltaUnitario) > 0 ? "+" : ""}
                     {formatarMoedaPtBr(resultadoIndividual.deltaUnitario)} / unid.
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-zinc-900/[0.08] bg-zinc-50 p-3 dark:border-white/[0.08] dark:bg-[#09090B]">
-                  <div className="text-[11px] font-medium text-zinc-500">
+                <div className="ui-well rounded-lg p-3">
+                  <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                     {Number(resultadoIndividual.excessoSaldoTotal) > 0
                       ? "Excesso Barrado (Glosa)"
                       : "Impacto no Saldo 2027"}
@@ -1062,7 +1068,7 @@ export function PainelRecomposicaoContratos() {
                       ? formatarMoedaPtBr(resultadoIndividual.excessoSaldoTotal)
                       : formatarMoedaPtBr(resultadoIndividual.impactoSaldo2027)}
                   </div>
-                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
                     Saldo 2027:{" "}
                     {formatarMoedaPtBr(resultadoIndividual.impactoSaldo2027)}
                   </div>
@@ -1276,53 +1282,53 @@ export function PainelRecomposicaoContratos() {
               {/* 4 KPI Cards */}
               {resumoLote && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-xl border border-zinc-900/[0.08] bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
-                    <div className="text-[11px] font-medium text-zinc-500">
+                  <div className="ui-kpi-card ui-kpi-accent-neutral rounded-xl p-4">
+                    <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                       Contratos / Itens Auditados
                     </div>
                     <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
                       {resumoLote.totalContratos}{" "}
-                      <span className="text-sm font-normal text-zinc-500">
+                      <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
                         / {resumoLote.totalItens} itens
                       </span>
                     </div>
-                    <div className="mt-1 truncate text-[11px] text-zinc-500">
+                    <div className="mt-1 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
                       {nomeArquivoLote}
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4">
-                    <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  <div className="ui-kpi-card ui-kpi-accent-emerald rounded-xl p-4">
+                    <div className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                       Economia de Ofício a Recuperar
                     </div>
                     <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                       {formatarMoedaPtBr(resumoLote.economiaOficioTotal)}
                     </div>
-                    <div className="mt-1 text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
+                    <div className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                       {resumoLote.qtdAgirDeOficio} item(ns) com redução (Art. 375)
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-blue-500/30 bg-blue-500/[0.06] p-4">
-                    <div className="text-[11px] font-semibold text-blue-700 dark:text-blue-300">
+                  <div className="ui-kpi-card ui-kpi-accent-cobalt rounded-xl p-4">
+                    <div className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                       Excesso Barrado em Pedidos
                     </div>
                     <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-blue-700 dark:text-blue-400">
                       {formatarMoedaPtBr(resumoLote.excessoBarradoTotal)}
                     </div>
-                    <div className="mt-1 text-[11px] text-blue-700/80 dark:text-blue-300/80">
+                    <div className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                       {resumoLote.qtdIndeferirOuCortar} pedido(s) glosados ou indeferidos
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-zinc-900/[0.08] bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]">
-                    <div className="text-[11px] font-medium text-zinc-500">
+                  <div className="ui-kpi-card ui-kpi-accent-amber rounded-xl p-4">
+                    <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                       Acréscimos Aprováveis
                     </div>
                     <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
                       {formatarMoedaPtBr(resumoLote.acrescimoAprovadoTotal)}
                     </div>
-                    <div className="mt-1 text-[11px] text-zinc-500">
+                    <div className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                       {resumoLote.qtdDeferir} deferimento(s) dentro do teto
                     </div>
                   </div>
@@ -1330,7 +1336,7 @@ export function PainelRecomposicaoContratos() {
               )}
 
               {/* Barra de Filtros + Toggle de Visão + Exportar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-900/[0.08] bg-white p-3 dark:border-white/[0.08] dark:bg-[#111113]">
+              <div className="ui-surface flex flex-wrap items-center justify-between gap-3 rounded-xl p-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(
                     [
@@ -1345,10 +1351,10 @@ export function PainelRecomposicaoContratos() {
                       key={val}
                       type="button"
                       onClick={() => setFiltroCarteira(val)}
-                      className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                      className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
                         filtroCarteira === val
-                          ? "bg-blue-600 text-white"
-                          : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-white/[0.04] dark:text-zinc-300"
+                          ? "ui-segmented-active"
+                          : "bg-[#F0EEE8] text-zinc-700 hover:bg-[#E7E4DC] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]"
                       }`}
                     >
                       {label}
@@ -1358,14 +1364,14 @@ export function PainelRecomposicaoContratos() {
 
                 <div className="flex flex-wrap items-center gap-2">
                   {resumoLote && resumoLote.totalContratos < resumoLote.totalItens && (
-                    <div className="inline-flex rounded-lg border border-zinc-900/[0.08] p-0.5 dark:border-white/[0.08]">
+                    <div className="ui-segmented-track inline-flex rounded-lg p-0.5">
                       <button
                         type="button"
                         onClick={() => setVisaoCarteira("ITENS")}
-                        className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
                           visaoCarteira === "ITENS"
-                            ? "bg-blue-600 text-white"
-                            : "text-zinc-600 dark:text-zinc-400"
+                            ? "ui-segmented-active"
+                            : "ui-segmented-idle"
                         }`}
                       >
                         Por Item ({resumoLote.totalItens})
@@ -1373,10 +1379,10 @@ export function PainelRecomposicaoContratos() {
                       <button
                         type="button"
                         onClick={() => setVisaoCarteira("CONTRATOS")}
-                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
                           visaoCarteira === "CONTRATOS"
-                            ? "bg-blue-600 text-white"
-                            : "text-zinc-600 dark:text-zinc-400"
+                            ? "ui-segmented-active"
+                            : "ui-segmented-idle"
                         }`}
                       >
                         <Layers className="h-3 w-3" />

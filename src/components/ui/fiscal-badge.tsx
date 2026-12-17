@@ -16,43 +16,43 @@ export const BADGES_FISCAIS: Record<CodigoAlerta, BadgeConfig> = {
     rotulo: "OK",
     rotuloCurto: "OK",
     classe:
-      "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:text-emerald-400",
+      "bg-emerald-600/[0.09] text-[#047857] border-emerald-700/20 dark:bg-emerald-500/12 dark:text-emerald-300 dark:border-emerald-500/25",
   },
   REDUTOR_ESQUECIDO: {
     rotulo: "REDUTOR_ESQUECIDO",
     rotuloCurto: "Redutor Esquecido",
     classe:
-      "bg-rose-500/10 text-rose-700 border-rose-500/25 dark:text-rose-400",
+      "bg-rose-600/[0.09] text-[#BE123C] border-rose-700/20 dark:bg-rose-500/12 dark:text-rose-300 dark:border-rose-500/25",
   },
   DIVERGENCIA_BASE: {
     rotulo: "DIVERGENCIA_BASE",
     rotuloCurto: "Divergência Base",
     classe:
-      "bg-amber-500/10 text-amber-700 border-amber-500/25 dark:text-amber-400",
+      "bg-amber-600/[0.10] text-[#B45309] border-amber-700/25 dark:bg-amber-500/12 dark:text-amber-300 dark:border-amber-500/25",
   },
   SIMPLES_REDUTOR_INDEVIDO: {
     rotulo: "SIMPLES_REDUTOR_INDEVIDO",
     rotuloCurto: "Simples Indevido",
     classe:
-      "bg-orange-500/10 text-orange-700 border-orange-500/25 dark:text-orange-400",
+      "bg-orange-600/[0.10] text-[#C2410C] border-orange-700/25 dark:bg-orange-500/12 dark:text-orange-300 dark:border-orange-500/25",
   },
   REVISAO_MANUAL_NCM: {
     rotulo: "REVISAO_MANUAL_NCM",
     rotuloCurto: "Revisão NCM",
     classe:
-      "bg-violet-500/10 text-violet-700 border-violet-500/25 dark:text-violet-300",
+      "bg-violet-600/[0.09] text-[#6D28D9] border-violet-700/20 dark:bg-violet-500/12 dark:text-violet-300 dark:border-violet-500/25",
   },
   DIVERGENCIA_VALOR: {
     rotulo: "DIVERGENCIA_VALOR",
     rotuloCurto: "Divergência Valor",
     classe:
-      "bg-red-500/10 text-red-700 border-red-500/25 dark:text-red-400",
+      "bg-rose-600/[0.09] text-[#BE123C] border-rose-700/20 dark:bg-red-500/12 dark:text-red-300 dark:border-red-500/25",
   },
   INCONSISTENCIA_ENTRADA: {
     rotulo: "INCONSISTENCIA_ENTRADA",
     rotuloCurto: "Inconsistência",
     classe:
-      "bg-red-500/10 text-red-700 border-red-500/25 dark:text-red-400",
+      "bg-rose-600/[0.09] text-[#BE123C] border-rose-700/20 dark:bg-red-500/12 dark:text-red-300 dark:border-red-500/25",
   },
 };
 
@@ -79,7 +79,7 @@ export function classificarRegraReceita(regra: ResultadoConsultaReceita): {
     return {
       rotulo: "Padrão",
       classe:
-        "bg-zinc-500/10 text-zinc-600 border-zinc-500/20 dark:text-zinc-400",
+        "bg-zinc-900/[0.05] text-zinc-700 border-zinc-900/15 dark:bg-white/[0.06] dark:text-zinc-300 dark:border-white/[0.10]",
     };
   }
 
@@ -133,7 +133,7 @@ export function classificarRegraReceita(regra: ResultadoConsultaReceita): {
   return {
     rotulo: "Padrão",
     classe:
-      "bg-zinc-500/10 text-zinc-600 border-zinc-500/20 dark:text-zinc-400",
+      "bg-zinc-900/[0.05] text-zinc-700 border-zinc-900/15 dark:bg-white/[0.06] dark:text-zinc-300 dark:border-white/[0.10]",
   };
 }
 

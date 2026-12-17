@@ -54,7 +54,7 @@ export function HeaderGlobal({ onAbrirSeletor }: HeaderGlobalProps) {
   const nomeTarefaAtual = NOMES_HUMANOS_ABA[abaAtiva];
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-zinc-900/[0.08] bg-[#FAFAFA]/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#09090B]/80">
+    <header className="sticky top-0 z-40 h-14 border-b border-zinc-900/[0.08] bg-[#F5F4EF]/80 shadow-[0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#07080B]/78 dark:shadow-[0_1px_0_rgba(255,255,255,0.03)]">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Esquerda: Marca (volta ao Início) + Breadcrumb + Trocar tarefa */}
         <div className="flex min-w-0 items-center gap-2">
@@ -106,7 +106,7 @@ export function HeaderGlobal({ onAbrirSeletor }: HeaderGlobalProps) {
                   type="button"
                   onClick={onAbrirSeletor}
                   title="Trocar de tarefa (Alt+M)"
-                  className="ml-1 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-zinc-900/[0.10] bg-zinc-900/[0.03] px-2.5 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-blue-500/45 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.10] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-blue-500/50 dark:hover:text-blue-400"
+                  className="ml-1 inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-zinc-900/[0.10] bg-white/85 px-2.5 text-xs font-medium text-zinc-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:border-zinc-900/[0.20] hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.10] dark:bg-white/[0.045] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-blue-500/45 dark:hover:bg-white/[0.07] dark:hover:text-zinc-50"
                 >
                   <ArrowLeftRight className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                   <span className="hidden sm:inline">Trocar tarefa</span>
@@ -123,10 +123,10 @@ export function HeaderGlobal({ onAbrirSeletor }: HeaderGlobalProps) {
             onClick={() => setAbaAtiva("parametros")}
             title="Clique para alterar UF, alíquotas e parâmetros"
             aria-label={`Parâmetros ativos: ${configSessao.anoFiscal} · ${configSessao.uf}. Clique para alterar UF, alíquotas e parâmetros`}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 font-mono text-xs font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
+            className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 font-mono text-xs font-medium tabular-nums transition-all duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 ${
               abaAtiva === "parametros"
-                ? "border-blue-500/50 bg-blue-500/12 text-blue-700 dark:border-blue-500/50 dark:bg-blue-500/15 dark:text-blue-300"
-                : "border-zinc-900/[0.08] bg-zinc-900/[0.03] text-zinc-700 hover:border-blue-500/40 hover:text-zinc-950 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:border-blue-500/40 dark:hover:text-zinc-50"
+                ? "border-blue-700/35 bg-blue-700/[0.09] text-blue-700 shadow-[0_1px_2px_rgba(29,78,216,0.08)] dark:border-blue-500/50 dark:bg-blue-500/15 dark:text-blue-300"
+                : "border-zinc-900/[0.10] bg-white/85 text-zinc-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-zinc-900/[0.20] hover:bg-white hover:text-zinc-950 dark:border-white/[0.09] dark:bg-white/[0.045] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18] dark:hover:text-zinc-50"
             }`}
           >
             <span>{configSessao.anoFiscal}</span>
@@ -147,7 +147,7 @@ export function HeaderGlobal({ onAbrirSeletor }: HeaderGlobalProps) {
                     ? `Base RFB ${metadata.versaoBanco} · ${metadata.commitSha1.slice(0, 7)} · ${formatarDataCurta(metadata.compiladoEm)}`
                     : erroStatus ?? "Base RFB local"
                 }
-                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2.5 text-xs font-medium text-zinc-700 transition-colors duration-150 hover:border-zinc-900/[0.16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/[0.16]"
+                className="inline-flex h-7 items-center gap-1.5 rounded-full border border-zinc-900/[0.10] bg-white/85 px-2.5 text-xs font-medium text-zinc-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:border-zinc-900/[0.20] hover:bg-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.09] dark:bg-white/[0.045] dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18]"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -205,7 +205,7 @@ export function HeaderGlobal({ onAbrirSeletor }: HeaderGlobalProps) {
             type="button"
             onClick={() => setCommandMenuAberto(true)}
             aria-label="Abrir menu de comandos (Ctrl+K)"
-            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-zinc-900/[0.08] bg-zinc-900/[0.03] px-2 text-xs text-zinc-600 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-400 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
+            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-zinc-900/[0.10] bg-white/85 px-2 text-xs text-zinc-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:border-zinc-900/[0.20] hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.09] dark:bg-[#14151A] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18] dark:hover:text-zinc-100"
           >
             <kbd className="font-mono text-[11px] font-medium">Ctrl K</kbd>
           </button>
@@ -223,7 +223,7 @@ export function HeaderGlobal({ onAbrirSeletor }: HeaderGlobalProps) {
                 ? "Alternar para modo claro"
                 : "Alternar para Obsidian Dark"
             }
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-900/[0.08] bg-zinc-900/[0.03] text-zinc-600 transition-colors duration-150 hover:border-zinc-900/[0.16] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:border-white/[0.16] dark:hover:text-zinc-100"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-900/[0.10] bg-white/85 text-zinc-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:border-zinc-900/[0.20] hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.09] dark:bg-white/[0.045] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18] dark:hover:text-zinc-100"
           >
             {tema === "dark" ? (
               <Sun className="h-3.5 w-3.5" />
