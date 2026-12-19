@@ -31,6 +31,12 @@ import {
   tentarConverterDecimal,
   ZERO,
 } from "@/lib/fiscal/arredondamento";
+import {
+  diagnosticarLanceConsulta,
+  gerarMensagemChatConsulta,
+  type ResultadoDiagnosticoLance,
+  type StatusDiagnosticoLance,
+} from "@/lib/fiscal/consulta-diagnostico";
 import type {
   CodigoAlerta,
   InputCalculoItem,
@@ -154,6 +160,119 @@ function extrairSugestoesComRegra(
     ...s,
     regra: mapaRegra.get(s.codigo),
   }));
+}
+
+function obterVereditoDiagnostico(params: {
+  diagnostico: ResultadoDiagnosticoLance;
+  anoFiscal: number;
+  aliqEfetivaFmt: string;
+  excessoAlemCheioFmt: string;
+}): VereditoHumano {
+  const { diagnostico, anoFiscal, aliqEfetivaFmt, excessoAlemCheioFmt } =
+    params;
+  const aliqDecFmt = diagnostico.aliquotaDeclaradaPct
+    ? fmtPctLimpo(diagnostico.aliquotaDeclaradaPct)
+    : "";
+
+  const mapa: Record<StatusDiagnosticoLance, VereditoHumano> = {
+    LANCE_ACEITAVEL: {
+      selo: diagnostico.abaixoDoTeto
+        ? "Lance abaixo do teto (aceitável)"
+        : "Preço dentro do limite justo",
+      titulo: diagnostico.abaixoDoTeto
+        ? `O lance oferece desconto frente ao preço justo para ${anoFiscal}.`
+        : `O lance está dentro do teto legal para ${anoFiscal}.`,
+      classeSelo:
+        "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
+      classeBorda: "border-emerald-500/25",
+    },
+    REDUTOR_ESQUECIDO_DECLARADO: {
+      selo: "Desconto de 39,7% não aplicado (confirmado)",
+      titulo: `A proposta declarou ${aliqDecFmt} de CBS/IBS (alíquota cheia), sem o desconto público.`,
+      classeSelo:
+        "border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-400",
+      classeBorda: "border-rose-500/25",
+    },
+    ALIQUOTA_ACIMA_LEGAL: {
+      selo: "Alíquota CBS/IBS acima da lei (confirmado)",
+      titulo: `A proposta declarou ${aliqDecFmt} de CBS/IBS, acima do limite legal de ${aliqEfetivaFmt}.`,
+      classeSelo:
+        "border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-400",
+      classeBorda: "border-rose-500/25",
+    },
+    PROVAVEL_CENARIO_B: {
+      selo: "Provável Cenário B (IVA na base do ICMS/ISS)",
+      titulo:
+        "O valor bate com o cálculo que inclui CBS/IBS dentro da base do ICMS/ISS.",
+      classeSelo:
+        "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-400",
+      classeBorda: "border-amber-500/25",
+    },
+    INDICIO_REDUTOR_ESQUECIDO: {
+      selo: "Forte indício: faltou desconto de 39,7%",
+      titulo:
+        "O lance coincide com o preço de mercado sem o desconto governamental de 39,7%.",
+      classeSelo:
+        "border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-400",
+      classeBorda: "border-rose-500/25",
+    },
+    ACIMA_DO_IMPOSTO_CHEIO: {
+      selo: "Lance acima até do imposto cheio",
+      titulo: `O lance supera em ${excessoAlemCheioFmt} até o preço sem desconto de 39,7%.`,
+      classeSelo:
+        "border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-400",
+      classeBorda: "border-rose-500/25",
+    },
+    VALOR_MICRO_INCONCLUSIVO: {
+      selo: "Valor muito baixo — confirme a alíquota",
+      titulo:
+        "A diferença do desconto é menor que R$ 0,10; informe a alíquota da proposta na gaveta para confirmar.",
+      classeSelo:
+        "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-400",
+      classeBorda: "border-amber-500/25",
+    },
+    DIVERGENCIA_INTERMEDIARIA: {
+      selo: "Valor acima do teto — peça a composição",
+      titulo:
+        "O lance está acima do preço justo e fora dos marcos tributários padrão.",
+      classeSelo:
+        "border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-400",
+      classeBorda: "border-rose-500/25",
+    },
+  };
+
+  return mapa[diagnostico.status];
+}
+
+function gerarOrientacaoDiagnostico(params: {
+  diagnostico: ResultadoDiagnosticoLance;
+  anoFiscal: number;
+  lanceFmt: string;
+  tetoFmt: string;
+  aliqEfetivaFmt: string;
+}): string {
+  const { diagnostico, anoFiscal, lanceFmt, tetoFmt, aliqEfetivaFmt } = params;
+  switch (diagnostico.status) {
+    case "LANCE_ACEITAVEL":
+      return diagnostico.abaixoDoTeto
+        ? `O lance está abaixo do teto de ${tetoFmt} para ${anoFiscal}. Pode prosseguir com a aceitação.`
+        : `O valor bate com a regra de ${anoFiscal}. Pode prosseguir com a aceitação do lance.`;
+    case "REDUTOR_ESQUECIDO_DECLARADO":
+      return `Peça no chat a correção da alíquota de CBS/IBS para ${aliqEfetivaFmt} (com desconto de 39,7%) e a readequação do lance de ${lanceFmt} para ${tetoFmt}.`;
+    case "ALIQUOTA_ACIMA_LEGAL":
+      return `Solicite no chat a revisão da alíquota de CBS/IBS para ${aliqEfetivaFmt} e o ajuste do lance de ${lanceFmt} para ${tetoFmt}.`;
+    case "PROVAVEL_CENARIO_B":
+      return `Peça ao fornecedor para recalcular o ICMS/ISS sem incluir CBS/IBS na base (Cenário A), ajustando o lance de ${lanceFmt} para ${tetoFmt}.`;
+    case "INDICIO_REDUTOR_ESQUECIDO":
+      return `Chame o fornecedor no chat e peça a aplicação do desconto governamental de 39,7%, readequando o lance de ${lanceFmt} para ${tetoFmt}.`;
+    case "ACIMA_DO_IMPOSTO_CHEIO":
+      return `Negocie o preço e peça planilha de custos: o lance (${lanceFmt}) ultrapassa até o valor sem desconto público (teto legal: ${tetoFmt}).`;
+    case "VALOR_MICRO_INCONCLUSIVO":
+      return `Abra a gaveta à esquerda e digite a alíquota de CBS/IBS escrita na proposta (ou peça ao fornecedor no chat) para confirmar se o desconto de 39,7% foi aplicado.`;
+    case "DIVERGENCIA_INTERMEDIARIA":
+    default:
+      return `Solicite a composição de preços ao fornecedor para justificar a diferença entre ${lanceFmt} e o teto de ${tetoFmt}.`;
+  }
 }
 
 function obterVereditoHumano(
@@ -287,6 +406,7 @@ export function PainelConsultaRapida() {
   const [valorProposto, setValorProposto] = useState("1324,51");
   const [recolhePorFora, setRecolhePorFora] = useState(true);
   const [aliquotaIcmsIss, setAliquotaIcmsIss] = useState(configSessao.icmsPct);
+  const [aliquotaDeclaradaCbsIbs, setAliquotaDeclaradaCbsIbs] = useState("");
   const [icmsIssEditadoManual, setIcmsIssEditadoManual] = useState(false);
   const [dispensaPresencial, setDispensaPresencial] = useState(false);
   const [monofasico, setMonofasico] = useState(false);
@@ -443,6 +563,9 @@ export function PainelConsultaRapida() {
     const aliqIcmsIss = recolhePorFora
       ? normalizarDecimalPositivo(aliquotaIcmsIss, true) ?? "0"
       : "0";
+    const aliqDeclarada = recolhePorFora
+      ? normalizarDecimalPositivo(aliquotaDeclaradaCbsIbs, false)
+      : undefined;
 
     return {
       id: "consulta-rapida",
@@ -458,9 +581,11 @@ export function PainelConsultaRapida() {
       valorLiquidoBase: vl,
       precoFinalProposto: vp,
       aliquotaIcmsIssPct: aliqIcmsIss,
+      aliquotaDeclaradaCbsIbsPct: aliqDeclarada,
       opcaoClassificacao: opcaoEfetiva,
     };
   }, [
+    aliquotaDeclaradaCbsIbs,
     aliquotaIcmsIss,
     codigoNcmNbs,
     descricaoItem,
@@ -485,6 +610,65 @@ export function PainelConsultaRapida() {
     return calcularTotaisCbsIbs(resultado.cenarioAtivo);
   }, [resultado]);
 
+  const marcosReferencia = useMemo(() => {
+    if (!resultado) return null;
+    const cenarioA = configSessao.ivaNaBaseIcmsIss
+      ? resultado.cenarioAlternativo
+      : resultado.cenarioAtivo;
+    const cenarioB = configSessao.ivaNaBaseIcmsIss
+      ? resultado.cenarioAtivo
+      : resultado.cenarioAlternativo;
+    const totaisA = calcularTotaisCbsIbs(cenarioA);
+    const subtotalBaseLocal = fmt2(
+      d(cenarioA.valorLiquidoAuditado).plus(d(cenarioA.valorIcmsIss))
+    );
+    const precoSemRedutor = fmt2(
+      d(cenarioA.precoTotalAuditado).plus(
+        d(cenarioA.demonstrativoGov.economiaRedutorGov)
+      )
+    );
+    return {
+      cenarioA,
+      cenarioB,
+      totaisA,
+      subtotalBaseLocal,
+      precoJusto: cenarioA.precoTotalAuditado,
+      precoCenarioB: cenarioB.precoTotalAuditado,
+      precoSemRedutor,
+    };
+  }, [configSessao.ivaNaBaseIcmsIss, resultado]);
+
+  const aliqDeclaradaNormalizada = recolhePorFora
+    ? normalizarDecimalPositivo(aliquotaDeclaradaCbsIbs, false)
+    : undefined;
+
+  const diagnostico = useMemo<ResultadoDiagnosticoLance | null>(() => {
+    if (!resultado || !marcosReferencia || modo !== "CONFERIR") return null;
+    return diagnosticarLanceConsulta({
+      valorLiquidoBase: marcosReferencia.cenarioA.valorLiquidoAuditado,
+      subtotalBaseLocal: marcosReferencia.subtotalBaseLocal,
+      precoJusto: marcosReferencia.precoJusto,
+      precoCenarioB: marcosReferencia.precoCenarioB,
+      precoSemRedutor: marcosReferencia.precoSemRedutor,
+      ivaJusto: marcosReferencia.totaisA.totalComRedutor,
+      ivaCheio: marcosReferencia.totaisA.totalSemRedutor,
+      aliquotaEfetivaPct: marcosReferencia.totaisA.aliqComRedutor,
+      aliquotaCheiaPct: marcosReferencia.totaisA.aliqSemRedutor,
+      lanceProposto: resultado.cenarioAtivo.precoTotalProposto,
+      aliquotaDeclaradaPct: aliqDeclaradaNormalizada ?? null,
+      elegivelRedutorGov: resultado.aplicaRedutorGov,
+      recolheCbsIbsPorFora: recolhePorFora,
+      ivaNaBaseAtivo: configSessao.ivaNaBaseIcmsIss,
+    });
+  }, [
+    aliqDeclaradaNormalizada,
+    configSessao.ivaNaBaseIcmsIss,
+    marcosReferencia,
+    modo,
+    recolhePorFora,
+    resultado,
+  ]);
+
   const opcoesClassificacao = consultaReceita?.opcoes ?? [];
   const pendenteEscolhaRegra =
     consultaReceita?.estado === "MULTIPLAS_REGRAS" && !opcaoSelecionada;
@@ -497,11 +681,25 @@ export function PainelConsultaRapida() {
     ? "REVISAO_MANUAL_NCM"
     : resultado?.alerta ?? "OK";
 
-  const vereditoHumano = obterVereditoHumano(
-    alertaEfetivo,
-    configSessao.anoFiscal,
-    configSessao.ivaNaBaseIcmsIss
-  );
+  const usarDiagnosticoV2 =
+    modo === "CONFERIR" &&
+    diagnostico !== null &&
+    !pendenteEscolhaRegra &&
+    alertaEfetivo !== "INCONSISTENCIA_ENTRADA";
+
+  const vereditoHumano =
+    usarDiagnosticoV2 && diagnostico && totaisCbsIbs
+      ? obterVereditoDiagnostico({
+          diagnostico,
+          anoFiscal: configSessao.anoFiscal,
+          aliqEfetivaFmt: fmtPctLimpo(totaisCbsIbs.aliqComRedutor),
+          excessoAlemCheioFmt: formatarMoedaBRL(diagnostico.excessoAlemCheio),
+        })
+      : obterVereditoHumano(
+          alertaEfetivo,
+          configSessao.anoFiscal,
+          configSessao.ivaNaBaseIcmsIss
+        );
   const bloqueiaCopiaChat =
     alertaEfetivo === "REVISAO_MANUAL_NCM" ||
     alertaEfetivo === "INCONSISTENCIA_ENTRADA";
@@ -539,7 +737,10 @@ export function PainelConsultaRapida() {
     : "0.00";
 
   const temPersonalizacao =
-    icmsIssEditadoManual || dispensaPresencial || monofasico;
+    icmsIssEditadoManual ||
+    dispensaPresencial ||
+    monofasico ||
+    Boolean(aliqDeclaradaNormalizada);
 
   const aliqTagLabel = recolhePorFora
     ? tipoOperacao === "BEM"
@@ -602,6 +803,7 @@ export function PainelConsultaRapida() {
     setMonofasico(false);
     setRecolhePorFora(true);
     setIcmsIssEditadoManual(false);
+    setAliquotaDeclaradaCbsIbs("");
     setAliquotaIcmsIss(
       tipoOperacao === "BEM" ? configSessao.icmsPct : configSessao.issPct
     );
@@ -609,14 +811,55 @@ export function PainelConsultaRapida() {
 
   const handleCopiarChat = async () => {
     if (!resultado || bloqueiaCopiaChat) return;
-    const texto = gerarJustificativaChatPregao({
-      modo,
-      alerta: alertaEfetivo,
-      resultado,
-      anoFiscal: configSessao.anoFiscal,
-      uf: configSessao.uf,
-      ivaNaBaseIcmsIss: configSessao.ivaNaBaseIcmsIss,
-    });
+    let texto: string;
+    if (usarDiagnosticoV2 && diagnostico && marcosReferencia && totaisCbsIbs) {
+      const cen = resultado.cenarioAtivo;
+      const codigo = resultado.input.codigoNcmNbs?.trim();
+      const refCodigo = codigo
+        ? `${resultado.input.tipoOperacao === "BEM" ? "NCM" : "NBS"} ${formatarCodigoCatalogo(codigo, resultado.input.tipoOperacao)}`
+        : resultado.input.tipoOperacao === "BEM"
+          ? "produto"
+          : "serviço";
+      const regimeTxt = resultado.input.recolheCbsIbsPorFora
+        ? "Regime Regular / Simples Híbrido (CBS/IBS por fora)"
+        : "Simples Nacional (DAS/MEI)";
+      texto = gerarMensagemChatConsulta({
+        diagnostico,
+        anoFiscal: configSessao.anoFiscal,
+        uf: configSessao.uf,
+        refCodigo,
+        regimeTxt,
+        elegivelRedutorGov: resultado.aplicaRedutorGov,
+        valorBaseFmt: formatarMoedaBRL(cen.valorLiquidoAuditado),
+        icmsAliqFmt: fmtPctLimpo(cen.aliquotaIcmsIssAplicadaPct),
+        aliqEfetivaFmt: fmtPctLimpo(totaisCbsIbs.aliqComRedutor),
+        aliqCheiaFmt: fmtPctLimpo(totaisCbsIbs.aliqSemRedutor),
+        lanceFmt: formatarMoedaBRL(cen.precoTotalProposto),
+        precoTetoFmt: formatarMoedaBRL(diagnostico.precoTeto),
+        precoCheioFmt: formatarMoedaBRL(marcosReferencia.precoSemRedutor),
+        ivaJustoFmt: formatarMoedaBRL(marcosReferencia.totaisA.totalComRedutor),
+        ivaImplicitoFmt: diagnostico.ivaImplicito
+          ? formatarMoedaBRL(diagnostico.ivaImplicito)
+          : null,
+        excessoAlemCheioFmt: formatarMoedaBRL(diagnostico.excessoAlemCheio),
+        diferencaAbsFmt: formatarMoedaBRL(
+          fmt2(d(diagnostico.diferencaReais).abs())
+        ),
+        diferencaPctFmt: fmtPctLimpo(
+          d(diagnostico.diferencaPct).abs().toString()
+        ),
+        ivaNaBaseAtivo: configSessao.ivaNaBaseIcmsIss,
+      });
+    } else {
+      texto = gerarJustificativaChatPregao({
+        modo,
+        alerta: alertaEfetivo,
+        resultado,
+        anoFiscal: configSessao.anoFiscal,
+        uf: configSessao.uf,
+        ivaNaBaseIcmsIss: configSessao.ivaNaBaseIcmsIss,
+      });
+    }
     try {
       await navigator.clipboard.writeText(texto);
       setCopiadoChat(true);
@@ -655,7 +898,7 @@ export function PainelConsultaRapida() {
   const diffAcima = diffReais.gt(ZERO);
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 pb-16 lg:grid-cols-12">
       {/* COLUNA ESQUERDA: 3 Passos Compactos (Sem Scroll) */}
       <section className="lg:col-span-5">
         <div className="rounded-xl border border-zinc-900/[0.08] bg-white p-4 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
@@ -975,6 +1218,11 @@ export function PainelConsultaRapida() {
                     <span className="rounded border border-zinc-900/[0.08] bg-white px-1.5 py-0.5 font-mono tabular-nums dark:border-white/[0.08] dark:bg-[#111113]">
                       {aliqTagLabel}
                     </span>
+                    {recolhePorFora && aliqDeclaradaNormalizada && (
+                      <span className="rounded border border-blue-500/25 bg-blue-500/10 px-1.5 py-0.5 font-mono tabular-nums text-blue-700 dark:text-blue-300">
+                        Proposta: {fmtPctLimpo(aliqDeclaradaNormalizada)}
+                      </span>
+                    )}
                     {dispensaPresencial && (
                       <span className="rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-amber-700 dark:text-amber-400">
                         Dispensa Presencial
@@ -1014,6 +1262,30 @@ export function PainelConsultaRapida() {
                         setAliquotaIcmsIss(e.target.value);
                       }}
                       className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-white px-3 font-mono text-xs tabular-nums text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="consulta-aliq-declarada"
+                      className="mb-1 flex items-center gap-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
+                    >
+                      <span>
+                        Alíquota CBS/IBS escrita na proposta (%) — opcional
+                      </span>
+                      <DicaCampo texto="Se o fornecedor informou o percentual de CBS/IBS na planilha ou proposta, digite aqui para confirmar o diagnóstico com 100% de certeza." />
+                    </label>
+                    <input
+                      id="consulta-aliq-declarada"
+                      type="text"
+                      inputMode="decimal"
+                      disabled={!recolhePorFora}
+                      placeholder="Ex.: 10,50"
+                      value={aliquotaDeclaradaCbsIbs}
+                      onChange={(e) =>
+                        setAliquotaDeclaradaCbsIbs(e.target.value)
+                      }
+                      className="h-8 w-full rounded-lg border border-zinc-900/[0.08] bg-white px-3 font-mono text-xs tabular-nums text-zinc-950 placeholder:text-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-zinc-100 dark:placeholder:text-zinc-500"
                     />
                   </div>
 
@@ -1115,8 +1387,8 @@ export function PainelConsultaRapida() {
                       </span>
                       <span className="text-[11px] text-zinc-500">
                         {resultado.aplicaRedutorGov
-                          ? "Desconto público de 39,7% ativo"
-                          : "Sem desconto público de 39,7%"}
+                          ? "Item elegível ao desconto de 39,7%"
+                          : "Sem desconto 39,7% (Simples / Exceção)"}
                       </span>
                     </div>
                     <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
@@ -1154,7 +1426,9 @@ export function PainelConsultaRapida() {
                       </span>
                       <p
                         className={`mt-1 text-lg font-semibold ${
-                          alertaEfetivo === "OK" || !diffAcima
+                          (usarDiagnosticoV2
+                            ? diagnostico?.status === "LANCE_ACEITAVEL"
+                            : alertaEfetivo === "OK") || !diffAcima
                             ? "text-emerald-600 dark:text-emerald-400"
                             : "text-rose-600 dark:text-rose-400"
                         }`}
@@ -1173,6 +1447,185 @@ export function PainelConsultaRapida() {
                       </span>
                     </div>
                   </div>
+
+                  {/* Régua Visual dos 3 Marcos */}
+                  {usarDiagnosticoV2 &&
+                    diagnostico &&
+                    marcosReferencia &&
+                    diagnostico.regua.mostrarRegua && (
+                      <div className="space-y-2 rounded-lg border border-zinc-900/[0.06] bg-zinc-50/80 p-3 dark:border-white/[0.06] dark:bg-[#18181B]/60">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                            Onde o lance caiu na régua de preços
+                          </span>
+                          <span className="font-mono tabular-nums text-zinc-500">
+                            Lance:{" "}
+                            <strong className="text-zinc-900 dark:text-zinc-100">
+                              {formatarMoedaBRL(
+                                resultado.cenarioAtivo.precoTotalProposto
+                              )}
+                            </strong>
+                          </span>
+                        </div>
+
+                        <div className="relative pt-5 pb-1">
+                          {/* Pin do Lance */}
+                          <div
+                            style={{ left: `${diagnostico.regua.posLance}%` }}
+                            className="absolute top-0 -translate-x-1/2"
+                          >
+                            <span className="inline-flex items-center rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-950">
+                              Lance
+                            </span>
+                          </div>
+
+                          {/* Barra por Zonas */}
+                          <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+                            <div
+                              style={{ width: `${diagnostico.regua.posJusto}%` }}
+                              className="absolute inset-y-0 left-0 bg-emerald-500/75"
+                            />
+                            <div
+                              style={{
+                                left: `${diagnostico.regua.posJusto}%`,
+                                width: `${diagnostico.regua.posCheio - diagnostico.regua.posJusto}%`,
+                              }}
+                              className="absolute inset-y-0 bg-amber-400/70 dark:bg-amber-500/60"
+                            />
+                            <div
+                              style={{
+                                left: `${diagnostico.regua.posCheio}%`,
+                                right: 0,
+                              }}
+                              className="absolute inset-y-0 bg-rose-500/75"
+                            />
+                          </div>
+
+                          {/* Marcações Fixas dos 3 Marcos */}
+                          <span
+                            style={{ left: `${diagnostico.regua.posJusto}%` }}
+                            title={`Justo 39,7%: ${formatarMoedaBRL(marcosReferencia.precoJusto)}`}
+                            className="absolute top-4 h-4 w-0.5 -translate-x-1/2 bg-emerald-700 dark:bg-emerald-300"
+                          />
+                          {diagnostico.regua.posCenarioB !== null && (
+                            <span
+                              style={{
+                                left: `${diagnostico.regua.posCenarioB}%`,
+                              }}
+                              title={`Cenário B: ${formatarMoedaBRL(marcosReferencia.precoCenarioB)}`}
+                              className="absolute top-4 h-4 w-0.5 -translate-x-1/2 bg-amber-700 dark:bg-amber-300"
+                            />
+                          )}
+                          <span
+                            style={{ left: `${diagnostico.regua.posCheio}%` }}
+                            title={`Sem desconto: ${formatarMoedaBRL(marcosReferencia.precoSemRedutor)}`}
+                            className="absolute top-4 h-4 w-0.5 -translate-x-1/2 bg-rose-700 dark:bg-rose-300"
+                          />
+                          <span
+                            style={{ left: `${diagnostico.regua.posLance}%` }}
+                            className="absolute top-[18px] h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-white bg-zinc-950 shadow dark:border-zinc-950 dark:bg-white"
+                          />
+                        </div>
+
+                        {/* Legenda dos 3 Marcos sem esmagamento */}
+                        <div className="grid grid-cols-1 gap-1.5 pt-1 text-[11px] sm:grid-cols-3">
+                          <div className="flex items-center justify-between rounded bg-white/80 px-2 py-1 dark:bg-[#111113]/80">
+                            <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                              Justo 39,7%
+                            </span>
+                            <span className="font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                              {formatarMoedaBRL(marcosReferencia.precoJusto)}
+                            </span>
+                          </div>
+                          {diagnostico.regua.posCenarioB !== null && (
+                            <div className="flex items-center justify-between rounded bg-white/80 px-2 py-1 dark:bg-[#111113]/80">
+                              <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+                                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                                Cenário B
+                              </span>
+                              <span className="font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                                {formatarMoedaBRL(
+                                  marcosReferencia.precoCenarioB
+                                )}
+                              </span>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between rounded bg-white/80 px-2 py-1 dark:bg-[#111113]/80">
+                            <span className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
+                              <span className="h-2 w-2 rounded-full bg-rose-500" />
+                              Sem desconto
+                            </span>
+                            <span className="font-mono font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                              {formatarMoedaBRL(
+                                marcosReferencia.precoSemRedutor
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Prova de Imposto: CBS+IBS Legal Devido vs. Implícito / Declarado */}
+                  {usarDiagnosticoV2 &&
+                    diagnostico &&
+                    marcosReferencia &&
+                    recolhePorFora && (
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <div className="flex items-center justify-between rounded-lg border border-blue-500/20 bg-blue-500/[0.05] px-3 py-2 text-xs">
+                          <span className="text-zinc-700 dark:text-zinc-300">
+                            CBS+IBS devido (lei)
+                          </span>
+                          <span className="font-mono font-semibold tabular-nums text-blue-700 dark:text-blue-300">
+                            {formatarMoedaBRL(
+                              marcosReferencia.totaisA.totalComRedutor
+                            )}{" "}
+                            <span className="text-[11px] font-normal text-zinc-500">
+                              (
+                              {fmtPctLimpo(
+                                marcosReferencia.totaisA.aliqComRedutor
+                              )}
+                              )
+                            </span>
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between rounded-lg border border-zinc-900/[0.08] bg-zinc-50 px-3 py-2 text-xs dark:border-white/[0.08] dark:bg-[#18181B]">
+                          <span className="text-zinc-700 dark:text-zinc-300">
+                            {diagnostico.aliquotaDeclaradaPct
+                              ? "CBS+IBS na proposta"
+                              : "CBS+IBS implícito no lance"}
+                          </span>
+                          <span className="font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                            {diagnostico.aliquotaDeclaradaPct ? (
+                              <>
+                                {fmtPctLimpo(diagnostico.aliquotaDeclaradaPct)}
+                                {diagnostico.ivaImplicito && (
+                                  <span className="ml-1 text-[11px] font-normal text-zinc-500">
+                                    ({formatarMoedaBRL(diagnostico.ivaImplicito)})
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                {diagnostico.ivaImplicito
+                                  ? formatarMoedaBRL(diagnostico.ivaImplicito)
+                                  : "—"}
+                                {diagnostico.aliquotaImplicitaPct && (
+                                  <span className="ml-1 text-[11px] font-normal text-zinc-500">
+                                    (
+                                    {fmtPctLimpo(
+                                      diagnostico.aliquotaImplicitaPct
+                                    )}
+                                    )
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -1306,19 +1759,31 @@ export function PainelConsultaRapida() {
                   O que fazer agora no pregão
                 </span>
                 <p className="mt-0.5 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">
-                  {gerarOrientacaoPratica({
-                    modo,
-                    alerta: alertaEfetivo,
-                    resultado,
-                    anoFiscal: configSessao.anoFiscal,
-                    ivaNaBaseIcmsIss: configSessao.ivaNaBaseIcmsIss,
-                  })}
+                  {usarDiagnosticoV2 && diagnostico
+                    ? gerarOrientacaoDiagnostico({
+                        diagnostico,
+                        anoFiscal: configSessao.anoFiscal,
+                        lanceFmt: formatarMoedaBRL(
+                          resultado.cenarioAtivo.precoTotalProposto
+                        ),
+                        tetoFmt: formatarMoedaBRL(diagnostico.precoTeto),
+                        aliqEfetivaFmt: fmtPctLimpo(
+                          totaisCbsIbs.aliqComRedutor
+                        ),
+                      })
+                    : gerarOrientacaoPratica({
+                        modo,
+                        alerta: alertaEfetivo,
+                        resultado,
+                        anoFiscal: configSessao.anoFiscal,
+                        ivaNaBaseIcmsIss: configSessao.ivaNaBaseIcmsIss,
+                      })}
                 </p>
               </div>
             </div>
 
             {/* Ações do Rodapé */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-zinc-900/[0.08] bg-white px-4 py-3 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-900/[0.08] bg-white px-4 py-3 obs-hairline dark:border-white/[0.08] dark:bg-[#111113]">
               <button
                 type="button"
                 disabled={bloqueiaCopiaChat}
